@@ -17,7 +17,7 @@ def numeric_list(value: Any) -> list[float]:
 def inclusive_sweep(start: float, stop: float, step: float) -> list[float]:
     start=float(start);stop=float(stop);step=float(step)
     if step<=0 or stop<start:raise ValueError("Sweep stop must be >= start and step must be positive.")
-    count=int(round((stop-start)/step));values=[start+i*step for i in range(count+1)]
+    count=int((stop-start)/step+1e-9);values=[start+i*step for i in range(count+1)]
     if not any(abs(v-stop)<1e-9 for v in values):values.append(stop)
     return values
 
