@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 import json
+import math
 import re
 
 import numpy as np
@@ -35,6 +36,20 @@ def compact_parameter_range(values: list[float], decimals: int = 3) -> str:
 
 def safe_json_copy(value: Any) -> Any:
     return json.loads(json.dumps(value))
+
+
+def _expand_range(start: float, step: float, stop: float) -> list[float]:
+    """Expand an inclusive start/step/stop range without accumulating error."""
+    if step == 0:
+        raise ValueError("Sweep step cannot be zero.")
+    if (stop - start) * step < 0:
+        raise ValueError("Sweep step points away from the stop value.")
+    steps = math.floor((stop - start) / step + 1e-9)
+    # Safety limit prevents accidental enormous sweeps.
+    if steps + 1 > 100000:
+        raise ValueError("Sweep generates more than 100,000 values.")
+    clamp = min if step > 0 else max
+    return [float(clamp(start + i * step, stop)) for i in range(steps + 1)]
 
 
 def parse_sequence(text: str, count: int) -> list[float]:
@@ -120,43 +135,10 @@ def parse_sequence(text: str, count: int) -> list[float]:
         parts = split_values(source[1:-1])
         if len(parts) != 3:
             raise ValueError("Parenthesized sweep must be (start, step, stop).")
-        start, step, stop = parts
-        if step == 0:
-            raise ValueError("Sweep step cannot be zero.")
-        if (stop - start) * step < 0:
-            raise ValueError("Sweep step points away from the stop value.")
-        values = []
-        value = start
-        comparator = (
-            (lambda current: current <= stop + 1e-12)
-            if step > 0
-            else (lambda current: current >= stop - 1e-12)
-        )
-        # Safety limit prevents accidental infinite or enormous sweeps.
-        while comparator(value):
-            values.append(float(value))
-            if len(values) > 100000:
-                raise ValueError("Sweep generates more than 100,000 values.")
-            value += step
+        values = _expand_range(*parts)
     elif source.count(":") == 2:
         parts = [parse_number(token) for token in source.split(":")]
-        start, step, stop = parts
-        if step == 0:
-            raise ValueError("Sweep step cannot be zero.")
-        if (stop - start) * step < 0:
-            raise ValueError("Sweep step points away from the stop value.")
-        values = []
-        value = start
-        comparator = (
-            (lambda current: current <= stop + 1e-12)
-            if step > 0
-            else (lambda current: current >= stop - 1e-12)
-        )
-        while comparator(value):
-            values.append(float(value))
-            if len(values) > 100000:
-                raise ValueError("Sweep generates more than 100,000 values.")
-            value += step
+        values = _expand_range(*parts)
     else:
         values = split_values(source)
 
