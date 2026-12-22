@@ -669,7 +669,10 @@ validate a proposed specification, check compiler compatibility and request
 export. It cannot access arbitrary files, run Python, build an FSP or start a
 licensed solve. Plain assistant text cannot produce a successful export.
 
-With `--trace`, model calls and tool names appear as they happen. The agent
+With `--trace`, each `Agent → LLM` line summarizes what goes into that call.
+After the first call, the agent sends the full history and tools again and
+highlights the new results in the trace. Each `LLM → Agent` line explains a
+tool the model chose. Several tools can be requested in a single call. The agent
 sends draft errors back to the model automatically. The example supplies all
 four critical values, so the first question may be a numbered confirmation.
 Use `y` to confirm or `n` to provide a correction. Type `details` at final

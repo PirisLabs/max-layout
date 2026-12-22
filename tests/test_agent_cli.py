@@ -40,6 +40,11 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch, capsys):
     assert output.out.count("No answer received") == 3
     assert "Confirm 1 of 4" in output.out and "Final review" in output.out
     assert "[Call 1]" in output.err and "Python check passed" in output.err
+    assert "Agent → LLM   Instructions, your request" in output.err
+    assert "LLM → Agent   Check the proposed JSON" in output.err
+    assert "History and tools plus draft 1 passed" in output.err
+    assert "History and tools plus compiler check passed" in output.err
+    assert args[1] not in output.err
     assert json.loads((target / "design.json").read_text()) == spec
     assert (target / "design.py").is_file()
     assert cli.main(args) == 2
@@ -101,3 +106,21 @@ def test_question_requires_explicit_exit(monkeypatch, command, reason):
 def test_context_keeps_units_and_escapes_terminal_controls():
     assert cli.display("Offset\n5 µm at 7°") == "Offset 5 µm at 7°"
     assert "\x1b" not in cli.display("\x1b[31m")
+
+
+def test_trace_groups_new_results_without_reprinting_replies():
+    from types import SimpleNamespace
+
+    session = SimpleNamespace(
+        calls=2,
+        trace=["list_components", "get_material_stack", "compile_spec"],
+        messages=[
+            {"role": "tool", "content": "{}"},
+            {"role": "assistant"},
+            {"role": "tool", "content": "{}"},
+            {"role": "tool", "content": '{"user_edit":"private correction"}'},
+        ],
+    )
+    assert cli.outgoing(session) == "History and tools plus layer definitions, your correction"
+    session.messages.append({"role": "user"})
+    assert "text-only reply" in cli.outgoing(session)

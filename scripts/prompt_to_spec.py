@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Use Piris tool calling to prepare a Max Layout JSON design and optional Python driver."""
 import argparse
+import json
 from contextlib import closing
 from pathlib import Path
 import sys
@@ -61,7 +62,65 @@ def read_reply(prompt):
         return answer
 
 
-def progress(trace, event, data):
+TOOL_PURPOSE = {
+    "get_spec_format": "Look up the JSON format and compiler limits",
+    "list_components": "Find matching components",
+    "get_component_schema": "Look up parameter names, units and limits",
+    "list_material_stacks": "Find material presets",
+    "get_material_stack": "Read layers and allowed overrides",
+    "get_simulation_schema": "Look up solver settings and available reports",
+    "validate_spec": "Check the proposed JSON and its sources",
+    "check_compiler_support": "Test the draft with the local compiler",
+    "request_clarification": "Ask you for missing information",
+    "compile_spec": "Request your review before saving JSON and Python",
+    "save_spec": "Request your review before saving JSON",
+    "report_unsupported": "Explain an unsupported request",
+}
+
+
+def result_summary(name, result):
+    if isinstance(result, dict) and "error" in result:
+        return "tool error"
+    if name == "validate_spec":
+        outcome = "passed" if result["valid"] else f'{len(result["issues"])} reported issues'
+        return f'draft {result["revision"]} {outcome}'
+    if name == "check_compiler_support":
+        return "compiler check passed" if result["supported"] else "compiler feedback"
+    if name in ("list_components", "list_material_stacks"):
+        return f"{len(result)} matches"
+    return {
+        "get_spec_format": "JSON format and limits",
+        "get_component_schema": "component parameters",
+        "get_material_stack": "layer definitions",
+        "get_simulation_schema": "simulation settings and reports",
+        "request_clarification": "your answer",
+        "compile_spec": "your correction",
+        "save_spec": "your correction",
+    }.get(name, "tool result")
+
+
+def outgoing(session):
+    # Summarize only the new messages. The provider receives the entire history.
+    latest = []
+    for message in reversed(session.messages):
+        if message["role"] != "tool":
+            break
+        name = session.trace[-1 - len(latest)]
+        latest.append(result_summary(name, json.loads(message["content"])))
+    if latest:
+        return "History and tools plus " + ", ".join(reversed(latest))
+    if session.calls > 1:
+        return "History and tools plus a reminder to choose a tool after a text-only reply"
+    parts = ["Instructions", "your request"]
+    if session.baseline is not None:
+        parts.append("existing design")
+    if session.design.spec is not None or session.answers:
+        parts.append("saved session context")
+    parts.append(f"{len(session.registry.definitions())} available tools")
+    return ", ".join(parts)
+
+
+def progress(trace, event, data, session):
     def status(line):
         print(line, file=sys.stderr, flush=True)
 
@@ -69,10 +128,11 @@ def progress(trace, event, data):
         if data == 1:
             status("\nPreparing your design. I’ll ask for input when needed.")
         if trace:
-            status(f"  [Call {data}] Waiting for the model…")
+            status(f"\n[Call {data}] Agent → LLM   {outgoing(session)}")
     elif event == "tool":
         if trace:
-            status(f"    → {display(data)}")
+            purpose = TOOL_PURPOSE.get(data, "Unknown tool")
+            status(f"         LLM → Agent   {purpose} ({display(data)[:80]})")
         if data == "check_compiler_support":
             status("Checking geometry and generating Python locally. No simulation will run.")
     elif event == "validate_spec":
@@ -222,7 +282,7 @@ def main(argv=None):
             print(f"Model {model.model} at {model.host} receives your request, optional input design, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
             session = Session(model, ask=ask, review=review, confirm=confirm, json_only=args.json_only, limits=limits)
-            session.progress = lambda event, data: progress(args.trace, event, data)
+            session.progress = lambda event, data: progress(args.trace, event, data, session)
             print("You’ll review the design before saving. At any prompt, pause saves a draft "
                   "and cancel exits without saving.", file=sys.stderr)
             try:
