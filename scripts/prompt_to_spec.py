@@ -170,7 +170,7 @@ def ask(questions):
 
 def review(info):
     print(f"\nFinal review  ·  Draft {info['revision']}")
-    priority = {"missing_simulation", "width_mismatch"}
+    priority = {"missing_simulation", "width_mismatch", "optical_export"}
     other_warnings = []
     for warning in info["warnings"]:
         if warning["code"] in priority:

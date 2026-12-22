@@ -830,6 +830,7 @@ class LumericalExportTests(unittest.TestCase):
         import ast
 
         helper_names = {
+            "_with_port_leads",
             "_layer_builder_geometry",
             "_conformal_fill_start",
             "_add_material_stack",
@@ -855,7 +856,7 @@ class LumericalExportTests(unittest.TestCase):
             }
             for layer in (1, 2)
         ]
-        namespace = {"np": np, "UM": 1e-6, "GEOMETRY": geometry}
+        namespace = {"np": np, "UM": 1e-6, "GEOMETRY": geometry, "PORTS": []}
         exec(
             compile(
                 ast.fix_missing_locations(
@@ -1536,7 +1537,7 @@ class LumericalExportTests(unittest.TestCase):
         self.assertIn("fdtd.save(REMOTE_BEST_SWEEP_FSP)", all_source)
         self.assertIn("The required winning sweep FSP was not created", all_source)
         self.assertIn("one persistent Lumerical/GPU session", all_source)
-        self.assertIn("_layer_builder_geometry(layer_x_um, layer_y_um, GEOMETRY)", all_source)
+        self.assertIn("_layer_builder_geometry(layer_x_um, layer_y_um, case_geometry)", all_source)
         self.assertIn('fdtd.run("FDTD", resource_mode)', all_source)
         self.assertNotIn('fdtd.save(_sweep_case_npz', all_source)
         self.assertIn("no per-point FSP is saved", all_source)
@@ -2896,7 +2897,7 @@ class LumericalExportTests(unittest.TestCase):
     def test_grating_uses_only_manually_placed_ansys_style_ports(self) -> None:
         grating = component("Grating coupler")
         power_monitor = component("Power monitor", uid=2)
-        power_monitor["x"] = -27.0
+        power_monitor["x"] = 3.0
         power_monitor["simulation_parent_uid"] = 1
         power_monitor["simulation_parent_port"] = "waveguide_point"
         power_monitor["grating_monitor_role"] = "waveguide_total_power"
@@ -2910,7 +2911,7 @@ class LumericalExportTests(unittest.TestCase):
             }
         )
         waveguide_mode = component("Mode expansion monitor", uid=4)
-        waveguide_mode["x"] = -28.0
+        waveguide_mode["x"] = 2.0
         waveguide_mode["orientation_deg"] = 180.0
         waveguide_mode["simulation_parent_uid"] = 1
         waveguide_mode["simulation_parent_port"] = "waveguide_point"
@@ -3054,9 +3055,7 @@ class LumericalExportTests(unittest.TestCase):
         self.assertNotIn("max(boundary_clearance_um, requested_z_max_padding)", build_source)
         self.assertNotIn("boundary_clearance_um = 0.25 * min", build_source)
         self.assertIn("domain_padding = dict(SETTINGS.get", build_source)
-        self.assertNotIn("_add_waveguide_boundary_extensions", build_source)
-        self.assertNotIn("port PML extension", build_source)
-        self.assertNotIn("Extended waveguide at port", build_source)
+        self.assertIn("_with_port_leads(GEOMETRY, PORTS, bounds, pml_geometry_overlap_um)", build_source)
         self.assertIn('SETTINGS.get("pml_geometry_overlap_um", 1.0)', build_source)
         self.assertIn("_add_layer_mesh_overrides", build_source)
         self.assertIn('fdtd.set("override x mesh", True)', build_source)
@@ -3200,7 +3199,7 @@ class LumericalExportTests(unittest.TestCase):
         self.assertIn("fdtd.runsetup()", build_source)
         self.assertIn("Committed geometry in memory", build_source)
         self.assertNotIn('fdtd.save(mode_seed_project)', build_source)
-        self.assertIn('geometry_by_layer = _layer_builder_geometry(layer_builder_x_um, layer_builder_y_um)', build_source)
+        self.assertIn('geometry_by_layer = _layer_builder_geometry(layer_builder_x_um, layer_builder_y_um, extended)', build_source)
         self.assertIn('(global_vertices_um - local_origin_um) * UM', build_source)
         self.assertNotIn('fdtd.seteigensolver("n", target_neff)', build_source)
         self.assertNotIn('fdtd.updatemodes(mode_numbers)', build_source)
@@ -3322,6 +3321,11 @@ class LumericalExportTests(unittest.TestCase):
         lower_port["params"].update({"name": "mmi_lower", "order": 3, "pos": "Right"})
         lower_port["simulation_parent_uid"] = 1
         lower_port["simulation_parent_port"] = "lower_right"
+
+        from max_layout.ports import component_global_ports
+        endpoints = component_global_ports(mmi)
+        for port in (input_port, upper_port, lower_port):
+            port["x"], port["y"] = endpoints[port["simulation_parent_port"]]["center"]
 
         reference = component("Power monitor", uid=5)
         reference["params"]["name"] = "mmi_input_reference"

@@ -144,11 +144,11 @@ def component_local_ports(component: dict[str, Any]) -> dict[str, dict[str, Any]
                 else:
                     spread=gc_spacing*(2**(levels-level-2));offset=max(0.0,spread-sep);sb=max(sb_min,math.sqrt(6.0*min_radius*offset));outputs.extend(((x+length+sb,y+ms*spread),(x+length+sb,y-ms*spread)))
             nodes=outputs
-        # Every terminal branch has a mandatory final S-bend so the focusing
-        # gratings are distributed on a safe, user-controlled pitch.
-        output_sb=max(0.0,float(p.get("output_s_bend_length",300)));fanout=[]
-        for index,point in enumerate(nodes):
-            sign=1.0 if index%2==0 else -1.0;fanout.append((point[0]+output_sb,point[1]+ms*sign*(gc_spacing/2-sep)))
+        fanout = nodes
+        if p.get("add_output_grating_coupler", True):
+            output_sb = float(p.get("output_s_bend_length", 300))
+            fanout = [(x + output_sb, y + ms * (1 if i % 2 == 0 else -1) * (gc_spacing / 2 - sep))
+                      for i, (x, y) in enumerate(nodes)]
         fanout.sort(key=lambda point:point[1])
         for index,point in enumerate(fanout,1):add(f"leaf_{index}",point,0.0)
         add("output",fanout[0],0.0)

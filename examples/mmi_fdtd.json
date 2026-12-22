@@ -4,7 +4,7 @@
     {
       "id": "mmi",
       "kind": "1x2 MMI",
-      "params": {}
+      "params": {"add_grating_couplers": false}
     }
   ],
   "stack": "TFLN MMI (3 um SiO2)",

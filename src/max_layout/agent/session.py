@@ -121,6 +121,10 @@ class Session(Orchestrator):
             raise StopAgent("Human review required before export")
         info = dict(summary=self.design.summary, request=self.prompt, revision=revision, proposed_spec=deepcopy(spec),
                     answers=deepcopy(self.answers), warnings=deepcopy(self.design.warnings))
+        if not self.json_only:
+            for warning in self.design.export_warnings:
+                if warning["path"] == "export" and not warning["message"].startswith("Layout origin moved"):
+                    info["warnings"].append(dict(warning, code="optical_export"))
         info["outputs"] = ["design.json"] + ([] if self.json_only else list(self.design.artifacts))
         if "layout.gds" in info["outputs"]:
             info["layout"] = json.loads(self.design.artifacts["manifest.json"])

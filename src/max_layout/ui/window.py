@@ -24,7 +24,7 @@ from PySide6.QtCore import QPoint, QPointF, QProcess, QRectF, QSettings, QSize, 
 from PySide6.QtGui import QAction, QCloseEvent, QImageReader, QKeySequence, QPainterPath, QPixmap
 from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDockWidget, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QGraphicsItem, QGraphicsScene, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton, QScrollArea, QSpinBox, QStatusBar, QTabWidget, QTableWidget, QTableWidgetItem, QToolBar, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
 
-from ..simulation_settings import AUTOMATIC_PORTS
+from ..simulation_settings import automatic_port_names
 from ..constants import CHOICE_PARAMETERS, COMPONENT_SPECS, DEFAULT_COMPONENT_VALUES, EBEAM_LAYER, EDGE_COUPLER_COMPONENT_KINDS, FEEDLINE_LAYER, GC_LAYER, GLOBAL_MARKER_LAYER, LAYER_NAME_MAP, LEGACY_PHOTONIC_TEST_BLOCK_KINDS, LOCAL_MARKER_LAYER, MARKER_COMPONENT_KINDS, MARKER_LAYER, MODULATOR_COMPONENT_KINDS, NATIVE_APP_VERSION, PHOTONIC_COMPONENT_KINDS, PHOTONIC_LAYER, RF_COMPONENT_KINDS, RF_LAYER, SIMULATION_COMPONENT_KINDS, SIMULATION_LAYER, VERTICAL_RACETRACK_FEEDLINE_KIND, WG_TIP_LAYER, component_display_name, edge_coupler_layer_name_map, edge_coupler_local_marker_layer, edge_coupler_slab_layer, edge_coupler_total_count
 from ..beamer import beamer_alignment_marks, beamer_cjob_template, beamer_edge_coupler_patterns, beamer_frame_size_um, beamer_gpf_name
 from ..gds.build import _add_component_geometry_to_cell, _canonicalize_component_layers, component_geometry_arrays, library_bbox_and_center, recenter_components_at_origin, resolve_and_build, rotate_components_layout, test_block_device_placements
@@ -1885,6 +1885,21 @@ class NativeLayoutWindow(QMainWindow):
         ]
         if not companions:
             return False
+        if component["kind"] == "Cascaded MMI":
+            # Upgrade the legacy single output and reconcile changes in tree depth.
+            wanted = automatic_port_names(component)
+            existing = {c.get("simulation_parent_port"): c for c in companions}
+            if set(existing) != set(wanted):
+                group = companions[0].get("group_id")
+                retired = {c["uid"] for c in companions if c.get("simulation_parent_port") not in wanted}
+                self.components[:] = [c for c in self.components if c["uid"] not in retired]
+                for new in self.automatic_simulation_companions(component):
+                    if new["simulation_parent_port"] not in existing:
+                        if group is not None:
+                            new["group_id"] = group
+                        self.components.append(new)
+                        existing[new["simulation_parent_port"]] = new
+                companions = [existing[name] for name in wanted]
         if str(component.get("kind", "")) in {"Grating coupler", "GC-SOI"}:
             grating_params = component.get("params", {})
             monitor_span_um = automatic_waveguide_port_span_um(component, "waveguide_point")
@@ -6069,7 +6084,7 @@ class NativeLayoutWindow(QMainWindow):
             ) if parent_uid is not None else clicked_component
         if (
             settings_component is not None
-            and str(settings_component.get("kind", "")) in {"Grating coupler", "GC-SOI"}
+            and str(settings_component.get("kind", "")) in {"Grating coupler", "GC-SOI", "Cascaded MMI"}
         ):
             # Repair stale duplicate automatic source/monitor companions
             # before the scope dialog snapshots the export topology.
@@ -6118,6 +6133,9 @@ class NativeLayoutWindow(QMainWindow):
         message = f"Exported self-contained Lumerical notebook: {path}"
         if warnings:
             message += f" ({len(warnings)} note(s) are recorded inside the notebook)"
+        notices = [w for w in warnings if w.startswith(("Drawn layer", "Large 3D simulation", "Oblique port"))]
+        if notices:
+            QMessageBox.warning(self, "Optical export review", "\n".join(notices))
         self.statusBar().showMessage(message, 10000)
 
     def export_lumerical_sweep_notebook(
@@ -6167,6 +6185,8 @@ class NativeLayoutWindow(QMainWindow):
             if callable(synchronizer):
                 synchronizer(target_component)
 
+        if target_component.get("kind") == "Cascaded MMI":
+            self.synchronize_automatic_simulation_companions(target_component)
         sweep_dialog = LumericalSweepDialog(
             target_component,
             saved=target_component.get("lumerical_sweep_settings", {}),

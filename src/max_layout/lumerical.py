@@ -268,6 +268,7 @@ def _collect_export_data(
     gaussian_sources: list[dict[str, Any]] = []
     monitors: list[dict[str, Any]] = []
     warnings: list[str] = []
+    excluded_layers = set()
     grating_excitation_by_uid = {
         int(component.get("uid", 0)): str(
             component.get("params", {}).get("excitation_type", "fiber_mode")
@@ -308,6 +309,7 @@ def _collect_export_data(
                 for index, (points, layer, datatype) in enumerate(polygons, start=1):
                     key = (int(layer), int(datatype))
                     if key not in included_layers:
+                        excluded_layers.add(key)
                         continue
                     geometry.append(
                         {
@@ -343,6 +345,9 @@ def _collect_export_data(
                 f"UID {component.get('uid')}: legacy embedded simulation ports were ignored; "
                 "place ports explicitly from the Ports & monitors library."
             )
+
+    if excluded_layers:
+        warnings.append(f"Drawn layer/datatype pairs {sorted(excluded_layers)} excluded by export selection.")
 
     # Old editor builds could leave two parent-owned copies of the automatic
     # incident-power plane after switching source families.  Their semantic
@@ -1807,6 +1812,35 @@ def _derive_waveguide_neff_from_stack(fdtd, z_ranges):
     return result
 
 
+def _with_port_leads(geometry, ports, bounds, overlap):
+    """Continue exposed cross-sections through the final solver box, without changing GDS."""
+    result = list(geometry)
+    for port in ports:
+        for lead in port.get("boundary_leads", []):
+            axis, sign = lead["axis"], lead["sign"]
+            start = lead["end"] - sign * 1e-6
+            lo, hi = lead["span"]
+            if "rotation" in lead:
+                rotation = np.asarray(lead["rotation"])
+                direction = rotation[:, 0]
+                a, b = np.array([[start, lo], [start, hi]]) @ rotation.T
+                def exit_distance(point):
+                    return min(((bounds[i + 2] + overlap if d > 0 else bounds[i] - overlap)
+                                - point[i]) / d for i, d in enumerate(direction) if abs(d) > 1e-12)
+                distance = max(exit_distance(a), exit_distance(b))
+                if distance <= 0:
+                    continue
+                points = [a, a + direction * distance, b + direction * distance, b]
+            else:
+                stop = bounds[axis + (2 if sign > 0 else 0)] + sign * overlap
+                if sign * (stop - lead["end"]) <= 0:
+                    continue
+                points = [(start, lo), (stop, lo), (stop, hi), (start, hi)]
+            result.append(dict(layer=lead["layer"], datatype=lead["datatype"],
+                               vertices_um=[p[::-1] if axis else p for p in points]))
+    return result
+
+
 def _layer_builder_geometry(origin_x_um, origin_y_um, geometry=None):
     """Convert global exported polygons into the Layer Builder's local XY frame."""
     result = {}
@@ -1914,7 +1948,8 @@ def _add_material_stack(fdtd, z_ranges, bounds, simulation_z_min_um, simulation_
     # interprets its geometry struct relative to the object's own origin.
     # Subtracting that origin prevents asymmetric FDTD padding from shifting
     # the physical device away from ports, fibers, and monitors.
-    geometry_by_layer = _layer_builder_geometry(layer_builder_x_um, layer_builder_y_um)
+    extended = _with_port_leads(GEOMETRY, PORTS, bounds, pml_geometry_overlap_um)
+    geometry_by_layer = _layer_builder_geometry(layer_builder_x_um, layer_builder_y_um, extended)
     if geometry_by_layer:
         # Python dict -> Lumerical struct; Python list -> Lumerical cell array.
         fdtd.set("geometry", geometry_by_layer)
@@ -6406,10 +6441,15 @@ def _apply_sweep_case(case_index):
     layer_builder_name = "Max Layout material stack"
     layer_x_um = float(np.asarray(fdtd.getnamed(layer_builder_name, "x")).squeeze()) / UM
     layer_y_um = float(np.asarray(fdtd.getnamed(layer_builder_name, "y")).squeeze()) / UM
+    case_geometry = GEOMETRY
+    if any(port.get("boundary_leads") for port in PORTS):
+        case_bounds = [float(fdtd.getnamed("FDTD", key)) / UM
+                       for key in ("x min", "y min", "x max", "y max")]
+        case_geometry = _with_port_leads(GEOMETRY, PORTS, case_bounds, SETTINGS["pml_geometry_overlap_um"])
     fdtd.setnamed(
         layer_builder_name,
         "geometry",
-        _layer_builder_geometry(layer_x_um, layer_y_um, GEOMETRY),
+        _layer_builder_geometry(layer_x_um, layer_y_um, case_geometry),
     )
 
     angle_theta_is_swept = any(
@@ -8296,17 +8336,9 @@ print("Inventory preflight complete; no multi-GPU HPC Packs have been checked ou
 '''
 
 
-_MULTIGPU_LAYER_BUILDER_HELPER_REMOTE = r'''# Helper needed after loading the one shared nominal FSP.
-def _layer_builder_geometry(origin_x_um, origin_y_um, geometry=None):
-    result = {}
-    local_origin_um = np.asarray([origin_x_um, origin_y_um], dtype=float)
-    source_geometry = GEOMETRY if geometry is None else geometry
-    for polygon in source_geometry:
-        key = "%d:%d" % (int(polygon["layer"]), int(polygon.get("datatype", 0)))
-        global_vertices_um = np.asarray(polygon["vertices_um"], dtype=float)
-        result.setdefault(key, []).append((global_vertices_um - local_origin_um) * UM)
-    return result
-'''
+_MULTIGPU_LAYER_BUILDER_HELPER_REMOTE = _BUILD_CELL[
+    _BUILD_CELL.index("def _with_port_leads("):_BUILD_CELL.index("def _conformal_fill_start(")
+]
 
 
 _MULTIGPU_SINGLE_CASE_REMOTE = r'''# One dynamically assigned case in this worker's persistent FDTD process.
@@ -8908,6 +8940,107 @@ if _release_error is not None:
 '''
 
 
+def _section(vertices, axis, coordinate, center):
+    """Intersect a polygon with a transverse line and select the interval at the port."""
+    u, v = vertices[:, axis], vertices[:, 1 - axis]
+    if coordinate < u.min() or coordinate > u.max() or center < v.min() or center > v.max():
+        return None
+    following = np.roll(vertices, -1, axis=0)
+    crossing = (u > coordinate) != (following[:, axis] > coordinate)
+    t = (coordinate - u[crossing]) / (following[crossing, axis] - u[crossing])
+    cuts = sorted(v[crossing] + t * (following[crossing, 1 - axis] - v[crossing]))
+    return next(((float(a), float(b)) for a, b in zip(cuts[::2], cuts[1::2]) if a < center < b), None)
+
+
+def _prepare_access_guides(components, geometry, ports, stack, warnings):
+    """Check in-plane ports against patterned films in the exported frame."""
+    parents = {c["uid"]: c for c in components}
+    films = [r for r in stack if r["role"] == "geometry" and r["thickness_um"] > 0]
+    active = {n for r in films for n in r["gds_layers"] + r.get("slab_gds_layers", [])}
+    omitted = sorted({g["layer"] for g in geometry} - active)
+    notice = ""
+    if omitted:
+        notice = f"Drawn layers {omitted} have no active material and are omitted from the simulation."
+        if any("modulator" in c["kind"] for c in components) and 4 in omitted:
+            notice += " The optical model excludes the metal electrodes."
+        warnings.append(notice)
+    core = {n for r in films if r["etch_depth_um"] > 0 and r["material"] not in {"", "Air"}
+            and not r["material"].startswith(("Au ", "Al ", "Ag ")) for n in r["gds_layers"]}
+    masks = [(g, np.asarray(g["vertices_um"])) for g in geometry if g["layer"] in active]
+    # A large splitter tree has hundreds of ports and thousands of polygons.
+    # Only intersect polygons whose bounding boxes touch the port or facet.
+    limits = np.array([[v.min(axis=0), v.max(axis=0)] for _, v in masks])
+    for port in ports:
+        parent = parents.get(port.get("parent_component_uid"), {})
+        role = port.get("parent_port_name")
+        if port.get("plane normal") == "Z":
+            continue
+        if parent.get("kind") == "Linear Slab Etch" and role == "input_fiber":
+            continue  # Intentional free-space gap before the slab facet.
+        angle = port["outward_orientation_deg"]
+        center = port["center"]
+        rotation = None
+        local_masks = masks
+        local_limits = limits
+        if abs(math.remainder(angle, 90)) > 1e-6:
+            warnings.append(f'Oblique port {port["name"]} at {angle:g}° will be mapped to the nearest '
+                            'FDTD axis. Use a multiple of 90° to avoid misalignment.')
+            # Retain the editor's rotated designs. Inspect and continue the guide
+            # along its true tangent, independently of the solver's port plane.
+            radians = math.radians(angle)
+            c, s = math.cos(radians), math.sin(radians)
+            rotation = np.array([[c, -s], [s, c]])
+            local_masks = [(g, v @ rotation) for g, v in masks]
+            local_limits = np.array([[v.min(axis=0), v.max(axis=0)] for _, v in local_masks])
+            center = np.asarray(center) @ rotation
+            angle = 0
+        quadrant = round(angle / 90) % 4
+        axis, sign = quadrant % 2, (1 if quadrant < 2 else -1)
+        x = float(center[axis]) + sign * port.get("distance_um", 0)
+        y = float(center[1 - axis])
+        owner = parents.get(port.get("component_uid"), {})
+        offset = owner.get("waveguide_end_offset_um", 0)
+        if parent.get("kind") == "Linear Slab Etch":
+            offset = parent["params"]["rib_wg_length"] / 2
+        end = x + sign * offset
+        # GDS path facets can have sub-nanometer rounding.
+        epsilon = 1e-6
+        if masks:
+            nearby = np.flatnonzero(
+                (local_limits[:, 0, 1 - axis] <= y) & (local_limits[:, 1, 1 - axis] >= y)
+                & (local_limits[:, 0, axis] <= max(x, end) + epsilon)
+                & (local_limits[:, 1, axis] >= min(x, end) - epsilon))
+        else:
+            nearby = []
+        hits = set()
+        leads = []
+        connected = False
+        for index in nearby:
+            g, vertices = local_masks[index]
+            if g["layer"] in core and _section(vertices, axis, end + sign * epsilon, y):
+                connected = True
+            if parent and g["component_uid"] != parent["uid"]:
+                continue
+            if _section(vertices, axis, x - sign * epsilon, y):
+                hits.add(g["layer"])
+            section = _section(vertices, axis, end - sign * epsilon, y)
+            if section:
+                lead = dict(axis=axis, sign=sign, end=end, span=section,
+                            layer=g["layer"], datatype=g["datatype"])
+                if rotation is not None:
+                    lead["rotation"] = rotation.tolist()
+                leads.append(lead)
+        if not hits & core:
+            raise ValueError(f'{port["name"]} is not on simulated waveguide material. {notice}'.strip())
+        # A routed grating or another connected component continues the guide.
+        # Never short it with a straight strip running across the device.
+        if connected:
+            continue
+        if not any(lead["layer"] in core for lead in leads):
+            raise ValueError(f'{port["name"]} has no mapped waveguide at its end')
+        port["boundary_leads"] = leads
+
+
 def simulation_payload(components: list[dict[str, Any]], configuration: dict[str, Any]) -> dict[str, Any]:
     """Resolve the same model for notebooks and standalone Python."""
     included_raw = (
@@ -9461,6 +9594,14 @@ def simulation_payload(components: list[dict[str, Any]], configuration: dict[str
     if settings["wavelength_stop_um"] <= settings["wavelength_start_um"]:
         warnings.append("Wavelength stop is not above start; edit SETTINGS before running.")
 
+    if ports and not geometry:
+        raise ValueError("No simulated waveguide geometry. " + " ".join(warnings))
+    if geometry:
+        _prepare_access_guides(components, geometry, ports, stack, warnings)
+        dx, dy = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        if max(dx, dy) >= 1000 or dx * dy >= 10000:
+            warnings.append(f"Large 3D simulation. Geometry spans {dx:g} × {dy:g} µm "
+                            f"({dx*dy:g} µm²). Review memory and runtime before solving.")
     ports_json: dict[str, dict[str, Any]] = {}
     for index, port in enumerate(ports, start=1):
         key = str(port.get("name") or f"opt_{index}")
@@ -9789,7 +9930,7 @@ The notebook follows the same licence lifecycle as `TFLN_GC_1310.ipynb`: connect
 - Placed power, mode-expansion, and field-profile monitors become `addpower`, `addmodeexpansion`, and `addprofile` objects.
 - The fiber geometry and its Z-axis FDTD port have independent positions and heights above the exported device. Grating-coupler exit analysis is centered on the placed fiber-axis FDTD port.
 - A conformal cladding row is a continuous full-domain gap-fill volume: it fills every etched opening and covers every waveguide/grating polygon, flare, terminal arc, and extension. Lower mesh-order device material wins wherever the volumes overlap.
-- The FDTD boundary keeps at least λ/4 clearance from ordinary device features. Background films may extend through their PMLs, but ports never create additional waveguide-to-PML geometry; only the polygons exported from the layout are simulated.
+- The FDTD boundary keeps at least λ/4 clearance from ordinary device features. Background films may extend through their PMLs, but exposed automatic waveguide ports continue their mapped cross-sections through the PML. Attached grating routes remain intact.
 - `LiNbO3` is created as a frequency- and temperature-dependent anisotropic sampled material using the Zelmon/Moretti model and the selected X/Y/Z crystal cut.
 {grating_excitation_note} In either excitation mode, the waveguide receiver selects the fundamental TE mode using the stack-derived effective-index check, while a nearby power monitor measures total waveguide flux. Both selected-TE and total-waveguide spectra are normalized to measured input and plotted in linear and dB units.
 - A 1×2 MMI export launches mode 1 from its input port, measures input power 2 µm before the input taper, plots both output powers relative to that measured input, and plots the normalized longitudinal |E|² distribution through the complete MMI.

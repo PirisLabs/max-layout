@@ -91,3 +91,14 @@ def test_layout_preflight_reuses_checked_artifacts(tmp_path):
     assert (target / "layout.gds").read_bytes() == files["layout.gds"]
     with pytest.raises(FileExistsError):
         save_artifacts(target, files)
+
+
+def test_electrode_omission_visible_before_approval():
+    spec = json.loads((Path(__file__).resolve().parents[1] / "examples/straight_fdtd.json").read_text())
+    spec["components"][0]["kind"] = "MZI + CPW modulator"
+    steps = [("validate_spec", {"spec": spec, "quotes": {"tfln_crystal_cut": "X-cut", "propagation_direction": "+Y"}}),
+             ("check_compiler_support", {"revision": 1}), ("compile_spec", {"revision": 1})]
+    reviews = []
+    session = Session(Script(*steps), review=lambda info: reviews.append(info) or "approve")
+    session.run("Simulate an MZI + CPW modulator, X-cut, propagation +Y")
+    assert any("electrodes" in warning["message"] for warning in reviews[0]["warnings"])

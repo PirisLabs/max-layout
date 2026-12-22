@@ -630,7 +630,7 @@ def _add_component_geometry_to_cell(component: dict[str, Any], top: gdstk.Cell) 
                 sep=float(p["port_sep"])/2.0
                 for branch_end,sign in ((upper_end,1.0),(lower_end,-1.0)):
                     offset=sign*(spread-sep)
-                    if mirrored:offset=-offset
+                    # The backend always returns physical upper then lower, even when mirrored.
                     path,next_start,next_orientation,*_=backend.make_s_bend_gdstk(length=sb_length,offset=offset,width=width,start_center=branch_end,orientation_deg=end_orientation,layer=layer,datatype=datatype,tolerance=float(p.get("gc_euler_tolerance",0.001)))
                     top.add(path);next_starts.append(next_start)
             stage_starts=next_starts
@@ -642,7 +642,6 @@ def _add_component_geometry_to_cell(component: dict[str, Any], top: gdstk.Cell) 
             # receives the exact same S-bend and its mirrored counterpart.
             for leaf_index,leaf in enumerate(terminal,1):
                 sign=1.0 if (leaf_index-1)%2==0 else -1.0;offset=sign*(gc_spacing/2.0-sep)
-                if mirrored:offset=-offset
                 path,gc_start,gc_orientation,*_=backend.make_s_bend_gdstk(length=output_sb,offset=offset,width=width,start_center=leaf,orientation_deg=orientation,layer=layer,datatype=datatype,tolerance=float(p.get("gc_euler_tolerance",0.001)));top.add(path);add_routed_parent_gc(top,p,gc_start,gc_orientation,bend,width,layer,datatype,f"CASCADE_{uid}_LEAF_{leaf_index}_GC")
         return
     if kind == "1x2 MMI":

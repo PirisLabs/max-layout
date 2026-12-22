@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import numpy as np
 import pytest
 from PySide6.QtWidgets import QApplication
 
@@ -379,3 +380,112 @@ def test_mmi_explicit_stack_and_settings():
     assert saved["simulation_time_fs"] == 8000
     assert saved["pml_profile"] == "Stabilized"
     assert not saved["run_after_build"]
+
+
+@pytest.mark.parametrize("kind", ["MZI + CPW modulator", "MZI + segmented-electrode modulator"])
+def test_modulator_missing_masks(kind):
+    from max_layout.spec_compiler import compile_payload
+    spec = optical_example(kind)
+    warnings = compile_payload(spec)["EXPORT_WARNINGS"]
+    assert any("electrodes" in w and "[4, 9]" in w for w in warnings)
+    spec["components"][0]["params"]["add_edge_coupler_tapers"] = True
+    with pytest.raises(ValueError, match="not on simulated waveguide material.*7.*12.*13"):
+        compile_spec(spec)
+
+
+def test_reject_oblique_bend_before_build():
+    spec = optical_example("Euler bend")
+    spec["components"][0]["params"]["bend_angle_deg"] = 30
+    with pytest.raises(ValueError, match="multiple of 90"):
+        compile_spec(spec)
+
+
+@pytest.mark.parametrize("routed", [False, True])
+@pytest.mark.parametrize("levels", [1, 3])
+def test_each_cascade_leaf_has_a_receiver(routed, levels):
+    from max_layout.spec_compiler import compile_payload
+    spec = optical_example("Cascaded MMI", rotate=True)
+    spec["components"][0]["params"].update(N_levels=levels, add_output_grating_coupler=routed)
+    ports = compile_payload(spec)["PORTS"]
+    assert [p["parent_port_name"] for p in ports] == ["input"] + [
+        f"leaf_{i+1}" for i in range(2**levels)]
+    assert ports[0]["boundary_leads"]
+    assert all(bool(p.get("boundary_leads")) != routed for p in ports[1:])
+
+
+def test_mmi_cost_warning_and_compact_example():
+    from max_layout.spec_compiler import compile_payload
+    full = compile_payload(optical_example("1x2 MMI"))
+    compact = compile_payload(json.loads((ROOT / "examples/mmi_fdtd.json").read_text()))
+    assert any("µm²" in w for w in full["EXPORT_WARNINGS"])
+    assert not any("µm²" in w for w in compact["EXPORT_WARNINGS"])
+    assert not any(p.get("boundary_leads") for p in full["PORTS"])
+    assert all(p["boundary_leads"] for p in compact["PORTS"])
+
+
+@pytest.mark.parametrize("kind", ["Straight", "Taper", "Euler bend", "S-bend", "Grating coupler",
+                                  "1x2 MMI", "MZI + CPW modulator", "MZI + segmented-electrode modulator"])
+def test_exposed_ends_cross_final_boundary(kind):
+    from max_layout.spec_compiler import compile_payload
+    spec = optical_example(kind, rotate=True)
+    if kind == "1x2 MMI":
+        spec["components"][0]["params"]["add_grating_couplers"] = False
+    payload = compile_payload(spec)
+    original = payload["GEOMETRY"]
+    bounds = [v + d for v, d in zip(payload["BOUNDING_BOX_UM"], (-4, -3, 2, 5))]
+    namespace = {}
+    exec(lum._MULTIGPU_LAYER_BUILDER_HELPER_REMOTE, namespace)
+    result = namespace["_with_port_leads"](original, payload["PORTS"], bounds, 1)
+    extensions = result[len(original):]
+    ports = [p for p in payload["PORTS"] if p.get("parent_port_name")]
+    assert len(extensions) == len(ports)
+    for port, strip in zip(ports, extensions):
+        quadrant = round(port["outward_orientation_deg"] / 90) % 4
+        axis = quadrant % 2
+        sign = 1 if quadrant < 2 else -1
+        extents = [point[axis] * sign for point in strip["vertices_um"]]
+        assert max(extents) == pytest.approx(sign * bounds[axis + (2 if sign > 0 else 0)] + 1)
+        assert min(extents) < sign * payload["BOUNDING_BOX_UM"][axis + (2 if sign > 0 else 0)]
+        assert strip["layer"] in (1, 2)
+
+
+def test_cascade_editor_upgrades_old_output_and_tracks_depth():
+    editor = Editor()
+    editor.next_uid = 1
+    editor.components = []
+    parent = editor.make_component("Cascaded MMI", 0, 0)
+    editor.components.append(parent)
+    source, old_output = editor.automatic_simulation_companions(parent)[:2]
+    old_output["simulation_parent_port"] = "output"
+    editor.components.extend([source, old_output])
+    for levels in (3, 1, 2):
+        parent["params"]["N_levels"] = levels
+        editor.synchronize_automatic_simulation_companions(parent)
+        assert [c["simulation_parent_port"] for c in editor.components[1:]] == [
+            "input", *(f"leaf_{i+1}" for i in range(2**levels))]
+        assert editor.components[1] is source
+        assert len({c["uid"] for c in editor.components}) == len(editor.components)
+
+
+def test_editor_rejects_moved_port_off_core():
+    from max_layout.simulation_components import ComponentFactory
+    factory = ComponentFactory()
+    parent = factory.make_component("Straight", 0, 0)
+    ports = factory.automatic_simulation_companions(parent)
+    ports[0]["y"] += 1
+    with pytest.raises(ValueError, match="not on simulated waveguide material"):
+        lum.generate_lumerical_notebook([parent, *ports], {})
+
+
+def test_editor_warns_about_oblique_port_before_running():
+    from max_layout.simulation_components import ComponentFactory
+    factory = ComponentFactory()
+    parent = factory.make_component("Euler bend", 0, 0)
+    parent["params"]["bend_angle_deg"] = 30
+    ports = factory.automatic_simulation_companions(parent)
+    payload = lum.simulation_payload([parent, *ports], {})
+    assert any("Oblique port" in w and "30°" in w for w in payload["EXPORT_WARNINGS"])
+    namespace = {"np": np}
+    exec(lum._MULTIGPU_LAYER_BUILDER_HELPER_REMOTE, namespace)
+    extended = namespace["_with_port_leads"]([], payload["PORTS"], payload["BOUNDING_BOX_UM"], 1)
+    assert len(extended) == 2

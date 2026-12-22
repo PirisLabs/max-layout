@@ -12,7 +12,7 @@ from .geometry.edge_coupler import assign_edge_coupler_layers
 from .geometry.rf_taper import synchronize_rf_taper_points
 from .geometry.shapes import mmi_total_length
 from .ports import component_global_ports
-from .simulation_settings import AUTOMATIC_PORTS, default_stack
+from .simulation_settings import automatic_port_names, default_stack
 from .utils import safe_json_copy
 
 
@@ -619,7 +619,7 @@ class ComponentFactory:
         mmi_mode_search_count = max(
             1, int(component_params.get("waveguide_mode_search_count", 20))
         )
-        requested_ports = AUTOMATIC_PORTS.get(kind)
+        requested_ports = automatic_port_names(component)
         if not requested_ports:
             return []
 

@@ -193,9 +193,17 @@
         "fdtd": true,
         "gds": true,
         "layout": true,
+        "optical_port_rule": "input and leaf_1 through leaf_(2**N_levels)",
         "optical_ports": [
           "input",
-          "output"
+          "leaf_1",
+          "leaf_2",
+          "leaf_3",
+          "leaf_4",
+          "leaf_5",
+          "leaf_6",
+          "leaf_7",
+          "leaf_8"
         ],
         "optimization": false,
         "rf_solver": null,

@@ -178,7 +178,9 @@ def generate_kinds(files):
                 "fdtd": kind in ports,
                 "sweep": sweep,
                 "rf_solver": rf_solver,
-                "optical_ports": ports.get(kind, []),
+                "optical_ports": settings.automatic_port_names({"kind": kind, "params": c.DEFAULT_COMPONENT_VALUES[kind]}),
+                **({"optical_port_rule": "input and leaf_1 through leaf_(2**N_levels)"}
+                   if kind == "Cascaded MMI" else {}),
                 "optimization": kind in settings.SUPPORTED_ADJOINT_COMPONENT_KINDS,
             },
         })

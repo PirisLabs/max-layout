@@ -14,7 +14,7 @@ AUTOMATIC_PORTS = {
     "S-bend": ["left", "right"],
     "Euler bend": ["start", "end"],
     "1x2 MMI": ["left_external", "upper_right", "lower_right"],
-    "Cascaded MMI": ["input", "output"],
+    "Cascaded MMI": ["input"],  # leaf ports depend on N_levels
     "MMI + Reference": ["left_external", "upper_right", "lower_right", "reference_left_external", "reference_right"],
     "MZI + CPW modulator": ["optical_left", "optical_right"],
     "MZI + segmented-electrode modulator": ["optical_left", "optical_right"],
@@ -22,6 +22,18 @@ AUTOMATIC_PORTS = {
     "GC-SOI": ["waveguide_point"],
     LINEAR_SLAB_ETCH_KIND: ["input_fiber", "waveguide_point"],
 }
+
+
+def automatic_port_names(component):
+    names = AUTOMATIC_PORTS.get(component["kind"], [])
+    if component["kind"] == "Cascaded MMI":
+        params = component["params"]
+        levels = int(params.get("N_levels", params.get("N_mmi", 1)))
+        if not 1 <= levels <= 8:
+            raise ValueError("Cascaded MMI requires 1 to 8 levels")
+        return [*names, *(f"leaf_{i}" for i in range(1, 2**levels + 1))]
+    return names
+
 
 LIMITS = {'auto_shutoff_min': [1e-12, 1.0],
  'dt_stability_factor': [0.1, 0.99],

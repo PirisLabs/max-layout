@@ -447,13 +447,15 @@ There is no synthetic “fiber port” object: the notebook creates the core/cla
 structure group and the standard FDTD port independently, matching the Ansys example. The
 quarter-wavelength button is a convenient starting point, but manually typed or
 dragged X/Y/Z bounds are honored exactly; export reports a clear validation error
-if a source, port, or monitor would touch the chosen domain. Substrate/top-cladding films
-and ported waveguide continuations
-extend through their PML boundaries as in the official Ansys example. New
-component exports default to 2 µm transverse clearance, placing endpoint ports
-2 µm from the matching PML boundary. Ported waveguides and the outer material
-stack continue 1 µm beyond the FDTD boundaries by default on X, Y, top, and
-bottom; **Geometry overlap beyond FDTD boundary** makes this editable. Exported cross-section rows use
+if a source, port, or monitor would touch the chosen domain.
+
+The notebook and standalone driver extend exposed automatic waveguide ends
+through the absorbing boundary. The simulation uses the facet width and layer
+of each patterned film, including waveguide ends beyond inset ports. The
+default overlap is 1 µm beyond the final FDTD box. Adjust **Geometry overlap
+beyond FDTD boundary** to change it. These continuations exist only in the
+simulation. Connected grating routes and the Linear Slab Etch input fiber gap
+are preserved. Exported cross-section rows use
 Lumerical Layer Builder so
 their sidewall angles are physical, rather than just notebook metadata.
 New simulations default to a 1.25–1.35 µm wavelength sweep. Automatic starter
@@ -711,6 +713,21 @@ To create the engineering spec, native project and standalone Python together, u
 python3 scripts/compile_spec.py examples/straight_fdtd.json --output-dir straight-build
 python3 scripts/compile_spec.py examples/mmi_fdtd.json --output-dir mmi-build
 ```
+
+The 1x2 MMI example disables the three attached gratings to reduce simulation
+area. The editor default still includes them. Export warns when the drawn
+bounding box reaches 10,000 µm² or either span reaches 1 mm. These are review
+thresholds, not estimates of memory or solve time.
+
+Cascaded MMI gets one input and one receiver per leaf (eight at three levels).
+Without output gratings the receivers sit at the final splitter ends.
+With gratings they sit at the fan-out connections. The editor refreshes older
+automatic single-output setups when exporting the device.
+
+Review omitted layers before solving. The default passive modulator stack omits
+metal electrodes. Edge-coupler tapers on unmapped layers stop export when a
+port misses simulated material. The compiler rejects in-plane waveguide ports that miss the X or Y axis
+after rotation. Notebook export warns when the solver will snap a port to a nearby axis. These checks do not establish mode quality or reflection.
 
 Install Matplotlib on the solver machine for 1x2 MMI analysis. Its solve writes
 `mmi_analysis.npz` and reports requested output powers divided by input power

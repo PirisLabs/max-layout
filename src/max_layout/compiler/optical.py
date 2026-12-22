@@ -11,7 +11,7 @@ from ..simulation_components import (
 )
 from ..constants import LINEAR_SLAB_ETCH_KIND
 from ..optical_domain import domain_state, soi_padding
-from ..simulation_settings import AUTOMATIC_PORTS, DEFAULTS
+from ..simulation_settings import automatic_port_names, DEFAULTS
 from .capabilities import GRATING, TFLN
 from .layout import check_geometry_inputs
 
@@ -118,7 +118,7 @@ def checked_payload(components, configuration, inputs):
     kind = components[0]["kind"]
     ports = payload["PORTS"]
     mapped = [p["parent_port_name"] for p in ports if p.get("parent_port_name")]
-    complete = (bool(payload["GEOMETRY"]) and mapped == AUTOMATIC_PORTS[kind]
+    complete = (bool(payload["GEOMETRY"]) and mapped == automatic_port_names(components[0])
                 and all(p.get("enabled", True) for p in ports))
     if kind in {GRATING, "GC-SOI"}:
         gaussian = components[0]["params"]["excitation_type"] == "gaussian_beam"
@@ -142,11 +142,9 @@ def checked_payload(components, configuration, inputs):
     x1 += padding["x_max"]
     y0 -= padding["y_min"]
     y1 += padding["y_max"]
-    if max(x1 - x0, y1 - y0) >= 1000:
-        payload["EXPORT_WARNINGS"].append(
-            f"Large 3D simulation. Padded geometry spans {x1-x0:g} × {y1-y0:g} µm. "
-            "Review memory and runtime before solving.")
     for port in ports:
+        if port.get("plane normal") != "Z" and abs(math.remainder(port["outward_orientation_deg"], 90)) > 1e-6:
+            raise ValueError(f'{port["name"]} requires an axis-aligned FDTD port (multiple of 90°)')
         if not port.get("parent_port_name"):
             continue  # An angled fiber axis is referenced to the cladding.
         x, y = port["center"]
