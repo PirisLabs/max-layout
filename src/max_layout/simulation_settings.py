@@ -732,7 +732,13 @@ def propagation_direction(cut: str, orientation_deg: float) -> str:
 
 GRATING_REPORTS = ("coupling_efficiency_db", "waveguide_total_transmission_db",
                    "bandwidth_1db", "bandwidth_3db", "fiber_mode_reflection")
+PORT_REPORTS = ("transmission", "reflection")
 REPORTS = {
+    **{kind: PORT_REPORTS for kind in ("Straight", "Euler bend", "S-bend", "Taper",
+                                      "MZI + CPW modulator", "MZI + segmented-electrode modulator")},
+    "Ring + feedline": PORT_REPORTS + ("resonance_nm", "loaded_q", "fsr_nm"),
+    "Linear edge coupler": PORT_REPORTS + ("edge_mode_transmission",),
+    "Exponential edge coupler": PORT_REPORTS + ("edge_mode_transmission",),
     "Grating coupler": GRATING_REPORTS,
     "GC-SOI": GRATING_REPORTS,
     "1x2 MMI": ("output_1_over_input", "output_2_over_input", "total_output_over_input"),

@@ -13,6 +13,7 @@ from ..constants import LINEAR_SLAB_ETCH_KIND
 from ..optical_domain import domain_state, soi_padding
 from ..simulation_settings import DEFAULTS
 from .capabilities import GRATING, TFLN
+from . import measurements
 from .layout import check_geometry_inputs
 
 
@@ -214,9 +215,6 @@ report = {"sample_nm": float(measurements["wavelength_m"][index]) * 1e9}
 for name in INPUT_SPEC.get("report", []):
     value = float(values[name])
     report[name] = value if np.isfinite(value) else None
-if INPUT_SPEC.get("report"):
-    Path(REMOTE_WORK, "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(report)
 """
 
 
@@ -229,8 +227,6 @@ if INPUT_SPEC.get("report"):
     for name in INPUT_SPEC["report"]:
         value = float(values[name][target_index])
         report[name] = value if np.isfinite(value) else None
-    Path(REMOTE_WORK, "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(report)
 """
 
 
@@ -248,7 +244,12 @@ Install Matplotlib for MMI analysis.
         solve += lum._GRATING_ANALYSIS_REMOTE + "\n" + _REPORT
     elif payload["MMI_ANALYSIS"]:
         solve += lum._MMI_ANALYSIS_REMOTE + "\n" + _MMI_REPORT
-    runtime = "\n".join((lum._BUILD_CELL, lum._REMOTE_RESOURCE_AND_SAVE,
+    elif spec.get("report"):
+        if len(payload["PORTS"]) != 2:
+            raise ValueError("Modal transmission and reflection require exactly two ports")
+        solve += measurements.OPTICAL
+    solve += measurements.FINALIZE
+    runtime = "\n".join((measurements.START, lum._BUILD_CELL, lum._REMOTE_RESOURCE_AND_SAVE,
                          _SOLVE, textwrap.indent(solve, "    "), _SAVED))
     source += _DRIVER + textwrap.indent(runtime, "        ") + _CLOSE
     compile(source, "design.py", "exec")

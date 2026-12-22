@@ -313,7 +313,8 @@ def test_mmi_cpu_report(tmp_path):
     folder, = tmp_path.glob("design-*")
     assert (folder / "mmi_analysis.npz").exists()
     report = json.loads((folder / "report.json").read_text())
-    assert report == pytest.approx(dict(sample_nm=1310, output_1_over_input=.4,
+    assert report["status"] == "solved"
+    assert {k: report[k] for k in ("sample_nm", "output_1_over_input", "output_2_over_input", "total_output_over_input")} == pytest.approx(dict(sample_nm=1310, output_1_over_input=.4,
                                        output_2_over_input=.4, total_output_over_input=.8))
 
 

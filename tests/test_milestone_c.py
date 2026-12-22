@@ -78,3 +78,33 @@ MODE = FDTD = CAD
     result = subprocess.run([sys.executable, "design.py"], cwd=tmp_path, text=True, capture_output=True)
     assert result.returncode == 0, result.stderr
     assert list(tmp_path.glob("design-*/fsp/*inspection." + ("lms" if kind == "CPW" else "fsp")))
+
+
+def test_measurement_references():
+    import numpy as np
+    from max_layout.compiler import measurements
+    env = {"np": np}
+    exec(measurements.RING, env)
+    metrics = env["ring_metrics"](np.arange(1300, 1311),
+                                  np.array([1,.5,0,.5,1,1,1,.5,0,.5,1]), 1302)
+    assert metrics == pytest.approx(dict(loaded_q=651, resonance_nm=1302, fsr_nm=6), rel=1e-8)
+    assert env["ring_metrics"](np.arange(10), np.ones(10), 5)["loaded_q"] is None
+    env.update(INPUT_SPEC={"report": ["Z0_ohm", "loss_db_per_cm"]},
+               SETTINGS={"target_frequency_ghz": 2},
+               RF_RESULT_ARRAYS=dict(frequency_hz=[1e9,2e9], Z0_ohm=[10,50+1j], loss_db_per_cm=[0,.2]))
+    exec(measurements.RF, env)
+    assert env["report"]["Z0_ohm"] == {"real": 50, "imag": 1}
+    assert env["report"]["loss_db_per_cm"] == pytest.approx(.2)
+
+
+def test_modal_reference():
+    import numpy as np
+    from max_layout.compiler import measurements
+    class Solver:
+        def getresult(self, path, name):
+            return {"lambda": np.array([1.32e-6,1.31e-6]), "T_out": [0, -.1 if path.endswith("a") else .8]}
+    env = dict(np=np, fdtd=Solver(), INPUT_SPEC={"report": ["transmission","reflection"]},
+               PORTS=[dict(order=2, name="b"),dict(order=1, name="a")],
+               SETTINGS=dict(wavelength_start_um=1.26,wavelength_stop_um=1.36))
+    exec(measurements.OPTICAL, env)
+    assert env["report"] == pytest.approx(dict(transmission=.8,reflection=.1,sample_nm=1310))

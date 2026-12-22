@@ -2,6 +2,7 @@
 import pprint
 import textwrap
 
+from . import measurements
 from .. import lumerical_rf as rf
 
 
@@ -74,7 +75,7 @@ def compile_driver(spec, payload):
     solve = rf._RF_FDE_RUN_REMOTE if fde else rf._RF_FDTD_RUN_REMOTE
     source = "".join(f"{k} = {pprint.pformat(v, sort_dicts=False)}\n"
                      for k, v in {"INPUT_SPEC": spec, **payload}.items())
-    run = solve + "\n" + rf._RF_SAVE_RESULTS_REMOTE
-    source += _START + textwrap.indent(builder + _SAVE + textwrap.indent(run, "    "), "        ") + _CLOSE
+    run = solve + "\n" + rf._RF_SAVE_RESULTS_REMOTE + measurements.RF + measurements.FINALIZE
+    source += _START + textwrap.indent(measurements.START + builder + _SAVE + textwrap.indent(run, "    "), "        ") + _CLOSE
     compile(source, "design.py", "exec")
     return source
