@@ -9,15 +9,14 @@ from . import lumerical as lum
 from .simulation_components import (
     ComponentFactory, automatic_waveguide_port_span_um, grating_lumerical_export_settings,
 )
-from .simulation_settings import resolve_stack
-from .spec_validation import SpecValidator
+from .compiler.importer import import_spec
 
 
 def _prepare(spec, *, warnings=None):
     """Validate before creating geometry. Reject unsupported requests explicitly."""
-    issues = SpecValidator().issues(spec, warnings=warnings)
-    if issues:
-        raise ValueError("\n".join(f"{i['path']}: {i['message']}" for i in issues))
+    design = import_spec(spec)
+    if warnings is not None:
+        warnings.extend(design.warnings)
     for key in ("sweep", "optimization", "objects"):
         if key in spec:
             raise ValueError(f"{key} is unsupported by the single-grating compiler")
@@ -33,13 +32,9 @@ def _prepare(spec, *, warnings=None):
 
     item = spec["components"][0]
     factory = ComponentFactory()
-    parent = factory.make_component(item["kind"], **item.get("position", dict(x=0, y=0)))
-    parent.update(orientation_deg=item.get("orientation_deg", 0), mirrored=item.get("mirrored", False))
+    parent = design.components[0]
+    factory.next_uid = parent["uid"] + 1
     params = item.get("params", {})
-    for key in ("layer", "waveguide_layer", "datatype", "waveguide_datatype"):
-        if key in params and params[key] != parent["params"][key]:
-            raise ValueError(f"{key} is fixed to {parent['params'][key]} by the grating geometry builder")
-    parent["params"].update(params)
     effective = parent["params"]
     # Bound polygon expansion before invoking the native geometry backend.
     if effective["N"] > 1000 or effective["tolerance"] < 1e-6:
@@ -66,7 +61,7 @@ def _prepare(spec, *, warnings=None):
         if key in params and params[key] < floor:
             raise ValueError(f"{key} must be at least {floor} for automatic placement")
     configuration = grating_lumerical_export_settings({})
-    layers = resolve_stack(stack)
+    layers = design.material_stack
     for layer, default in zip(layers, configuration["material_stack"]):
         layer["mesh_factor"] = default["mesh_factor"]
     active = {n for row in layers if row["role"] == "geometry" and row["thickness_um"] > 0

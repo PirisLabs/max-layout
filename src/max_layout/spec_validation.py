@@ -75,7 +75,7 @@ def check_parameters(kind, params, path, fail):
         fail(path + ".fill_factors", str(exc))
 
 
-def connection_budget(items, order, schemas, fail):
+def connection_budget(items, order, schemas, fail, *, scope="Connected"):
     """Bound geometry work before any native port routine runs."""
     remaining = 100_000
     for i in order:
@@ -86,9 +86,12 @@ def connection_budget(items, order, schemas, fail):
         for key, value in p.items():
             unit = fields[key].get("x-unit")
             if unit == "um" and abs(value) > 100_000:
-                fail(f"components[{i}].params.{key}", "Connected dimension exceeds the 100 mm offline limit", "resource_limit")
+                fail(f"components[{i}].params.{key}", f"{scope} dimension exceeds the 100 mm offline limit", "resource_limit")
                 return False
             if unit == "count":
+                if value > 100_000:
+                    fail(f"components[{i}].params.{key}", f"{scope} geometry exceeds the offline sampling budget", "resource_limit")
+                    return False
                 cost += value
         if kind in {"Tapered CPW", "Symmetric CPW taper"}:
             # One sample per 0.5 µm, independent of the saved point count.
@@ -97,7 +100,7 @@ def connection_budget(items, order, schemas, fail):
             cost += (p["signal_width"] + p["finger_gap"]) / (p["finger_width"] + p["finger_gap"])
         remaining -= cost
         if remaining < 0:
-            fail(f"components[{i}].params", "Connected geometry exceeds the offline sampling budget", "resource_limit")
+            fail(f"components[{i}].params", f"{scope} geometry exceeds the offline sampling budget", "resource_limit")
             return False
     return True
 
@@ -236,7 +239,7 @@ class SpecValidator:
             dependency["properties"]["simulation"] = {"properties": {"domain": {"const": "optical"}}}
         self.root = Draft202012Validator(bundle)
 
-    def issues(self, spec, *, warnings=None):
+    def issues(self, spec, *, warnings=None, placements=None):
         errors = []
 
         def fail(path, message, code="invalid"):
@@ -306,6 +309,9 @@ class SpecValidator:
                 self.check_block(kind, params, path, check, fail)
         positions = [item.get("position", {"x": 0, "y": 0}) for item in spec["components"]]
         angles = connected_orientations(spec["components"], components, schemas, positions, fail)
+        if placements is not None and not errors:
+            placements.extend(dict(position, orientation_deg=angle)
+                              for position, angle in zip(positions, angles))
         for i, a in enumerate(spec.get("assumptions", [])):
             fail(f"assumptions[{i}]", a["field"] + " needs external confirmation", "confirmation")
         for i, question in enumerate(spec.get("unresolved", [])):

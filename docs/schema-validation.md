@@ -149,3 +149,14 @@ origin, using a minimum extent of 100 µm. This catches gross displacement only.
 An engineer still needs to check port overlap, alignment and physical accuracy.
 Catalog descriptions remain draft pending engineering review. No solver runs
 during validation.
+
+## Headless design import
+
+Call `max_layout.compiler.importer.import_spec(spec)` on a decoded specification.
+It validates the input, resolves connected positions and rotations, and returns
+native components, explicit simulation objects, an ID-to-UID map, the material
+stack, target, requested reports and warnings. It does not create automatic
+simulation objects or run a solver. Export adapters handle those steps.
+Explicit parameters that conflict with builder-assigned layers or derived taper
+point counts fail import. The offline geometry budget also applies to isolated
+components.

@@ -2231,13 +2231,18 @@ def _canonicalize_component_layers(component: dict[str, Any]) -> None:
         params["datatype"] = DEFAULT_DATATYPE
 
 
+def canonicalize_layers(components: list[dict[str, Any]]) -> None:
+    """Apply the editor's deterministic layer assignments in UID order."""
+    assign_edge_coupler_layers(components)
+    for component in components:
+        _canonicalize_component_layers(component)
+
+
 def resolve_and_build(components: list[dict[str, Any]]) -> gdstk.Library:
     library = gdstk.Library(unit=1e-6, precision=1e-9)
     top = library.new_cell("TOP")
     by_uid = {int(c["uid"]): json.loads(json.dumps(c)) for c in components}
-    edge_couplers = assign_edge_coupler_layers(list(by_uid.values()))
-    for component in by_uid.values():
-        _canonicalize_component_layers(component)
+    canonicalize_layers(list(by_uid.values()))
 
     global_ports: dict[int, dict[str, dict[str, Any]]] = {}
     remaining = set(by_uid)
