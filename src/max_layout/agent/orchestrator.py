@@ -1,0 +1,87 @@
+"""Bounded chat-completions tool loop. Only local handlers can finish a job."""
+import json
+from dataclasses import dataclass
+from typing import Protocol
+
+
+class Model(Protocol):
+    def complete(self, messages, tools, max_tokens): ...
+
+
+@dataclass(frozen=True)
+class Limits:
+    model_calls: int = 10
+    tool_calls: int = 25
+    repairs: int = 3
+    questions: int = 3
+    input_bytes: int = 64000
+    output_tokens: int = 4000
+    tool_bytes: int = 20000
+
+
+class StopAgent(RuntimeError):
+    """An explicit stop, never a successful completion."""
+
+
+def encode(value):
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+class Orchestrator:
+    def __init__(self, model: Model, registry, limits=Limits()):
+        self.model = model
+        self.registry = registry
+        self.limits = limits
+        self.messages = []
+        self.trace = []
+        self.calls = 0
+        self.invalid = 0
+        self.finished = False
+
+    def run(self, system, prompt):
+        if self.messages:
+            raise StopAgent("Start a fresh session for another request")
+        self.messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+        tools = self.registry.definitions()
+        seen = set()
+        while self.calls < self.limits.model_calls:
+            if len(encode([self.messages, tools]).encode()) > self.limits.input_bytes:
+                raise StopAgent("Context budget exceeded")
+            self.calls += 1
+            reply = self.model.complete(self.messages, tools, self.limits.output_tokens)
+            calls = reply.get("tool_calls") or []
+            if not calls:
+                # Model prose cannot certify a design, create artifacts or report a solve.
+                self.messages.append({"role": "assistant", "content": reply.get("content") or ""})
+                self.messages.append({"role": "user", "content":
+                                      "No artifact produced. Use a tool or report the unsupported requirement."})
+                continue
+            if len(self.trace) + len(calls) > self.limits.tool_calls:
+                raise StopAgent("Tool call budget exceeded")
+            for call in calls:
+                call_id = call.get("id")
+                if (not isinstance(call_id, str) or not call_id or call_id in seen
+                        or call.get("type") != "function" or not isinstance(call.get("function"), dict)
+                        or not isinstance(call["function"].get("name"), str)):
+                    raise StopAgent("Malformed or duplicate tool call")
+                seen.add(call_id)
+            self.messages.append(reply)
+            for call in calls:
+                fn = call["function"]
+                name = fn["name"]
+                self.trace.append(name)
+                try:
+                    result = self.registry.execute(name, fn.get("arguments"))
+                    content = encode(result)
+                    if name == "validate_spec" and not result["valid"]:
+                        self.invalid += 1
+                        if self.invalid > self.limits.repairs:
+                            raise StopAgent("Validation repair budget exceeded")
+                except (ValueError, TypeError, KeyError, IndexError, ArithmeticError, RecursionError) as exc:
+                    content = encode({"error": str(exc)[:600]})
+                if len(content.encode()) > self.limits.tool_bytes:
+                    content = encode({"error": "Result too large. Narrow the request."})
+                self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": content})
+                if self.finished:
+                    return
+        raise StopAgent("Model call budget exceeded")
