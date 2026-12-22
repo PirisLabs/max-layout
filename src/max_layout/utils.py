@@ -6,10 +6,10 @@ from typing import Any
 import json
 import re
 
-import numpy as np
 
 
 def numeric_list(value: Any) -> list[float]:
+    import numpy as np
     if isinstance(value,(list,tuple,np.ndarray)):return [float(v) for v in value]
     return [float(token.strip()) for token in re.split(r"[,;\s]+",str(value).strip()) if token.strip()]
 
@@ -113,6 +113,7 @@ def parse_sequence(text: str, count: int) -> list[float]:
         n = count if count_token is None or count_token.upper() == "N" else int(count_token)
         if n <= 0:
             raise ValueError("linspace count must be greater than zero.")
+        import numpy as np
         values = np.linspace(start, stop, n).tolist()
     elif source.startswith("[") and source.endswith("]"):
         values = split_values(source[1:-1])

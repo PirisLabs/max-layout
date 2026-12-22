@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 
 
-LINEAR_SLAB_ETCH_KIND = "Linear Slab Etch"
+from ..constants import LINEAR_SLAB_ETCH_KIND
 
 # Normalized vertices preserve the measured reference-GDS taper profiles while
 # allowing the requested endpoint widths and lengths to remain editable.

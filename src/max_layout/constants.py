@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from .geometry.vertical_racetrack_feedline import VERTICAL_RACETRACK_FEEDLINE_KIND
-from .geometry.racetrack_electrode import RACETRACK_LUMPED_ELECTRODE_KIND
-from .geometry.linear_slab_etch import LINEAR_SLAB_ETCH_KIND
+VERTICAL_RACETRACK_FEEDLINE_KIND = "Racetrack + vertical feedline"
+RACETRACK_LUMPED_ELECTRODE_KIND = "Euler racetrack + dual-slot lumped electrode"
+LINEAR_SLAB_ETCH_KIND = "Linear Slab Etch"
 
 APP_DIR = Path(__file__).resolve().parent
 

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, TYPE_CHECKING
 import math
 
 import gdstk
 import numpy as np
 
-from PySide6.QtCore import QPointF
+if TYPE_CHECKING:
+    from PySide6.QtCore import QPointF
 
 
 def rot(point: tuple[float, float] | np.ndarray, angle_deg: float) -> np.ndarray:
@@ -43,6 +44,7 @@ def _transform_polygon(polygon: gdstk.Polygon, center: tuple[float, float], orie
 
 
 def world_to_scene_point(point: tuple[float, float] | list[float] | np.ndarray) -> QPointF:
+    from PySide6.QtCore import QPointF
     return QPointF(float(point[0]), -float(point[1]))
 
 

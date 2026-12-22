@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 
-RACETRACK_LUMPED_ELECTRODE_KIND = "Euler racetrack + dual-slot lumped electrode"
+from ..constants import RACETRACK_LUMPED_ELECTRODE_KIND
 
 
 def euler_bend_centerline(

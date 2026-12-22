@@ -7,7 +7,10 @@ re-invokes as a subprocess.
 
 import sys
 
+from max_layout.bootstrap import _ensure_runtime_dependencies
 from max_layout.acceleration import configure
+
+_ensure_runtime_dependencies()
 
 configure()
 

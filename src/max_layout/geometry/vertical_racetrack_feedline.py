@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 
-VERTICAL_RACETRACK_FEEDLINE_KIND = "Racetrack + vertical feedline"
+from ..constants import VERTICAL_RACETRACK_FEEDLINE_KIND
 
 
 def _full_euler_180_metrics(

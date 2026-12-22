@@ -47,6 +47,8 @@ if not _archive.exists():
 if str(_archive) not in sys.path:
     sys.path.insert(0, str(_archive))
 
+from max_layout.bootstrap import _ensure_runtime_dependencies
+_ensure_runtime_dependencies()
 from max_layout.gds.build import library_bbox_and_center, resolve_and_build
 
 
