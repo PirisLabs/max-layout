@@ -13,7 +13,7 @@ from .simulation_settings import resolve_stack
 from .spec_validation import SpecValidator
 
 
-def compile_payload(spec, *, warnings=None):
+def _prepare(spec, *, warnings=None):
     """Validate before creating geometry. Reject unsupported requests explicitly."""
     issues = SpecValidator().issues(spec, warnings=warnings)
     if issues:
@@ -76,6 +76,16 @@ def compile_payload(spec, *, warnings=None):
     inputs = {k: v for k, v in sim.items() if k not in {"domain", "target", "propagation_direction"}}
     inputs.update(spec["wavelength"])
     configuration.update(inputs, material_stack=layers, project_file="design.fsp")
+    return factory, parent, configuration, inputs
+
+
+def check_compiler_support(spec):
+    """Reject unsupported inputs without building polygons or running a solver."""
+    _prepare(spec)
+
+
+def compile_payload(spec, *, warnings=None):
+    factory, parent, configuration, inputs = _prepare(spec, warnings=warnings)
     factory.components.append(parent)
     factory.components.extend(factory.automatic_simulation_companions(parent))
     payload = lum.simulation_payload(factory.components, configuration)
