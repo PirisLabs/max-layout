@@ -255,6 +255,10 @@ class SchemaTests(unittest.TestCase):
         self.blocked(data, "simulation.tfln_crystal_cut")
         data["simulation"].update(tfln_crystal_cut="X", propagation_direction="+Y")
         self.assertEqual(self.checker.issues(data), [])
+        reports = ["bandwidth_1db", "bandwidth_3db", "fiber_mode_reflection"]
+        self.assertEqual(self.checker.issues(dict(data, report=reports)), [])
+        data["components"][0]["params"]["excitation_type"] = "gaussian_beam"
+        self.blocked(dict(data, report=["fiber_mode_reflection"]), "report[0]")
         for metric in ["banana", "S11"]:
             self.blocked(dict(data, report=[metric]), "report[0]")
         self.blocked(dict(data, assumptions=[dict(field="cut", reason="default", confirmed=True)]),

@@ -212,6 +212,18 @@ class GratingPowerMonitorContractTests(unittest.TestCase):
             any("apod" in setting_name.lower() for setting_name, _ in fake.settings)
         )
 
+    def test_peak_bandwidth(self):
+        namespace = {"np": np}
+        exec(lumerical._GRATING_METRICS_REMOTE, namespace)
+        width = namespace["_grating_bandwidth_nm"]
+        x = np.arange(1290, 1340, 10) * 1e-9
+        power = 10 ** (np.array([-4, -2, 0, -2, -4]) / 10)
+        self.assertAlmostEqual(width(x, power, 1), 10)
+        self.assertAlmostEqual(width(x, power, 3), 30)
+        self.assertTrue(np.isnan(width(x[:-1], power[:-1], 3)))
+        power[1] = np.nan
+        self.assertTrue(np.isnan(width(x, power, 1)))
+
     def test_single_analysis_normalizes_both_waveguide_measurements_to_pin(self) -> None:
         wavelength_m = np.asarray([1.50e-6, 1.55e-6, 1.60e-6])
         input_power = np.asarray([-0.50, -0.40, -0.25])
@@ -226,6 +238,8 @@ class GratingPowerMonitorContractTests(unittest.TestCase):
             def getresult(self, path, result_name=None):
                 path = str(path)
                 self.calls.append((path, result_name))
+                if path == "FDTD::ports::fiber_source" and result_name == "S":
+                    return {"lambda": wavelength_m, "S": np.full(len(wavelength_m), .3 + .4j)}
                 if path == "fiber_input" and result_name == "T":
                     return {"lambda": wavelength_m, "T": input_power}
                 if path == "waveguide_total" and result_name == "T":
@@ -250,6 +264,7 @@ class GratingPowerMonitorContractTests(unittest.TestCase):
                 },
                 "GRATING_ANALYSIS": {
                     "fiber_port_name": "fiber_source",
+                    "fiber_source_mode_number": 1,
                     "fiber_input_power_monitor_name": "fiber_input",
                     "waveguide_port_name": "waveguide_receiver",
                     "waveguide_port_expansion_result_name": "expansion for port monitor",
@@ -268,6 +283,7 @@ class GratingPowerMonitorContractTests(unittest.TestCase):
             exec(lumerical._GRATING_ANALYSIS_REMOTE, namespace)
             arrays = namespace["GRATING_RESULT_ARRAYS"]
 
+        np.testing.assert_allclose(arrays["fiber_mode_reflection"], .25)
         np.testing.assert_allclose(arrays["fiber_input_power"], -np.real(input_power))
         np.testing.assert_allclose(
             arrays["coupling_efficiency"],
@@ -350,6 +366,8 @@ class GratingPowerMonitorContractTests(unittest.TestCase):
 
             def getresult(self, path, result_name=None):
                 path = str(path)
+                if path == "FDTD::ports::fiber_source" and result_name == "S":
+                    return {"lambda": wavelength_m, "S": np.full(len(wavelength_m), .3 + .4j)}
                 if path == "fiber_input" and result_name == "T":
                     return {"lambda": wavelength_m, "T": np.asarray([-0.5, -0.25])}
                 if path == "waveguide_total" and result_name == "T":
@@ -409,6 +427,7 @@ class GratingPowerMonitorContractTests(unittest.TestCase):
         self.assertEqual(primary_name, "coupling_efficiency")
         np.testing.assert_allclose(returned_wavelength, wavelength_m)
         np.testing.assert_allclose(response, [0.4, 0.2])
+        np.testing.assert_allclose(arrays["fiber_mode_reflection"], .25)
         np.testing.assert_allclose(arrays["fiber_input_power"], [0.5, 0.25])
         np.testing.assert_allclose(arrays["waveguide_mode_power"], [0.2, 0.05])
         np.testing.assert_allclose(arrays["waveguide_total_power"], [0.3, 0.1])

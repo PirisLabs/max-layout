@@ -333,7 +333,9 @@ class SpecValidator:
             placement_warnings(spec, index, positions[index], warnings)
         metrics = settings.REPORTS.get(meta["rf_solver"] or kind, ())
         for j, metric in enumerate(spec.get("report", [])):
-            if metric not in metrics or (kind in {"CPW open", "CPW short"} and metric.startswith("S21")):
+            if metric == "fiber_mode_reflection" and target.get("params", {}).get("excitation_type") == "gaussian_beam":
+                fail(f"report[{j}]", "Fiber-mode reflection requires fiber-mode excitation", "unsupported")
+            elif metric not in metrics or (kind in {"CPW open", "CPW short"} and metric.startswith("S21")):
                 fail(f"report[{j}]", f"{metric} is unavailable for {kind}", "unsupported")
         if domain == "rf":
             self.check_rf(kind, sim, objects, fail)

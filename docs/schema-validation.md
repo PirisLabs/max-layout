@@ -47,7 +47,7 @@ placement. Replace these with the engineer's confirmed values.
     {"parameter": "pitch", "start": 0.76, "stop": 0.84, "step": 0.02},
     {"parameter": "fill_factor", "values": [0.4, 0.5, 0.6]}
   ],
-  "report": ["coupling_efficiency_db"]
+  "report": ["coupling_efficiency_db", "bandwidth_1db", "bandwidth_3db", "fiber_mode_reflection"]
 }
 ```
 
@@ -122,6 +122,14 @@ have separate metric lists in `simulation_settings.REPORTS`. Grating coupler
 and GC-SOI notebooks support the following measurements for single runs and sweeps.
 
 - `coupling_efficiency_db` and `waveguide_total_transmission_db` use the input power monitor for normalization.
+- `bandwidth_1db` and `bandwidth_3db` measure the continuous interval around
+  peak coupling in nm. The analysis interpolates the nearest crossings in dB
+  and marks the width unavailable if the wavelength span misses either crossing.
+- `fiber_mode_reflection` measures the power fraction returned to the launched
+  fiber mode using the [source port S result](https://optics.synopsys.com/hc/en-us/articles/360034382554-Ports-FDTD-Simulation-Object).
+  It excludes other modes and requires fiber-port excitation. Missing S data
+  leaves reflection unavailable. The NPZ includes the spectrum and the summary
+  reports the fraction at the target wavelength.
 
 Connection validation rejects dimensions above 100 mm and applies a shared
 100,000-unit work budget before building geometry. The estimate includes point

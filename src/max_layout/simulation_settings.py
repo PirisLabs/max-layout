@@ -718,7 +718,8 @@ def propagation_direction(cut: str, orientation_deg: float) -> str:
     return ("+" if quadrant % 4 < 2 else "-") + CRYSTAL_AXES[cut][quadrant % 2]
 
 
-GRATING_REPORTS = ("coupling_efficiency_db", "waveguide_total_transmission_db")
+GRATING_REPORTS = ("coupling_efficiency_db", "waveguide_total_transmission_db",
+                   "bandwidth_1db", "bandwidth_3db", "fiber_mode_reflection")
 REPORTS = {
     "Grating coupler": GRATING_REPORTS,
     "GC-SOI": GRATING_REPORTS,

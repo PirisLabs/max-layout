@@ -4882,6 +4882,7 @@ if not SETTINGS.get("run_after_build", False):
     summary_lines.append("- Simulation was not run; this summary records the built model only.")
 elif GRATING_ANALYSIS and isinstance(globals().get("GRATING_RESULT_ARRAYS"), dict):
     grating_arrays = GRATING_RESULT_ARRAYS
+    summary_lines.extend("- " + str(line) for line in grating_arrays.get("metric_lines", []))
     wavelengths = np.asarray(grating_arrays["wavelength_m"], dtype=float).ravel()
     coupling = np.asarray(grating_arrays["fiber_coupling"], dtype=float).ravel()
     peak_index = int(np.nanargmax(coupling))
@@ -5027,7 +5028,77 @@ print("Saved human-readable summary:", REMOTE_TEXT_SUMMARY)
 '''
 
 
-_GRATING_ANALYSIS_REMOTE = r'''# Extract measured-input-normalized grating power on Lambda.
+_GRATING_METRICS_REMOTE = r'''
+def _grating_bandwidth_nm(wavelength_m, power, drop_db):
+    """Nearest crossings on each side of the peak, interpolated in dB."""
+    x = np.asarray(wavelength_m, dtype=float).ravel() * 1e9
+    y = np.asarray(power, dtype=float).ravel()
+    if (x.size != y.size or x.size < 3 or not np.all(np.isfinite(x))
+            or not np.all(np.isfinite(y)) or np.any(np.diff(x) <= 0)
+            or np.max(y) <= 0 or np.min(y) < -1e-9):
+        return np.nan
+    peak = int(np.argmax(y))
+    db = 10 * np.log10(np.maximum(y / y[peak], 1e-15))
+    crossings = []
+    for direction in (-1, 1):
+        i = peak
+        while db[i] > -drop_db:
+            i += direction
+            if not 0 <= i < x.size:
+                return np.nan
+        j = i - direction
+        fraction = (-drop_db - db[j]) / (db[i] - db[j])
+        crossings.append(x[j] + fraction * (x[i] - x[j]))
+    return float(crossings[1] - crossings[0])
+
+
+def _fiber_reflection(wavelength_m, read_spectrum):
+    """Power returned to the launched fiber mode. Never infer it from transmission."""
+    missing = np.full(len(wavelength_m), np.nan)
+    name = GRATING_ANALYSIS.get("fiber_port_name")
+    if not name or GRATING_ANALYSIS.get("excitation_type") == "gaussian_beam":
+        return missing
+    selection = globals().get("PORT_MODE_SELECTIONS", {}).get(name, {})
+    mode = int(GRATING_ANALYSIS.get("fiber_source_mode_number") or selection.get("mode number") or 0)
+    if mode < 1:
+        return missing
+    order = GRATING_ANALYSIS.get("fiber_selected_mode_order") or selection.get("selected mode order") or [mode]
+    for prefix in ("FDTD::ports::", "::model::FDTD::ports::"):
+        try:
+            dataset = fdtd.getresult(prefix + name, "S")
+            x, amplitude = read_spectrum(dataset, "S", magnitude=True,
+                                        selected_mode_number=mode, selected_mode_order=order)
+            if not np.all(np.isfinite(x)) or np.any(np.diff(x) <= 0):
+                raise ValueError("Invalid S-parameter wavelength grid")
+            power = amplitude ** 2
+            if not np.all(np.isfinite(power)) or np.any(power > 1.05):
+                raise ValueError("Invalid passive fiber reflection")
+            return np.interp(wavelength_m, x, power, left=np.nan, right=np.nan)
+        except Exception as exc:
+            reason = str(exc)[:180]
+    print("Fiber-mode reflection unavailable:", reason)
+    return missing
+
+
+def _grating_metrics(wavelength_m, power, reflection, target_index):
+    return {
+        "bandwidth_1db_nm": _grating_bandwidth_nm(wavelength_m, power, 1),
+        "bandwidth_3db_nm": _grating_bandwidth_nm(wavelength_m, power, 3),
+        "fiber_mode_reflection_at_target": float(reflection[target_index]),
+    }
+
+
+def _grating_metric_lines(metrics):
+    for key, label, unit in (
+        ("bandwidth_1db_nm", "1 dB bandwidth", " nm"),
+        ("bandwidth_3db_nm", "3 dB bandwidth", " nm"),
+        ("fiber_mode_reflection_at_target", "Fiber-mode reflection at target (power fraction)", ""),
+    ):
+        value = metrics[key]
+        yield label + ": " + ("%.8g%s" % (value, unit) if np.isfinite(value) else "unresolved")
+'''
+
+_GRATING_ANALYSIS_REMOTE = _GRATING_METRICS_REMOTE + r'''# Extract measured-input-normalized grating power on Lambda.
 
 if not GRATING_ANALYSIS:
     print("No grating coupler was exported; grating analysis is not required.")
@@ -5358,6 +5429,12 @@ else:
         "waveguide_selected_mode_number": np.asarray([selected_mode_number]),
         "target_wavelength_m": np.asarray([wavelength_target_m]),
     }
+    reflection = _fiber_reflection(wavelengths_m, _one_spectrum)
+    analysis_arrays["fiber_mode_reflection"] = reflection
+    metrics = _grating_metrics(wavelengths_m, fiber_coupling, reflection,
+                                int(np.argmin(np.abs(wavelengths_m - wavelength_target_m))))
+    analysis_arrays.update(metrics)
+    analysis_arrays["metric_lines"] = np.asarray(list(_grating_metric_lines(metrics)))
     GRATING_RESULT_ARRAYS = analysis_arrays
 
     grating_npz = os.path.join(REMOTE_WORK, "grating_analysis.npz")
@@ -5757,7 +5834,7 @@ else:
 '''
 
 
-_SWEEP_RUNTIME_REMOTE = r'''# Fast in-session Layer Builder sweep support.
+_SWEEP_RUNTIME_REMOTE = _GRATING_METRICS_REMOTE + r'''# Fast in-session Layer Builder sweep support.
 import json
 import os
 import re
@@ -7032,6 +7109,7 @@ def _extract_sweep_result():
                 "waveguide_total_transmission": waveguide_total_transmission,
             }
         )
+        arrays["fiber_mode_reflection"] = _fiber_reflection(wavelength_m, _sweep_spectrum)
         return "coupling_efficiency", wavelength_m, coupling_efficiency, arrays
 
     if MMI_ANALYSIS:
@@ -7227,6 +7305,7 @@ def _finalize_sweep_results(failures):
     success = []
     primary_name = "response"
     grating_detail_names = (
+        "fiber_mode_reflection",
         "fiber_input_power_signed_raw",
         "fiber_input_power",
         "waveguide_mode_power",
@@ -7307,6 +7386,15 @@ def _finalize_sweep_results(failures):
     best_index = int(np.nanargmax(maximum_response))
     target_best_index = int(np.nanargmax(target_response))
 
+    grating_metrics = []
+    if primary_name == "coupling_efficiency" and "fiber_mode_reflection" in detail_matrices:
+        grating_metrics = [
+            _grating_metrics(reference_wavelength_m, response, reflection, target_index)
+            for response, reflection in zip(response_matrix, detail_matrices["fiber_mode_reflection"])
+        ]
+        for key in grating_metrics[0]:
+            detail_matrices[key] = np.asarray([row[key] for row in grating_metrics])
+
     global SWEEP_RESULTS_NPZ, SWEEP_RESULTS_JSON, SWEEP_TEXT_SUMMARY
     results_root = str(globals().get("SWEEP_RESULTS_ROOT", REMOTE_WORK))
     results_basename = str(globals().get("SWEEP_RESULTS_BASENAME", "lumerical_sweep_results"))
@@ -7357,6 +7445,10 @@ def _finalize_sweep_results(failures):
         "execution": str(globals().get("SWEEP_EXECUTION_MODE", "single-session-sequential")),
         "text_summary": SWEEP_TEXT_SUMMARY,
     }
+
+    if grating_metrics:
+        for label, index in (("peak_best_metrics", best_index), ("target_best_metrics", target_best_index)):
+            manifest[label] = {k: v if np.isfinite(v) else None for k, v in grating_metrics[index].items()}
 
     def _sweep_summary_number(value, digits=8):
         try:
@@ -7690,6 +7782,10 @@ def _finalize_sweep_results(failures):
             SWEEP_CASES[target_best_index].get("source_parameters", {})
         )
     )
+
+    if grating_metrics:
+        for label, index in (("Peak-best", best_index), ("Target-best", target_best_index)):
+            summary_lines.extend(label + " " + line for line in _grating_metric_lines(grating_metrics[index]))
 
     if primary_name == "coupling_efficiency" and detail_matrices.get(
         "waveguide_total_transmission"
@@ -9532,6 +9628,7 @@ def generate_lumerical_notebook(
         "    lam.fetch(_remote_grating_npz, str(_local_grating_npz))\n"
         "    with np.load(_local_grating_npz) as _grating_data:\n"
         "        _wavelength_nm = np.asarray(_grating_data['wavelength_m']) * 1e9\n"
+        "        for _line in _grating_data['metric_lines']: print(_line)\n"
         "        _coupling_linear = np.asarray(_grating_data['fiber_coupling'])\n"
         "        _coupling_db = np.asarray(_grating_data['fiber_coupling_db'])\n"
         "        _waveguide_mode_power = np.asarray(_grating_data['waveguide_mode_power_source_normalized'])\n"
