@@ -16,5 +16,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -S scripts/generate_schema.py --check
-      - run: python -m pip install pytest "jsonschema>=4.18" numpy gdstk PySide6 matplotlib
+      - run: python -m pip install pytest "jsonschema>=4.18" numpy gdstk PySide6 matplotlib "openai>=1.55,<3"
       - run: python -m pytest -q

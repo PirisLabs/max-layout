@@ -1,0 +1,49 @@
+"""Optional Piris OpenAI-compatible chat client. Credentials stay in the adapter."""
+import os
+from urllib.parse import urlsplit
+
+from .orchestrator import StopAgent
+
+
+class Piris:
+    def __init__(self):
+        from openai import OpenAI
+        import httpx
+
+        key = os.environ.get("PIRIS_API_KEY", "").strip()
+        url = os.environ.get("PIRIS_API_URL", "https://api.pirislabs.io/v1").strip()
+        self.model = os.environ.get("PIRIS_MODEL", "z-ai/glm-5.3").strip()
+        if not key:
+            raise ValueError("Set PIRIS_API_KEY")
+        if not self.model:
+            raise ValueError("Set PIRIS_MODEL to a tool-capable model")
+        endpoint = urlsplit(url)
+        if (endpoint.scheme != "https" or not endpoint.hostname or endpoint.username is not None
+                or endpoint.query or endpoint.fragment):
+            raise ValueError("PIRIS_API_URL must be an HTTPS base URL without credentials or query")
+        self.host = endpoint.hostname
+        self.client = OpenAI(api_key=key, base_url=url, max_retries=0, timeout=120,
+                             http_client=httpx.Client(follow_redirects=False))
+
+    def complete(self, messages, tools, max_tokens):
+        from openai import OpenAIError
+
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model, messages=messages, tools=tools, tool_choice="auto",
+                max_tokens=max_tokens)
+        except OpenAIError as exc:
+            code = getattr(exc, "status_code", None)
+            raise StopAgent(f"Chat request failed ({code or type(exc).__name__})") from None
+        if not response.choices or response.choices[0].finish_reason not in ("tool_calls", "stop"):
+            raise StopAgent("Missing, refused or truncated model reply")
+        message = response.choices[0].message
+        result = {"role": "assistant", "content": message.content}
+        if message.tool_calls:
+            result["tool_calls"] = [call.model_dump(exclude_none=True) for call in message.tool_calls]
+            if getattr(message, "reasoning_content", None):
+                result["reasoning_content"] = message.reasoning_content
+        return result
+
+    def close(self):
+        self.client.close()
