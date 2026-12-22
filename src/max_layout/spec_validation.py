@@ -272,6 +272,9 @@ class SpecValidator:
         self.root = Draft202012Validator(bundle)
 
     def issues(self, spec, *, warnings=None, placements=None):
+        if isinstance(spec, dict) and spec.get("format") == "photonic-layout-native":
+            return [dict(path="format", code="wrong_format",
+                         message="Open project.json in Max Layout. Use engineering design.json for compilation and agent edits.")]
         errors = []
 
         def fail(path, message, code="invalid"):

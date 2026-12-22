@@ -604,6 +604,20 @@ repository's `.gitignore` already excludes them.
 
 ### Open an agent design in Max Layout
 
+Compiled designs keep two separate JSON files. Choose the file by task.
+
+| File | Use | Schema |
+|---|---|---|
+| `design.json` | Engineering input for agent edits and recompilation | [Engineering specification](schema/spec.schema.json) |
+| `project.json` | Native Max Layout scene with UIDs and resolved geometry settings | [Editor project](schema/project.schema.json) |
+
+Check the files independently from the repository root.
+
+```bash
+python3 scripts/validate_spec.py first-design/design.json
+python3 scripts/validate_spec.py --project first-design/project.json
+```
+
 Choose **File → Open** and select **`project.json`** from a compiled output
 directory. It contains the editable editor scene, numeric UIDs and linked objects.
 

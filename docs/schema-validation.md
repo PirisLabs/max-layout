@@ -219,7 +219,19 @@ dependencies installed in its Python environment.
 
 ## Native projects
 
-The engineering specification and the editor project have separate contracts.
+The generator writes two independent schemas. The engineering input
+[`spec.schema.json`](../schema/spec.schema.json) and its bundle describe the
+data the agent can propose. The native output
+[`project.schema.json`](../schema/project.schema.json) stays outside that bundle.
+The compiler copies the resolved scene before assigning editor metadata, so
+project edits cannot mutate the input spec or checked simulation data.
+
+`python3 scripts/validate_spec.py --project project.json` checks the native
+version, counters, transforms, component types and UID relationships. It
+checks for duplicate UIDs, invalid next UID values, missing targets and
+self-references. It allows editor-specific parameter and companion metadata.
+Use the engineering validator on `design.json` for parameter and physics
+checks. Changes to either file do not synchronize to the other file.
 
 | Engineering spec | Native editor project |
 |---|---|

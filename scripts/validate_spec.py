@@ -22,11 +22,17 @@ def read_spec(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path)
+    parser.add_argument("--project", action="store_true", help="Check native project.json structure and UID links")
     args = parser.parse_args()
     warnings = []
     try:
         spec = read_spec(args.spec)
-        issues = SpecValidator().issues(spec, warnings=warnings)
+        if args.project:
+            from max_layout.compiler.project import validate_project
+            validate_project(spec)
+            issues = []
+        else:
+            issues = SpecValidator().issues(spec, warnings=warnings)
     except (ValueError, OSError, RecursionError, OverflowError) as exc:
         issues = [dict(path="$", code="invalid", message=str(exc))]
     print(json.dumps({"status": "blocked" if issues else "checks_passed", "issues": issues, "warnings": warnings}, indent=2))

@@ -277,7 +277,7 @@ def main(argv=None):
     source.add_argument("--prompt")
     source.add_argument("--prompt-file", type=Path)
     source.add_argument("--resume", type=Path, help="Resume a trusted local checkpoint with fresh checks")
-    parser.add_argument("--edit", type=Path, help="Existing JSON to use as the initial design")
+    parser.add_argument("--edit", type=Path, help="Engineering design.json to revise")
     parser.add_argument("-o", "--output-dir", type=Path, required=True, help="New directory for reviewed files")
     parser.add_argument("--json-only", action="store_true", help="Allow schema-valid designs outside compiler scope")
     parser.add_argument("--trace", action="store_true", help="Show live model requests, tool calls and validation feedback")
@@ -299,6 +299,8 @@ def main(argv=None):
         else:
             prompt = args.prompt if args.prompt is not None else args.prompt_file.read_text(encoding="utf-8")
             baseline = read_spec(args.edit) if args.edit else None
+        if isinstance(baseline, dict) and baseline.get("format") == "photonic-layout-native":
+            raise ValueError("Use --edit with engineering design.json. Open project.json in Max Layout.")
         with closing(Piris()) as model:
             print(f"Model {model.model} at {model.host} receives your request, optional input design, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
@@ -321,6 +323,7 @@ def main(argv=None):
             print("Export notice", display(warning["message"]))
         for name in artifacts:
             print("Saved", args.output_dir / name)
+        print("Engineering specification for --edit", args.output_dir / "design.json")
         if "project.json" in artifacts:
             print("Open in Max Layout", args.output_dir / "project.json")
         print("No FSP was built or simulation run.")

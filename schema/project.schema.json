@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Resolved editor records. Geometry parameters are checked before conversion.",
+  "properties": {
+    "components": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "attachment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "own_port": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "target_port": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "target_uid": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "own_port",
+                  "target_port",
+                  "target_uid"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "auto_placed": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "1x2 MMI",
+              "4-inch wafer outline",
+              "Boolean geometry",
+              "CPW",
+              "CPW bend",
+              "CPW open",
+              "CPW short",
+              "Cascaded MMI",
+              "Chip marker block",
+              "Chip outline",
+              "Cross + squares mark",
+              "Cross mark",
+              "Double-ring test block",
+              "E-beam multipass",
+              "Elliptical ring",
+              "Euler bend",
+              "Euler racetrack",
+              "Euler racetrack + dual-slot lumped electrode",
+              "Exponential edge coupler",
+              "Exponential edge coupler pair + feed",
+              "FDTD port",
+              "Feedline",
+              "Fiber geometry",
+              "Fiber port",
+              "Fiber-axis FDTD port",
+              "Field profile monitor",
+              "Four-corner cross + squares marks",
+              "GC-SOI",
+              "Gaussian source",
+              "Grating angle-taper test block",
+              "Grating coupler",
+              "Grating test block",
+              "Linear Slab Etch",
+              "Linear edge coupler",
+              "Linear edge coupler pair + feed",
+              "Long MZI test block",
+              "Loopback mirror",
+              "MMI + Reference",
+              "MMI + Reference test block",
+              "MMI split-combine cascade",
+              "MMI split-combine test block",
+              "MZI",
+              "MZI + CPW modulator",
+              "MZI + CPW module",
+              "MZI + segmented-electrode modulator",
+              "MZI vertical GC",
+              "Mode expansion monitor",
+              "Photonic crystal",
+              "Photonic test block",
+              "Pointy cross mark",
+              "Power monitor",
+              "RF mode port",
+              "RF power monitor",
+              "RF test block",
+              "Racetrack",
+              "Racetrack + feedline",
+              "Racetrack + vertical feedline",
+              "Ring",
+              "Ring + feedline",
+              "Ring + two feedlines",
+              "S-bend",
+              "SLAB taper",
+              "Segmented electrode",
+              "Square mark",
+              "Straight",
+              "Straight-GC MZI + CPW RF bends test block",
+              "Straight-GC MZI + segmented RF bends test block",
+              "Symmetric CPW taper",
+              "Taper",
+              "Tapered CPW",
+              "Text / Number",
+              "Vernier mark",
+              "Vertical-GC MZI + CPW test block",
+              "Vertical-GC MZI + segmented electrode test block",
+              "Vertical-GC MZI test block",
+              "comb_RF_IDE",
+              "modulator_RF2",
+              "modulator_RF2_bridge"
+            ]
+          },
+          "lumerical_export_settings": {
+            "type": "object"
+          },
+          "mirrored": {
+            "type": "boolean"
+          },
+          "orientation_deg": {
+            "type": "number"
+          },
+          "params": {
+            "type": "object"
+          },
+          "simulation_parent_uid": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "spec_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "uid": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "uid",
+          "kind",
+          "x",
+          "y",
+          "orientation_deg",
+          "mirrored",
+          "params",
+          "attachment"
+        ],
+        "type": "object"
+      },
+      "minItems": 0,
+      "type": "array"
+    },
+    "format": {
+      "const": "photonic-layout-native"
+    },
+    "layer_map": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "next_array_id": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "next_group_id": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "next_module_instance_id": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "next_uid": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "version": {
+      "const": 1
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "components",
+    "next_uid",
+    "next_group_id",
+    "next_array_id",
+    "next_module_instance_id",
+    "layer_map"
+  ],
+  "title": "Native Max Layout project (project.json)",
+  "type": "object"
+}

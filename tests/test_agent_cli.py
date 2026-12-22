@@ -177,3 +177,14 @@ def test_layout_intent(intent, warn):
     from max_layout.agent.evidence import missing_simulation
     assert bool(missing_simulation([("request", intent)])) == warn
     assert not missing_simulation([("request", intent), ("answer", "Layout only")])
+
+
+def test_native_project_is_rejected_before_model_access(monkeypatch, tmp_path, capsys):
+    native = tmp_path / "project.json"
+    native.write_text(json.dumps({"format": "photonic-layout-native", "version": 1, "components": []}))
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(cli, "Piris", lambda: pytest.fail("Unexpected model access"))
+    code = cli.main(["--prompt", "Change the pitch", "--edit", str(native), "-o", str(tmp_path / "out")])
+    assert code == 2
+    message = capsys.readouterr().err
+    assert "design.json" in message and "project.json" in message

@@ -89,3 +89,41 @@ def test_invalid_spec_preserves_open_scene(tmp_path):
         assert "width" in error.call_args.args[-1]
     assert editor.snapshot() == before
     editor.deleteLater()
+
+
+def test_engineering_and_native_contracts_are_independent():
+    import pytest
+    from max_layout.compiler.dispatcher import resolve_workflow
+    from max_layout.compiler.optical import prepare_scene
+    from max_layout.compiler.project import project_payload, validate_project
+    from max_layout.spec_validation import SpecValidator
+
+    spec = json.loads(EXAMPLE.read_text())
+    original = json.dumps(spec)
+    _, design = resolve_workflow(spec)
+    components, settings, _ = prepare_scene(spec, design)
+    before = json.dumps(components)
+    project = project_payload(spec, design, components, settings)
+    assert json.dumps(spec) == original and json.dumps(components) == before
+    validate_project(project)
+    assert SpecValidator().issues(project)[0]["code"] == "wrong_format"
+    with pytest.raises(ValueError, match="design.json"):
+        validate_project(spec)
+    project["components"][0]["params"]["pitch"] = 99
+    assert json.dumps(components) == before
+
+
+def test_broken_native_links_fail_even_if_schema_types_are_correct():
+    import pytest
+    from copy import deepcopy
+    from max_layout.compiler.project import validate_project
+
+    project = native_project(json.loads(EXAMPLE.read_text()))
+    for key, value, reason in [("uid", 1, "duplicate"), ("simulation_parent_uid", 99, "parent_uid")]:
+        broken = deepcopy(project)
+        broken["components"][1][key] = value
+        with pytest.raises(ValueError, match=reason):
+            validate_project(broken)
+    project["next_uid"] = 2
+    with pytest.raises(ValueError, match="next_uid"):
+        validate_project(project)

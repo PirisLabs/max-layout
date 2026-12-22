@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the engineering input schema and catalog without loading Qt.
+"""Generate engineering input and editor output schemas and a catalog without loading Qt.
 
 Run with --check to detect drift. This describes input data, not a native
 project loader. Cross-field physics and sweep eligibility require the exporter.
@@ -317,6 +317,31 @@ def bundle(files):
             "$defs": {key(p): rewrite(v, p) for p, v in files.items() if p != "spec"}}
 
 
+def project_schema():
+    """Editor output contract, independent of the model's engineering schema."""
+    uid = {"type": "integer", "minimum": 1}
+    attachment = obj({"own_port": TEXT, "target_port": TEXT, "target_uid": uid},
+                     "own_port", "target_port", "target_uid")
+    component = obj({
+        "uid": uid, "kind": {"enum": sorted(c.DEFAULT_COMPONENT_VALUES)},
+        "x": NUMBER, "y": NUMBER, "orientation_deg": NUMBER, "mirrored": BOOL,
+        "params": {"type": "object"}, "attachment": {"oneOf": [{"type": "null"}, attachment]},
+        "simulation_parent_uid": uid, "auto_placed": BOOL, "spec_id": TEXT,
+        "lumerical_export_settings": {"type": "object"},
+    }, "uid", "kind", "x", "y", "orientation_deg", "mirrored", "params", "attachment")
+    # The editor stores additional per-kind placement and analysis metadata.
+    component["additionalProperties"] = True
+    fields = {
+        "format": {"const": "photonic-layout-native"}, "version": {"const": 1},
+        "components": array(component), "next_uid": uid, "next_group_id": uid,
+        "next_array_id": uid, "next_module_instance_id": uid,
+        "layer_map": {"type": "object", "additionalProperties": TEXT},
+    }
+    return {"$schema": DRAFT, "title": "Native Max Layout project (project.json)",
+            "description": "Resolved editor records. Geometry parameters are checked before conversion.",
+            **obj(fields, *fields)}
+
+
 def generate():
     files = {"common": common()}
     catalog, groups = generate_kinds(files)
@@ -352,6 +377,7 @@ def generate():
     files["spec"] = spec
     output = {p + ".schema.json": {"$schema": DRAFT, **v} for p, v in files.items()}
     output["max-layout.bundle.json"] = {"$schema": DRAFT, **bundle(files)}
+    output["project.schema.json"] = project_schema()
     output["catalog.json"] = {
         "spec_version": VERSION,
         "description": "Ready indicates built-in setup only. Manual ports require verification. RF uses rf_solver. A null sweep capability requires case-specific validation.",
