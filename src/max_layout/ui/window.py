@@ -199,6 +199,17 @@ class RFLumericalExportDialog(QDialog):
         self._build_mesh_tab()
         self._build_preview_tab()
 
+        if self.values["rf_workflow"] == "fdtd":
+            self.cost_label = QLabel()
+            self.cost_label.setWordWrap(True)
+            root.addWidget(self.cost_label)
+            for control in (self.frequency_start, self.mesh_edge, self.mesh_vertical,
+                            self.simulation_time, self.frequency_stop):
+                control.valueChanged.connect(self._update_cost)
+            self.scope_combo.currentIndexChanged.connect(self._update_cost)
+            self.endpoint_fallback.toggled.connect(self._update_cost)
+            self._update_cost()
+
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Save
         )
@@ -206,6 +217,15 @@ class RFLumericalExportDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         root.addWidget(buttons)
+
+    def _update_cost(self, *_args):
+        try:
+            state = build_lumerical_rf_preview_state(
+                self.components, self.configuration(validate_ports=False))
+            cost = next(w for w in state["warnings"] if w.startswith("RF cost estimate"))
+        except (ValueError, StopIteration) as exc:
+            cost = f"RF estimate unavailable. Check preview settings. {exc}"
+        self.cost_label.setText(cost)
 
     def _build_run_tab(self, scope_options: list[tuple[str, list[int]]]) -> None:
         page = QWidget()
@@ -795,7 +815,8 @@ class RFLumericalExportDialog(QDialog):
 def _show_optical_export_warnings(window, warnings, *, manual_only=False):
     prefixes = ("Manual port ",)
     if not manual_only:
-        prefixes += ("Drawn layer", "Large 3D simulation", "Oblique port")
+        prefixes += ("Drawn layer", "Large 3D simulation", "Oblique port", "Raised optical",
+                     "Ring spectrum", "Edge port", "Limited mesh factor")
     notices = list(dict.fromkeys(w for w in warnings if w.startswith(prefixes)))
     if notices:
         QMessageBox.warning(window, "Optical export review", "\n".join(notices))

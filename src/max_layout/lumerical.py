@@ -30,7 +30,7 @@ from .gds.build import component_geometry_arrays
 from .simulation_settings import (
     CRYSTAL_AXES, MATERIAL_CHOICES, STACK_PRESETS, default_stack, LUMERICAL_SWEEP_MAX_RUNS,
     LUMERICAL_SWEEP_WARNING_RUNS, sweep_parameter_label, sweep_parameter_code,
-    sweepable_component_parameters, normalize_lumerical_sweep_spec,
+    sweepable_component_parameters, normalize_lumerical_sweep_spec, check_sweep_features,
 )
 
 
@@ -1524,6 +1524,14 @@ print("HPC Packs: %d roaming packs verified on this host (requested expiry %s)" 
 '''
 
 
+_DECAY_CHECK = r'''def _require_decay(fdtd):
+    status = np.asarray(fdtd.getresult("FDTD", "status")).item()
+    if status != 2:
+        raise RuntimeError("FDTD not converged (status %s). Check field decay and simulation time." % status)
+
+
+'''
+
 _BUILD_CELL = r'''import os
 import json
 import re
@@ -1812,6 +1820,7 @@ def _derive_waveguide_neff_from_stack(fdtd, z_ranges):
     return result
 
 
+__MAX_LAYOUT_DECAY_CHECK__
 def _with_port_leads(geometry, ports, bounds, overlap):
     """Continue exposed cross-sections through the final solver box, without changing GDS."""
     result = list(geometry)
@@ -3644,6 +3653,7 @@ print(f"Built a verified 3D model with {len(GEOMETRY)} polygons, {len(PORTS)} st
 '''
 
 
+_BUILD_CELL = _BUILD_CELL.replace("__MAX_LAYOUT_DECAY_CHECK__", _DECAY_CHECK)
 _BUILD_CELL = _BUILD_CELL.replace("__MAX_LAYOUT_CRYSTAL_AXES__", repr(CRYSTAL_AXES))
 
 _GEOMETRY_PROJECTIONS_REMOTE = r'''# Render the exact embedded XY polygons and their Layer Builder XZ/YZ process projections.
@@ -7958,6 +7968,7 @@ for case_index, case in enumerate(SWEEP_CASES):
     try:
         _apply_sweep_case(case_index)
         fdtd.run("FDTD", resource_mode)
+        _require_decay(fdtd)
         primary_name, wavelength_m, primary_response, arrays = _extract_sweep_result()
         _save_sweep_case(case_index, primary_name, wavelength_m, primary_response, arrays)
         completed_count += 1
@@ -7999,6 +8010,7 @@ if schema_failure is None:
     print("Preparing the required winning solved FSP from sweep point %d." % (best_sweep_index + 1))
     _apply_sweep_case(best_sweep_index)
     fdtd.run("FDTD", resource_mode)
+    _require_decay(fdtd)
     _best_project_name = os.path.basename(
         str(SETTINGS.get("project_file", "lumerical_sweep.fsp"))
     )
@@ -8337,7 +8349,7 @@ print("Inventory preflight complete; no multi-GPU HPC Packs have been checked ou
 
 
 _MULTIGPU_LAYER_BUILDER_HELPER_REMOTE = _BUILD_CELL[
-    _BUILD_CELL.index("def _with_port_leads("):_BUILD_CELL.index("def _conformal_fill_start(")
+    _BUILD_CELL.index("def _require_decay("):_BUILD_CELL.index("def _conformal_fill_start(")
 ]
 
 
@@ -8349,6 +8361,7 @@ if _sweep_case_is_complete(case_index):
 else:
     _apply_sweep_case(case_index)
     fdtd.run("FDTD", "GPU")
+    _require_decay(fdtd)
     primary_name, wavelength_m, primary_response, arrays = _extract_sweep_result()
     _save_sweep_case(case_index, primary_name, wavelength_m, primary_response, arrays)
     case_status = "completed"
@@ -9047,6 +9060,55 @@ def _prepare_access_guides(components, geometry, ports, stack, warnings, *, allo
         port["boundary_leads"] = leads
 
 
+def _optical_resolution(settings, components, geometry, stack, warnings):
+    """Budget transit and decay using a conservative group-index estimate."""
+    # Sum individual Manhattan spans so folded, connected routes do not
+    # collapse to a single end-to-end displacement.
+    spans = {}
+    for polygon in geometry:
+        points = np.asarray(polygon["vertices_um"])
+        low, high = points.min(axis=0), points.max(axis=0)
+        uid = polygon["component_uid"]
+        a, b = spans.get(uid, (low, high))
+        spans[uid] = np.minimum(a, low), np.maximum(b, high)
+    length = sum(float((b-a).sum()) for a, b in spans.values())
+    ng = 4.5 if any(c["kind"] == "GC-SOI" for c in components) else 2.5
+    transit = length * ng / 0.299792458
+    minimum = 2 * transit + 2000
+    for component in components:
+        if component["kind"] in ("Linear edge coupler", "Exponential edge coupler"):
+            warnings.append("Edge port transmission covers only the rib taper. The slab approach, "
+                            "chip facet and input fiber are outside this measurement.")
+        if component["kind"] != "Ring + feedline":
+            continue
+        params = component["params"]
+        perimeter = 2 * math.pi * params["ring_radius"]
+        trip = perimeter * ng / 0.299792458
+        minimum = max(minimum, transit + 64 * trip)
+        settings["ring_roundtrip_fs"] = trip
+        settings["ring_count"] = params["resonator_count"]
+        start, stop = settings["wavelength_start_um"], settings["wavelength_stop_um"]
+        # Uniform frequency sampling. Require 16 samples per estimated FSR.
+        required = 1 + math.ceil(16 * perimeter * ng * abs(1/start - 1/stop))
+        settings["ring_min_samples"] = required
+        if settings["frequency_points"] < required:
+            warnings.append(f"Ring spectrum undersampled. Use at least {required} samples or narrow "
+                            "the wavelength band. Resonance, FSR and Q will be withheld.")
+        warnings.append("For high Q use a coupler-only simulation and a calibrated round-trip model.")
+    if settings["simulation_time_fs"] < minimum:
+        settings["simulation_time_fs"] = math.ceil(minimum)
+        warnings.append(f"Raised optical time limit to {math.ceil(minimum)/1000:g} ps for "
+                        f"an estimated {length:g} µm path (group index {ng:g}) and decay.")
+    for row in stack:
+        if row["role"] == "geometry" and row["thickness_um"] and row["mesh_factor"] > 0.1:
+            row["mesh_factor"] = 0.1
+            warnings.append(f"Limited mesh factor on {row.get('name', 'device layer')} to 0.1 "
+                            "for at least ten cells per material wavelength.")
+    if settings["mesh_accuracy"] < 2:
+        warnings.append("Raised mesh accuracy to 2 for optical resolution.")
+        settings["mesh_accuracy"] = 2
+
+
 def simulation_payload(
     components: list[dict[str, Any]], configuration: dict[str, Any], *, allow_manual_gaps: bool = False,
 ) -> dict[str, Any]:
@@ -9531,7 +9593,8 @@ def simulation_payload(
             if str(row.get("slab_extent", "full")).strip().lower() == "geometry"
             else "full"
         )
-        row["mesh_factor"] = max(0.0, float(row.get("mesh_factor", 0.2)))
+        default_factor = 0.1 if row["role"] == "geometry" else 0.2
+        row["mesh_factor"] = max(0.0, float(row.get("mesh_factor", default_factor)))
         row["mesh_order"] = max(
             1,
             int(row.get("mesh_order", 3 if bool(row.get("conformal", False)) else 2)),
@@ -9605,6 +9668,7 @@ def simulation_payload(
     if ports and not geometry:
         raise ValueError("No simulated waveguide geometry. " + " ".join(warnings))
     if geometry:
+        _optical_resolution(settings, components, geometry, stack, warnings)
         _prepare_access_guides(components, geometry, ports, stack, warnings, allow_manual_gaps=allow_manual_gaps)
         dx, dy = bbox[2] - bbox[0], bbox[3] - bbox[1]
         if max(dx, dy) >= 1000 or dx * dy >= 10000:
@@ -9790,6 +9854,7 @@ def generate_lumerical_notebook(
         "        _solve_code = 'fdtd.run(\"FDTD\", \"CPU\")'\n"
         "    else:\n"
         "        raise ValueError('resource_mode must be GPU or CPU')\n"
+        "    _solve_code += '\\n_require_decay(fdtd)'\n"
         "    solve_remote_checked(_solve_code, label='Max Layout 3D FDTD [' + _resource_mode + ']', timeout=21600)\n"
         "    run_remote_checked(REMOTE_SWITCH_TO_CPU_ANALYSIS, 'Switch post-processing to CPU', timeout=300)\n"
         "    print(\"Simulation finished. The solved project will be saved in the next dedicated FSP section.\")\n"
@@ -10225,11 +10290,16 @@ def generate_lumerical_sweep_notebook(
         nominal_payload, warnings = generated_payload(nominal_components)
         all_warnings.extend(warnings)
     for case in sweep_cases:
+        for component in case["components"]:
+            if component.get("uid") == target_uid:
+                check_sweep_features(component, [])
         payload, warnings = generated_payload(case["components"])
         payloads.append(payload)
         all_warnings.extend(warnings)
 
     base = nominal_payload or payloads[0]
+    base["SETTINGS"]["simulation_time_fs"] = max(
+        case["SETTINGS"]["simulation_time_fs"] for case in [base, *payloads])
     invariant_names = {
         "ports": [str(item.get("name", "")) for item in base["PORTS"]],
         "fibers": [str(item.get("name", "")) for item in base["FIBER_GEOMETRIES"]],
@@ -11042,6 +11112,7 @@ def generate_lumerical_multigpu_sweep_notebook(
         "        _best_save_code = (\n"
         "            '_apply_sweep_case(' + repr(_best_multigpu_index) + ')\\n'\n"
         "            + 'fdtd.run(\"FDTD\", \"GPU\")\\n'\n"
+        "            + '_require_decay(fdtd)\\n'\n"
         "            + 'fdtd.save(' + repr(REMOTE_BEST_SWEEP_FSP) + ')\\n'\n"
         "            + 'import os\\n'\n"
         "            + 'assert os.path.isfile(' + repr(REMOTE_BEST_SWEEP_FSP) + ') and os.path.getsize(' + repr(REMOTE_BEST_SWEEP_FSP) + ') > 0\\n'\n"

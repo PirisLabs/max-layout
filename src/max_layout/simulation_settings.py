@@ -186,6 +186,40 @@ def sweepable_component_parameters(component: dict[str, Any]) -> list[dict[str, 
     return sorted(result, key=lambda item: (priority.get(item["parameter"], 100), item["label"]))
 
 
+MIN_GRATING_FEATURE_UM = 0.1
+
+
+def check_sweep_features(component, axes):
+    """Bound both tooth and trench over the Cartesian product of all axes."""
+    from .utils import parse_sequence
+    params = component["params"]
+    kind = component["kind"]
+    if kind in {"Grating coupler", "GC-SOI"}:
+        prefix = ""
+    elif params.get("add_grating_couplers") and "gc_pitch" in params:
+        prefix = "gc_"
+    else:
+        return
+    choices = {axis["parameter"]: axis["values"] for axis in axes}
+    def values(key):
+        return choices.get(key, [params[key]])
+    pitch = min(values(prefix + "pitch"))
+    expression = str(params.get(prefix + "fill_factors") or "").strip()
+    fills = values("duty_cycle" if kind == "GC-SOI" else prefix + "fill_factor")
+    if expression:
+        fills = []
+        counts = (set(math.ceil(params["target_length"]/x) for x in values("pitch") if x > 0)
+                  if kind == "GC-SOI" else set(values(prefix + "N")))
+        for count in counts:
+            if not 1 <= count <= 10000:
+                raise ValueError("Grating sweep tooth count outside supported range")
+            fills.extend(parse_sequence(expression, int(count)))
+    if not fills or any(not math.isfinite(f) or pitch*min(f, 1-f) < MIN_GRATING_FEATURE_UM-1e-12
+                        for f in fills):
+        raise ValueError(f"Grating sweep minimum feature is {MIN_GRATING_FEATURE_UM*1000:g} nm "
+                         "for both teeth and gaps. Adjust pitch or fill factor.")
+
+
 def normalize_lumerical_sweep_spec(
     component: dict[str, Any],
     axes: Iterable[dict[str, Any]],
@@ -232,6 +266,7 @@ def normalize_lumerical_sweep_spec(
         normalized_axes.append({**metadata, "values": values})
     if not normalized_axes:
         raise ValueError("Select at least one parameter to sweep.")
+    check_sweep_features(component, normalized_axes)
     return {
         "version": 1,
         "component_uid": int(component.get("uid", 0)),
@@ -307,7 +342,7 @@ def default_stack(preset: str = "TFLN on SiO2") -> list[dict[str, Any]]:
     """Return an independent editable copy of a material-stack preset."""
     stack = deepcopy(STACK_PRESETS.get(preset, STACK_PRESETS["TFLN on SiO2"]))
     for row in stack:
-        row.setdefault("mesh_factor", 0.2)
+        row.setdefault("mesh_factor", 0.1 if row.get("role") == "geometry" else 0.2)
         row.setdefault("mesh_order", 3 if bool(row.get("conformal", False)) else 2)
     return stack
 
@@ -737,8 +772,8 @@ REPORTS = {
     **{kind: PORT_REPORTS for kind in ("Straight", "Euler bend", "S-bend", "Taper",
                                       "MZI + CPW modulator", "MZI + segmented-electrode modulator")},
     "Ring + feedline": PORT_REPORTS + ("resonance_nm", "loaded_q", "fsr_nm"),
-    "Linear edge coupler": PORT_REPORTS + ("edge_mode_transmission",),
-    "Exponential edge coupler": PORT_REPORTS + ("edge_mode_transmission",),
+    "Linear edge coupler": PORT_REPORTS + ("rib_taper_transmission",),
+    "Exponential edge coupler": PORT_REPORTS + ("rib_taper_transmission",),
     "Grating coupler": GRATING_REPORTS,
     "GC-SOI": GRATING_REPORTS,
     "1x2 MMI": ("output_1_over_input", "output_2_over_input", "total_output_over_input"),

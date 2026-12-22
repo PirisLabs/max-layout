@@ -85,10 +85,13 @@ def test_measurement_references():
     from max_layout.compiler import measurements
     env = {"np": np}
     exec(measurements.RING, env)
-    metrics = env["ring_metrics"](np.arange(1300, 1311),
-                                  np.array([1,.5,0,.5,1,1,1,.5,0,.5,1]), 1302)
-    assert metrics == pytest.approx(dict(loaded_q=651, resonance_nm=1302, fsr_nm=6), rel=1e-8)
-    assert env["ring_metrics"](np.arange(10), np.ones(10), 5)["loaded_q"] is None
+    wl = np.linspace(1309, 1311, 2001)
+    power = 1 - .5 / (1 + (((wl-1310+.305) % .61 - .305)/.025)**2)
+    metrics = env["ring_metrics"](wl, power, 1310, 9400, 640000)
+    assert metrics == pytest.approx(dict(loaded_q=26200, resonance_nm=1310, fsr_nm=.61), rel=.015)
+    for x, y, duration in [(wl, power, 10000), (wl[::100], power[::100], 640000),
+                           (wl, 1+.001*np.sin(400*wl), 640000), (wl, np.ones_like(wl), 640000)]:
+        assert all(v is None for v in env["ring_metrics"](x, y, 1310, 9400, duration).values())
     env.update(INPUT_SPEC={"report": ["Z0_ohm", "loss_db_per_cm"]},
                SETTINGS={"target_frequency_ghz": 2},
                RF_RESULT_ARRAYS=dict(frequency_hz=[1e9,2e9], Z0_ohm=[10,50+1j], loss_db_per_cm=[0,.2]))
@@ -208,6 +211,7 @@ class CAD:
     def getdata(self, mode, key):
         return {"Z0": 50+2j, "neff": 2, "ng": 2.1, "loss": 0.1}[key]
     def getresult(self, *args):
+        if args[-1] == "status": return 2
         self.calls += 1
         return dict(a=2 if self.calls == 1 else 1, b=0.2, f=[1e9,34e9,67e9])
     def __getattr__(self, name): return lambda *args: 1
@@ -221,3 +225,50 @@ MODE = FDTD = CAD
     else:
         assert report["S11_power"] == pytest.approx(.01)
         assert report["S21_power"] == pytest.approx(.25)
+
+
+@pytest.mark.parametrize("kind", ["CPW bend", "Tapered CPW", "Symmetric CPW taper",
+                                  "CPW open", "CPW short", "Segmented electrode"])
+def test_rf_facet_extensions_and_cost(kind):
+    from max_layout.compiler.importer import import_spec
+    from max_layout.compiler.rf import prepare_rf
+    _, payload = prepare_rf(import_spec(rf_spec(kind)))
+    leads = [g for g in payload["GEOMETRY"] if g["name"].endswith("_lead")]
+    assert len(leads) == (3 if kind in ("CPW open", "CPW short") else 6)
+    x0, _, x1, y1 = payload["BOUNDING_BOX_UM"]
+    for g in leads:
+        vertices = g["vertices_um"]
+        if "_source_" in g["name"]:
+            assert min(x for x,y in vertices) < x0 - 1119
+        elif kind == "CPW bend":
+            assert max(y for x,y in vertices) > y1 + 1119
+        else:
+            assert max(x for x,y in vertices) > x1 + 1119
+    if kind == "CPW bend":
+        source, receiver = payload["RF_MODE_PORTS"]
+        assert source["center_um"][1] == pytest.approx(0)
+        assert receiver["center_um"][0] == pytest.approx(500)
+        assert any("109,290,104" in w and "3,444,354" in w for w in payload["EXPORT_WARNINGS"])
+
+
+@pytest.mark.parametrize("angle", [0, 90, 180, 270])
+def test_rotated_rf_axes_match(angle):
+    from max_layout.compiler.importer import import_spec
+    from max_layout.compiler.rf import prepare_rf
+    for kind in ("CPW", "CPW bend"):
+        spec = rf_spec(kind)
+        spec["components"][0]["orientation_deg"] = angle
+        _, payload = prepare_rf(import_spec(spec))
+        ln = next(row for row in payload["MATERIAL_STACK"] if row.get("anisotropic"))
+        axes = "xyz" if kind == "CPW" else "yzx"
+        values = [ln["relative_permittivity_" + a] for a in axes]
+        assert values == ([27.9,44.3,44.3] if angle % 180 == 0 else [44.3,44.3,27.9])
+
+
+@pytest.mark.parametrize("fill", [.05, .95])
+def test_grating_feature_limit(fill):
+    s = example("grating_sweep")
+    s["sweep"] = [dict(parameter="pitch", values=[.6,.7]),
+                  dict(parameter="fill_factor", values=[fill,.5])]
+    with pytest.raises(ValueError, match="minimum feature"):
+        compile_artifacts(s)

@@ -613,14 +613,14 @@ class LumericalExportTests(unittest.TestCase):
         self.assertEqual(legacy["frequency_points"], 17)
 
         customized_stack = lumerical.default_stack("TFLN on SiO2")
-        customized_stack[2]["mesh_factor"] = 0.1
+        customized_stack[2]["mesh_factor"] = 0.08
         preserved = grating_lumerical_export_settings(
             {
                 "stack_preset": "TFLN on SiO2",
                 "material_stack": customized_stack,
             }
         )
-        self.assertEqual(preserved["material_stack"][2]["mesh_factor"], 0.1)
+        self.assertEqual(preserved["material_stack"][2]["mesh_factor"], 0.08)
 
         dialog_source = Path("src/max_layout/ui/lumerical_dialog.py").read_text(
             encoding="utf-8"
@@ -3089,7 +3089,7 @@ class LumericalExportTests(unittest.TestCase):
         self.assertIn("'dimension': '3D'", payload)
         self.assertIn("'sidewall_angle_deg': 82.0", payload)
         self.assertIn("'slab_extent': 'geometry'", payload)
-        self.assertIn("'mesh_factor': 0.5", payload)
+        self.assertIn("'mesh_factor': 0.1", payload)
         self.assertIn("'conformal': True", payload)
         self.assertIn("GRATING_ANALYSIS =", payload)
         analysis = assignment_value(notebook, "GRATING_ANALYSIS")

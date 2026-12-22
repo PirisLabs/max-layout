@@ -20,6 +20,7 @@ import numpy as np
 
 from .gds.build import component_geometry_arrays
 from .lumerical import (
+    _DECAY_CHECK,
     _LAMBDA_CONNECT_CELL,
     _LICENSE_CHECKOUT_CELL,
     _PIRIS_PATHS_CELL,
@@ -487,8 +488,11 @@ def build_lumerical_rf_preview_state(
             simulation, primary, device_bounds, settings, warnings
         )
         _validate_planes(primary_kind, rf_ports, rf_monitors, warnings)
+        _rf_access_lines(primary, geometry, device_bounds, rf_ports + rf_monitors, settings)
+        warnings.append(_rf_cost(device_bounds, settings))
 
-    intervals, metal_row = rf_stack_intervals(settings["material_stack"])
+    intervals, metal_row = rf_stack_intervals(_rf_solver_stack(settings["material_stack"], workflow,
+                                                              float(primary.get("orientation_deg", 0))))
     effective_metal_row = deepcopy(metal_row)
     effective_metal_row["metal_model"] = str(
         settings.get("metal_model", metal_row.get("metal_model", "Conductive 3D"))
@@ -1204,11 +1208,18 @@ print("Source:", RF_SOURCE_PORT["name"], "input expansion:", RF_INPUT_EXPANSION_
 '''
 
 
-_RF_FDTD_RUN_REMOTE = r'''# GPU solve; only compact modal spectra are retained.
+_RF_FDTD_RUN_REMOTE = _DECAY_CHECK + r'''# GPU solve; only compact modal spectra are retained.
 resource_mode = str(SETTINGS.get("resource_mode", "GPU")).strip().upper()
 if resource_mode != "GPU":
     raise RuntimeError("3D CPW discontinuity simulations require resource_mode='GPU'")
 fdtd.run("FDTD", "GPU")
+try:
+    _require_decay(fdtd)
+except Exception as exc:
+    with open(os.path.join(REMOTE_WORK, "report.json"), "w") as stream:
+        json.dump(dict(status="not_converged", reason=str(exc),
+                       simulation_time_ns=SETTINGS["simulation_time_ns"]), stream)
+    raise
 
 
 def _expansion_dataset(object_name, result_name):
@@ -1551,6 +1562,76 @@ for axis in axes:
     )
 
 
+def _rf_solver_stack(stack, workflow, angle):
+    """Rows use transverse, vertical, longitudinal axes at zero rotation."""
+    result = deepcopy(stack)
+    for row in result:
+        if not row.get("anisotropic"):
+            continue
+        transverse, vertical, longitudinal = (
+            row["relative_permittivity_" + axis] for axis in "xyz")
+        if transverse != longitudinal:
+            if abs(math.remainder(angle, 90)) > 1e-6:
+                raise ValueError("Off-axis RF anisotropy needs a full tensor. Use a cardinal rotation.")
+            if round(angle / 90) % 2:
+                transverse, longitudinal = longitudinal, transverse
+        axes = ((transverse, vertical, longitudinal) if workflow == "fde"
+                else (longitudinal, transverse, vertical))
+        for axis, value in zip("xyz", axes):
+            row["relative_permittivity_" + axis] = value
+    return result
+
+
+def _rf_access_lines(primary, geometry, bounds, planes, settings):
+    """Extrude the three physical conductor facets, never an open or short load."""
+    facets = [(0, -1, "source")]
+    kind = primary["kind"]
+    if kind not in RF_ONE_PORT_KINDS:
+        angle = float(primary["params"].get("bend_angle_deg", 0)) if kind == "CPW bend" else 0
+        if abs(math.remainder(angle, 90)) > 1e-6 or round(angle / 90) % 4 == 2:
+            raise ValueError("RF access lines need a straight or quarter-turn CPW endpoint")
+        quadrant = round(angle / 90) % 4
+        facets.append((quadrant % 2, -1 if quadrant == 3 else 1, "output"))
+    bulk = settings["mesh_bulk_um"]
+    clearance = max(5 * bulk, settings["port_clearance_wavelengths"] * 299792.458 /
+                    settings["frequency_stop_ghz"])
+    extensions = []
+    for axis, sign, role in facets:
+        end = bounds[axis + (2 if sign > 0 else 0)]
+        spans = []
+        for polygon in geometry:
+            vertices = np.asarray(polygon["vertices_um"])
+            points = vertices[abs(vertices[:, axis] - end) < 1e-6, 1-axis]
+            if points.size >= 2 and np.ptp(points) > 1e-6:
+                spans.append((float(points.min()), float(points.max()), polygon))
+        spans.sort(key=lambda entry: entry[0])
+        if len(spans) != 3 or any(a[1] >= b[0] for a, b in zip(spans, spans[1:])):
+            raise ValueError(f"Cannot identify signal and both ground facets at RF {role}")
+        for plane in planes:
+            if plane["component_uid"] < 0 and (_role(plane["rf_role"]) == "output") == (role == "output"):
+                plane["center_um"][1-axis] = sum(spans[1][:2]) / 2
+        far = end + sign * (clearance + (settings["pml_layers"] + 2) * bulk)
+        for lo, hi, polygon in spans:
+            points = [[end, lo], [far, lo], [far, hi], [end, hi]]
+            if axis:
+                points = [point[::-1] for point in points]
+            extensions.append(dict(polygon, name=polygon["name"] + "_" + role + "_lead",
+                                   vertices_um=points))
+    geometry.extend(extensions)
+
+
+def _rf_cost(bounds, settings):
+    edge, dz = settings["mesh_edge_um"], settings["mesh_vertical_um"]
+    nz = math.ceil(max(settings["metal_thickness_um"], dz) / dz) + 4
+    cells = math.prod(2 + math.ceil((bounds[i+2]-bounds[i])/edge) for i in (0, 1)) * nz
+    # Vacuum Courant bound for the requested metal-region override.
+    steps_ns = 299792.458 * math.sqrt(2/edge**2 + 1/dz**2)
+    return (f"RF cost estimate: {cells:,} cells in the fine region alone, "
+            f"~{math.ceil(steps_ns/settings['frequency_start_ghz']):,} steps per lowest-frequency "
+            f"cycle and ~{math.ceil(steps_ns*settings['simulation_time_ns']):,} steps at the time limit. "
+            "Padding, PML and grid grading add cost. Check GPU capacity before solving.")
+
+
 def rf_payload(
     components: list[dict[str, Any]],
     configuration: dict[str, Any],
@@ -1600,13 +1681,16 @@ def rf_payload(
             simulation, primary, bounds, settings, warnings
         )
         _validate_planes(primary_kind, rf_ports, rf_monitors, warnings)
+        _rf_access_lines(primary, geometry, bounds, rf_ports + rf_monitors, settings)
+        warnings.append(_rf_cost(bounds, settings))
 
     settings.setdefault("hide_cad", True)
     settings["dimension"] = "2D Z-normal" if workflow == "fde" else "3D"
     settings["run_after_build"] = bool(settings.get("run_after_build", True))
     settings.pop("save_inspection_fsp", None)
     settings.pop("save_final_fsp", None)
-    material_stack = deepcopy(settings["material_stack"])
+    material_stack = _rf_solver_stack(settings["material_stack"], workflow,
+                                      float(primary.get("orientation_deg", 0)))
     primary_params = deepcopy(primary.get("params", {}))
     exported_components = [
         {

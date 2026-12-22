@@ -104,6 +104,7 @@ def test_driver_run_is_explicit_and_isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(lum, "_BUILD_CELL", """
 import numpy as np
 import json
+def _require_decay(fdtd): pass
 class Fake:
     def run(self, *args):
         Path(REMOTE_WORK, "ran").touch()
@@ -175,6 +176,7 @@ class FDTD:
     def run(self, solver, resource):
         Path("solved_on_" + resource).touch()
     def getresult(self, path, name=None):
+        if name == "status": return 2
         if name is None:
             return "mode profiles"
         band = np.linspace(1.26e-6, 1.36e-6, 101)
@@ -373,12 +375,12 @@ def test_mmi_explicit_stack_and_settings():
     from max_layout.spec_compiler import compile_artifacts
     spec = optical_example("1x2 MMI")
     spec["stack"] = "TFLN on SiO2"
-    spec["simulation"].update(simulation_time_fs=8000, pml_profile="Stabilized")
+    spec["simulation"].update(simulation_time_fs=12000, pml_profile="Stabilized")
     files = compile_artifacts(spec)
     parent = json.loads(files["project.json"])["components"][0]
     saved = optical_export_settings(parent)
     assert saved["stack_preset"] == "TFLN on SiO2"
-    assert saved["simulation_time_fs"] == 8000
+    assert saved["simulation_time_fs"] == 12000
     assert saved["pml_profile"] == "Stabilized"
     assert not saved["run_after_build"]
 
@@ -522,3 +524,78 @@ def test_editor_warns_about_oblique_port_before_running():
     exec(lum._MULTIGPU_LAYER_BUILDER_HELPER_REMOTE, namespace)
     extended = namespace["_with_port_leads"]([], payload["PORTS"], payload["BOUNDING_BOX_UM"], 1)
     assert len(extended) == 2
+
+
+@pytest.mark.parametrize("kind,minimum_ps", [
+    ("MZI + CPW modulator", 100), ("MZI + segmented-electrode modulator", 100),
+    ("Cascaded MMI", 12), ("Ring + feedline", 600)])
+def test_transit_and_mesh_limits(kind, minimum_ps):
+    from max_layout.spec_compiler import compile_payload, compile_artifacts
+    spec = (json.loads((ROOT/"examples/ring_bus.json").read_text()) if kind == "Ring + feedline"
+            else optical_example(kind))
+    payload = compile_payload(spec)
+    time = payload["SETTINGS"]["simulation_time_fs"]
+    assert time >= minimum_ps * 1000
+    assert all(0 < row["mesh_factor"] <= .1 for row in payload["MATERIAL_STACK"]
+               if row["role"] == "geometry" and row["thickness_um"])
+    project = json.loads(compile_artifacts(spec)["project.json"])
+    assert optical_export_settings(project["components"][0])["simulation_time_fs"] == time
+    spec["simulation"]["simulation_time_fs"] = 10000
+    with pytest.raises(ValueError, match="simulation_time_fs"):
+        compile_payload(spec)
+
+
+def test_decay_and_mesh_comparison(tmp_path):
+    spec = optical_example("Straight")
+    spec["report"] = ["transmission", "reflection"]
+    (tmp_path/"design.py").write_text(compile_spec(spec))
+    fake = "RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" + FAKE_LUMAPI
+    (tmp_path/"lumapi.py").write_text(fake.replace('if name == "status": return 2',
+                                                  'if name == "status": return int(Path(__file__).with_name("status").read_text())'))
+
+    def run(status, *args):
+        (tmp_path/"status").write_text(str(status))
+        before = set(tmp_path.glob("design-*"))
+        result = subprocess.run([sys.executable, "design.py", "--run", "--cpu", *args], cwd=tmp_path,
+                                text=True, capture_output=True)
+        folder, = set(tmp_path.glob("design-*")) - before
+        assert (folder/"report.json").exists(), result.stderr
+        return result, folder/"report.json"
+
+    stopped, path = run(1)
+    assert stopped.returncode != 0
+    failure = json.loads(path.read_text())
+    assert failure["status"] == "not_converged" and "transmission" not in failure
+    solved, path = run(2)
+    assert solved.returncode == 0, solved.stderr
+    args = ("--refine-mesh", "--compare", str(path), "--tolerance", ".001")
+    fine, refined = run(2, *args)
+    assert fine.returncode == 0, fine.stderr
+    assert json.loads(refined.read_text())["mesh_convergence"] == "passed"
+    changed = json.loads(path.read_text())
+    changed["transmission"] += .02
+    path.write_text(json.dumps(changed))
+    failed, refined = run(2, *args)
+    assert failed.returncode and json.loads(refined.read_text())["status"] == "not_converged"
+
+
+def test_reduced_ring_driver(tmp_path):
+    from max_layout.compiler.ring_model import compile_model, coupler_payload
+    spec = json.loads((ROOT/"examples/ring_bus.json").read_text())
+    args = (spec, 2.24, 1, 1310)
+    payload = coupler_payload(*args)
+    assert len(payload["GEOMETRY"]) == 2
+    assert payload["BOUNDING_BOX_UM"][2] < 50
+    assert payload["SETTINGS"]["simulation_time_fs"] == 10000
+    (tmp_path/"design.py").write_text(compile_model(*args))
+    (tmp_path/"lumapi.py").write_text("RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" +
+                                      FAKE_LUMAPI.replace(' -coupling}', ' -np.full_like(band, .99)}'))
+    result = subprocess.run([sys.executable, "design.py", "--run", "--cpu"], cwd=tmp_path,
+                            capture_output=True, text=True)
+    assert not result.returncode, result.stderr
+    folder, = tmp_path.glob("design-*")
+    report = json.loads((folder/"report.json").read_text())
+    assert report["estimated_fsr_nm"] == pytest.approx(.61, abs=.001)
+    assert report["estimated_loaded_q"] > 100000
+    spectrum = np.load(folder/"ring_estimate.npz")
+    assert np.min(spectrum["through_power"]) < .5

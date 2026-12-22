@@ -172,9 +172,35 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(allow_abbrev=False, description="Build an FSP, including licensed port-mode calculations.")
     parser.add_argument("--run", action="store_true", help="Also solve and extract supported measurements")
     parser.add_argument("--cpu", action="store_true", help="Solve on CPU instead of GPU")
+    parser.add_argument("--refine-mesh", action="store_true", help="Run a finer grid for comparison")
+    parser.add_argument("--compare", type=Path, help="Baseline report.json from this driver")
+    parser.add_argument("--tolerance", type=float, help="Maximum absolute change in each requested metric")
     options = parser.parse_args()
+    import hashlib
+    import json
+    driver_digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    baseline = None
+    if options.compare is not None or options.tolerance is not None:
+        import math
+        if not (options.refine_mesh and options.compare and options.tolerance is not None
+                and math.isfinite(options.tolerance) and options.tolerance >= 0 and INPUT_SPEC.get("report")):
+            parser.error("Use --run --refine-mesh --compare REPORT --tolerance ABS with requested reports")
+        baseline = json.loads(options.compare.read_text())
+        if (baseline.get("driver_sha256") != driver_digest or baseline.get("status") != "solved"
+                or baseline.get("refined_mesh") is not False):
+            parser.error("Expected a solved baseline from this same driver at the original mesh")
     SETTINGS["run_after_build"] = options.run
     # Building needs no GPU. Only a GPU solve should require one.
+    if options.refine_mesh:
+        if not options.run:
+            parser.error("--refine-mesh needs --run")
+        if SETTINGS["mesh_accuracy"] == 8 and not any(
+                row["mesh_factor"] > 0 and row["thickness_um"] > 0 and row["role"] == "geometry"
+                for row in MATERIAL_STACK):
+            parser.error("No finer grid available for this automatic mesh")
+        SETTINGS["mesh_accuracy"] = min(8, SETTINGS["mesh_accuracy"] + 1)
+        for row in MATERIAL_STACK:
+            row["mesh_factor"] *= 0.75
     if options.cpu or not options.run:
         SETTINGS["resource_mode"] = "CPU"
     REMOTE_WORK = tempfile.mkdtemp(prefix="design-", dir=str(Path.cwd()))
@@ -187,6 +213,13 @@ if __name__ == "__main__":
 _SOLVE = """
 if SETTINGS["run_after_build"]:
     fdtd.run("FDTD", resource_mode)
+    try:
+        _require_decay(fdtd)
+    except Exception as exc:
+        failure = dict(status="not_converged", reason=str(exc),
+                       simulation_time_fs=SETTINGS["simulation_time_fs"])
+        Path(REMOTE_WORK, "report.json").write_text(json.dumps(failure, indent=2))
+        raise
 """
 
 _SAVED = """
@@ -248,6 +281,9 @@ Install Matplotlib for MMI analysis.
         if len(payload["PORTS"]) != 2:
             raise ValueError("Modal transmission and reflection require exactly two ports")
         solve += measurements.OPTICAL
+        if "ring_model" in payload["SETTINGS"]:
+            from .ring_model import MODEL
+            solve += MODEL
     solve += measurements.FINALIZE
     runtime = "\n".join((measurements.START, lum._BUILD_CELL, lum._REMOTE_RESOURCE_AND_SAVE,
                          _SOLVE, textwrap.indent(solve, "    "), _SAVED))

@@ -34,6 +34,9 @@ def _build(spec, warnings, *, project_only):
         if warnings is not None:
             warnings.extend(dict(path="export", message=w) for w in payload["EXPORT_WARNINGS"])
         files = {} if project_only else {"design.py": optical.compile_driver(spec, payload)}
+        settings["simulation_time_fs"] = payload["SETTINGS"]["simulation_time_fs"]
+        for original, resolved in zip(settings["material_stack"], payload["MATERIAL_STACK"]):
+            original["mesh_factor"] = resolved["mesh_factor"]
         project = project_payload(spec, design, components, settings)
         if "sweep" in spec or "optimization" in spec:
             from .jobs import compile_job

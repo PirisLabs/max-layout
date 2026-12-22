@@ -1763,6 +1763,7 @@ def _alignment_loss(alignment_values, fdtd_session, shape_values):
     _require_optimization_source()
     _activate_gpu_solve(fdtd_session)
     fdtd_session.run("FDTD", "GPU")
+    _require_decay(fdtd_session)
     score = _alignment_port_score(fdtd_session)
     ALIGNMENT_EVALUATION_PARAMETERS.append(values.copy())
     ALIGNMENT_EVALUATION_FOM.append(score)
@@ -2234,6 +2235,7 @@ try:
     _configure_optimization_source(ADJOINT_FDTD_OWNER)
     _activate_gpu_solve(ADJOINT_FDTD_OWNER)
     ADJOINT_FDTD_OWNER.run("FDTD", "GPU")
+    _require_decay(ADJOINT_FDTD_OWNER)
 
     def _port_transmission(port_name):
         dataset = ADJOINT_FDTD_OWNER.getresult("FDTD::ports::" + str(port_name), "T")

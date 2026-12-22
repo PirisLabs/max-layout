@@ -11,9 +11,9 @@
   ],
   "stack": "TFLN on SiO2",
   "wavelength": {
-    "wavelength_start_um": 1.26,
-    "wavelength_stop_um": 1.36,
-    "frequency_points": 101
+    "wavelength_start_um": 1.308,
+    "wavelength_stop_um": 1.312,
+    "frequency_points": 4001
   },
   "simulation": {
     "domain": "optical",

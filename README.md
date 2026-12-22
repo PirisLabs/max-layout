@@ -769,8 +769,9 @@ only after reviewing the setup and resource requirements.
 Requested results are deferred until a solve. Depending on the adapter,
 `report.json` can include modal transmission and reflection, sampled ring
 resonance, loaded Q and FSR, or RF impedance, index, attenuation and
-S-parameters. Edge mode transmission measures guided power. Fiber coupling
-requires a fiber excitation or overlap measurement. Resolve ring dips with
+S-parameters. For edge couplers request `rib_taper_transmission` (formerly
+`edge_mode_transmission`). This measures guided power through the rib taper
+only. The slab approach, facet and fiber mode are outside the measurement. Resolve ring dips with
 a sufficiently fine spectral grid and check convergence before using Q.
 Process memory figures cover the Python driver only.
 
@@ -782,6 +783,81 @@ one winning-project replay, so `budget.max_runs` must allow 100 solves.
 Use `budget.gpu_nodes` for parallel sweeps. LumOpt limits iterations and
 may perform multiple solves per iteration. These limits apply per invocation.
 Rerunning cells can incur additional costs.
+
+### Checking numerical accuracy
+
+Optical exports estimate travel time by summing the X and Y spans of each
+component. This approximates path length and can miss folded paths within a
+single component. The budget uses group index 2.5 (4.5 for GC-SOI), twice
+the estimated transit time plus 2 ps and a 10 ps default floor. For rings,
+allow at least the bus transit plus 64 estimated trips. An explicit compiler
+time below the estimate is rejected. Notebook exports raise short limits
+and warn. Check long routes and slow-light devices separately.
+
+The [Lumerical solver status](https://optics.synopsys.com/hc/en-us/articles/52523416098835-Getting-Started-with-Lumerical-FDTD-for-Photonic-Integrated-Circuits-Part-1)
+must indicate auto-shutoff (2) before extracting measurements. Reaching
+the time limit (1), divergence or an unreadable status stops analysis.
+Standalone FDTD drivers write `not_converged` to `report.json` on a failed
+decay check. A failed sweep case cannot win. The check covers direct solves
+and final adjoint validation. LumOpt manages its own internal iterations.
+
+A positive mesh factor on a patterned layer is capped at 0.1, targeting
+at least ten cells per shortest material wavelength. Zero retains automatic
+meshing. Field decay alone does not establish grid accuracy. For a licensed
+mesh comparison, first run a driver with requested measurements, then
+provide that run's report to the same driver. Each command spends one solve.
+
+```bash
+python design.py --run
+python design.py --run --refine-mesh --compare design-BASELINE/report.json --tolerance 0.001
+```
+
+Replace `design-BASELINE` with the printed output directory. Refinement
+reduces positive layer steps by 25% and raises automatic accuracy one level
+up to 8. The example tolerance is an absolute change of 0.001 for **each**
+requested metric in its own units. Choose a suitable tolerance for the
+measurement. The report includes each change and marks a failed comparison
+as `not_converged`. A single-grid report shows `mesh_convergence=unchecked`.
+
+The [ring example](examples/ring_bus.json) uses 4001 points over 1308–1312 nm.
+For full-ring extraction, use a single ring and at least 16 samples per
+estimated FSR. The estimator requires four sample intervals across the
+half-depth width, a dip of at least 0.01 absolute power and 2% of local
+baseline, and sufficient time for the linewidth. Unresolved measurements
+are null. FSR requires a second resolved dip with physically plausible
+spacing. Inspect spectra and refine time and frequency independently.
+
+For high Q, generate a separate bus and open-arc model. The values below
+are illustrative calibration inputs. Replace them with measured or independently
+validated values for your platform.
+
+```bash
+python scripts/compile_ring_model.py examples/ring_bus.json --group-index 2.24 \
+    --loss-db-cm 1 --resonance-nm 1310 --output coupler.py
+```
+
+The generated driver builds only the local coupling region. With `--run`
+it uses the simulated through amplitude magnitude and a calibrated all-pass
+model to write `ring_estimate.npz` and estimated Q and FSR. The supplied
+resonance fixes the phase. The model assumes negligible coupler excess loss
+and reflection, constant group index and propagation loss, and one unrotated
+single-layer ring of radius at least 50 µm. Check the sensitivity to arc
+length and mesh before using weak-coupling estimates. The calibration
+determines the absolute resonance.
+
+RF metal extensions continue the signal and grounds beyond each access
+boundary. Open and short loads retain their physical termination. The RF
+stack uses transverse, vertical and longitudinal axes at zero rotation.
+The exporter maps these into each solver frame, swapping transverse and
+longitudinal axes for a quarter turn. Anisotropic rotations requiring
+off-diagonal tensors are rejected. Review the estimated fine-region cell
+count and Courant steps in the app or agent before approving 3D runs.
+These estimates exclude extra cells from padding, PML and grid grading.
+
+Grating sweeps require both tooth and trench widths of at least 100 nm
+across all combinations, including apodized teeth. This project default
+(`MIN_GRATING_FEATURE_UM`) is a screening threshold. Check the actual
+fabrication process rules separately.
 
 ### Generate a design from a prompt with Piris
 

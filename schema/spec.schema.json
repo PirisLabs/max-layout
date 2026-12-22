@@ -423,7 +423,6 @@
           "bandwidth_1db",
           "bandwidth_3db",
           "coupling_efficiency_db",
-          "edge_mode_transmission",
           "fiber_mode_reflection",
           "fsr_nm",
           "loaded_q",
@@ -435,6 +434,7 @@
           "output_2_over_input",
           "reflection",
           "resonance_nm",
+          "rib_taper_transmission",
           "total_output_over_input",
           "transmission",
           "waveguide_total_transmission_db"
