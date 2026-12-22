@@ -640,3 +640,54 @@ It rejects manual objects, sweeps, optimization, unsupported stacks and
 settings that conflict with the grating exporter. The offline compiler caps
 gratings at 1,000 teeth and checks the estimated polygon work before generation.
 A schema-valid sweep can still be outside this compiler's scope.
+
+### Generate a design from a prompt with Piris
+
+Run this optional interactive agent from a source checkout in an existing
+Python environment. The desktop editor and offline compiler do not require
+the OpenAI package or an API key.
+
+```bash
+python3 -m pip install "openai>=1.55,<3" "jsonschema>=4.18" numpy gdstk
+export PIRIS_API_URL="https://api.pirislabs.io/v1"
+export PIRIS_MODEL="z-ai/glm-5.3"
+# Set PIRIS_API_KEY securely in the shell or through your secret manager.
+python3 scripts/prompt_to_spec.py --prompt-file examples/tfln_grating_request.txt \
+    --output-dir first-design --trace
+```
+
+The URL and model shown above are the defaults. The key is required.
+Use only a trusted HTTPS base URL. The OpenAI SDK sends the API key to that
+endpoint. The hosted model receives your prompt, optional existing design,
+selected catalog and schema data, tool results, clarification answers and
+requested edits. Use approved data only. Model calls can incur charges.
+
+The model chooses its tools using Chat Completions with automatic tool choice.
+It can discover components, inspect parameters and stacks, ask questions,
+validate a proposed specification, check compiler compatibility and request
+export. It cannot access arbitrary files, run Python, build an FSP or start a
+licensed solve. Plain assistant text cannot produce a successful export.
+
+Review the full proposal, material layers, component defaults and warnings
+against your original request. Validation cannot establish that an interpretation
+is correct. Type the exact approval phrase shown on screen to accept that
+revision locally. Enter a correction to continue, or leave the response blank
+to cancel. Corrections invalidate the old checks. Only a new output directory
+is accepted. With approval the CLI creates `design.json` and `design.py`.
+Follow the standalone compilation instructions above for licensed execution.
+
+```bash
+python3 scripts/prompt_to_spec.py --edit first-design/design.json \
+    --prompt "Change etch depth to 180 nm. Keep everything else unchanged." \
+    -o revised-design
+python3 scripts/prompt_to_spec.py --json-only \
+    --prompt "Create a layout with a straight waveguide 100 um long and 1.2 um wide." \
+    -o straight-layout
+```
+
+Use `--json-only` for schema-valid designs beyond the single-grating compiler.
+The default session permits 10 model calls, 25 tool calls, three validation
+repairs and three clarification or edit rounds. Input is capped at 64,000
+serialized UTF-8 bytes per call, each tool response at 20,000 bytes and model
+output at 4,000 tokens per call. See `--help` for overrides. A terminal is
+required for review. No conversation history is persisted by the CLI.

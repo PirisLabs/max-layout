@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Use Piris tool calling to prepare a Max Layout JSON design and optional Python driver."""
+import argparse
+from contextlib import closing
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+from validate_spec import read_spec
+from max_layout.agent.orchestrator import Limits, StopAgent
+from max_layout.agent.provider import Piris
+from max_layout.agent.session import Session, pretty
+
+
+def ask(questions):
+    print("\nDesign questions from the model")
+    for question in questions:
+        print("  " + pretty(question))
+    return input("Reply to the model (blank cancels)> ").strip()
+
+
+def review(info):
+    print("\nReview the proposed design. All values are proposals until you approve.")
+    print("Check device, units, defaults, wavelength band and omitted requirements.")
+    print(pretty(info))
+    action = "approve " + str(info["revision"])
+    answer = input(f"Type '{action}' locally, enter changes to send to the model, or leave blank to cancel> ").strip()
+    if answer == action:
+        return "approve"
+    if answer.lower().startswith("approve"):
+        raise StopAgent("Approval did not match this revision")
+    return answer
+
+
+def positive(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("Expected a positive integer")
+    return value
+
+
+def save(directory, artifacts):
+    # Only the CLI chooses destinations. Never execute generated source.
+    if set(artifacts) not in ({"design.json"}, {"design.json", "design.py"}):
+        raise StopAgent("Unexpected output names")
+    with TemporaryDirectory(dir=directory.parent) as temporary:
+        for name, text in artifacts.items():
+            (Path(temporary) / name).write_text(text, encoding="utf-8")
+        directory.mkdir()
+        for name in artifacts:
+            (Path(temporary) / name).rename(directory / name)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--prompt")
+    source.add_argument("--prompt-file", type=Path)
+    parser.add_argument("--edit", type=Path, help="Existing JSON to use as the initial design")
+    parser.add_argument("-o", "--output-dir", type=Path, required=True, help="New directory for reviewed files")
+    parser.add_argument("--json-only", action="store_true", help="Allow schema-valid designs outside compiler scope")
+    parser.add_argument("--trace", action="store_true", help="Print tool names and model call count")
+    for key, value in vars(Limits()).items():
+        parser.add_argument("--max-" + key.replace("_", "-"), type=positive, default=value)
+    args = parser.parse_args(argv)
+    limits = Limits(**{key: getattr(args, "max_" + key) for key in vars(Limits())})
+    session = None
+    try:
+        if args.output_dir.exists() or args.output_dir.is_symlink() or not args.output_dir.parent.is_dir():
+            raise ValueError("Select a new output directory under an existing parent")
+        if not sys.stdin.isatty():
+            raise StopAgent("Use an interactive terminal for review. No request sent.")
+        prompt = args.prompt if args.prompt is not None else args.prompt_file.read_text(encoding="utf-8")
+        baseline = read_spec(args.edit) if args.edit else None
+        with closing(Piris()) as model:
+            print(f"Model {model.model} at {model.host} receives your request, optional input design, "
+                  "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
+            session = Session(model, ask=ask, review=review, json_only=args.json_only, limits=limits)
+            artifacts = session.run(prompt, baseline=baseline)
+        save(args.output_dir, artifacts)
+        for warning in session.export_warnings:
+            print("Export notice", pretty(warning))
+        for name in artifacts:
+            print("Saved", args.output_dir / name)
+        print("No FSP was built or simulation run.")
+        return 0
+    except (KeyboardInterrupt, EOFError):
+        print("Cancelled", file=sys.stderr)
+        return 1
+    except ImportError as exc:
+        parser.error(f"Missing dependency {exc.name}. Install the agent dependencies from the README.")
+    except (StopAgent, ValueError, OSError, RecursionError, OverflowError) as exc:
+        print("Stopped", pretty(str(exc)), file=sys.stderr)
+        return 2
+    finally:
+        if session and args.trace:
+            print("Model calls", session.calls, "Tools", pretty(session.trace), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

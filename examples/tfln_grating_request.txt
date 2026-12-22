@@ -1,0 +1,9 @@
+Generate a single Max Layout TFLN grating coupler and its build-only Python driver.
+Use TFLN on SiO2, 400 nm LN, 200 nm etch and 4 µm BOX. Use X-cut LN with
+propagation along +Y and no layout rotation. Use a 1.2 µm wide waveguide,
+25 periods, a pitch of 800 nm and a fill factor of 0.5. Use fiber-mode
+excitation at 7 degrees and a fiber offset of +5 µm. Use the default fiber
+geometry and the fundamental TE waveguide mode. Sample 1260–1360 nm at
+101 points. Request coupling efficiency in dB, 1 dB and 3 dB bandwidths
+and fiber-mode reflection after a future solve. Use remaining application
+defaults. Do not perform a sweep or run a simulation.
