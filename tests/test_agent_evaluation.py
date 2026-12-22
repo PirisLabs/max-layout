@@ -133,7 +133,7 @@ def test_piris_sdk_to_compiler_offline(monkeypatch):
     model = Piris()
     try:
         results = Session(model, review=accept_reference).run(REQUEST)
-        assert set(results) == {"design.json", "design.py"}
+        assert set(results) == {"design.json", "project.json", "design.py"}
     finally:
         model.close()
 

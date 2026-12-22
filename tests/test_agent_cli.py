@@ -47,6 +47,10 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch, capsys):
     assert args[1] not in output.err
     assert json.loads((target / "design.json").read_text()) == spec
     assert (target / "design.py").is_file()
+    project = json.loads((target / "project.json").read_text())
+    assert project["format"] == "photonic-layout-native"
+    assert len(project["components"]) == 6
+    assert "Open in Max Layout" in output.out
     assert cli.main(args) == 2
 
 

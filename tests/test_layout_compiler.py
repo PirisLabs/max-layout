@@ -23,9 +23,12 @@ def test_catalog_layout_readback(kind, tmp_path):
         item["params"] = {"polygons": [[[0, 0], [4, 0], [4, 3]]]}
     spec = dict(spec_version=1, components=[item])
     result = compile_artifacts(spec)
-    assert set(result) == {"layout.gds", "layout.py", "manifest.json"}
+    assert set(result) == {"layout.gds", "layout.py", "manifest.json", "project.json"}
     manifest = json.loads(result["manifest.json"])
     assert manifest["components"][0]["kind"] == kind
+    project = json.loads(result["project.json"])
+    assert project["components"][0]["uid"] == 1
+    assert project["components"][0]["params"] == manifest["components"][0]["params"]
     path = tmp_path / "layout.gds"
     path.write_bytes(result["layout.gds"])
     library = gdstk.read_gds(str(path))

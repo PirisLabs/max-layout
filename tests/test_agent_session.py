@@ -77,7 +77,7 @@ def test_layout_preflight_reuses_checked_artifacts(tmp_path):
     target = tmp_path / "layout"
 
     def approve(info):
-        assert set(info["outputs"]) == {"design.json", "layout.gds", "layout.py", "manifest.json"}
+        assert set(info["outputs"]) == {"design.json", "layout.gds", "layout.py", "manifest.json", "project.json"}
         assert info["layout"]["components"][1]["attachment"]["target_uid"] == 1
         assert info["layout"]["polygon_count"] > 0
         assert not target.exists()

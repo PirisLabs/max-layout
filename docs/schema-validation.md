@@ -216,3 +216,28 @@ approval after inspection.
 The built zipapp includes the generated schemas. A script importing the
 compiler from a relocated archive still needs the validation and geometry
 dependencies installed in its Python environment.
+
+## Native projects
+
+The engineering specification and the editor project have separate contracts.
+
+| Engineering spec | Native editor project |
+|---|---|
+| `spec_version` | `format: photonic-layout-native` and `version` |
+| Optional string `id` | Generated numeric `uid` with `next_uid` on the project |
+| `position` or `connect` | Resolved `x`, `y`, transforms and numeric attachment targets |
+| Parameter overrides | Full parameter dictionaries and assigned layers |
+| Optical target, stack and wavelength | Parent export settings, group and linked sources, ports and monitors |
+
+The importer assigns UIDs and creates automatic companions from the same
+scene used to compile the optical driver. Derived port mode and monitor
+alignment properties belong to those generated records. The model does
+not need to invent them. For TFLN gratings the project retains the requested
+reports and direction as metadata and defaults the export dialog to build-only.
+The JSON spec remains the authoritative input for recompilation.
+
+Project conversion covers layout-only designs and the supported single TFLN
+grating simulation. A native GC-SOI project is a different device and opens
+through the normal editor loader. Opening it does not imply standalone SOI
+simulation compiler support. The agent's `--json-only` option skips compilation
+and creates only `design.json`.

@@ -2,12 +2,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-LAYOUT_FILES = {"design.json", "manifest.json", "layout.py", "layout.gds"}
+LAYOUT_FILES = {"design.json", "project.json", "manifest.json", "layout.py", "layout.gds"}
 
 
 def save_artifacts(directory, artifacts):
     directory = Path(directory)
-    if set(artifacts) not in ({"design.json"}, {"design.json", "design.py"}, LAYOUT_FILES):
+    if set(artifacts) not in ({"design.json"}, {"design.json", "project.json", "design.py"}, LAYOUT_FILES):
         raise ValueError("Unexpected output names")
     with TemporaryDirectory(dir=directory.parent) as temporary:
         for name, value in artifacts.items():

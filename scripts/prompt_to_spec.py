@@ -321,6 +321,8 @@ def main(argv=None):
             print("Export notice", display(warning["message"]))
         for name in artifacts:
             print("Saved", args.output_dir / name)
+        if "project.json" in artifacts:
+            print("Open in Max Layout", args.output_dir / "project.json")
         print("No FSP was built or simulation run.")
         return 0
     except EOFError:

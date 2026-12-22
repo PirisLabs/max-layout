@@ -602,6 +602,26 @@ Do not commit passwords, API keys, or fabrication credentials. Keep generated
 fabrication output such as `.gds` mask files out of version control; the
 repository's `.gitignore` already excludes them.
 
+### Open an agent design in Max Layout
+
+Choose **File → Open** and select **`project.json`** from a compiled output
+directory. It contains the editable editor scene, numeric UIDs and linked objects.
+
+Keep `design.json` as the input for the agent and compiler. The updated editor
+can also import supported specs directly if its Python environment has
+`jsonschema>=4.18`. Saving an imported spec prompts for a separate native
+filename. Changes in the editor do not update the spec or the Python driver.
+
+For an older output directory, create just the native project from the checkout
+using the compiler environment and a new destination filename.
+
+```bash
+python3 scripts/compile_spec.py first-design/design.json --project first-design/project.json
+```
+
+Direct spec import follows the same [workflow limits](docs/schema-validation.md#native-projects)
+as offline compilation. Native editor projects continue to open independently.
+
 ### Compile a connected layout to GDS
 
 From a source checkout with NumPy, gdstk and jsonschema installed, try the
@@ -618,6 +638,7 @@ waveguide to the start of a 90° Euler bend. Both have a width of 1.2 µm.
 | Output | Use |
 |---|---|
 | `design.json` | Edit dimensions, placements and connections here, then recompile |
+| `project.json` | Open and edit the resolved scene in Max Layout |
 | `layout.gds` | Open the flat TOP cell in a GDS viewer |
 | `layout.py` | Rebuild as `generated_layout.gds` beside the script with NumPy and gdstk |
 | `manifest.json` | Inspect resolved components, UIDs, bounding box, layers, polygon count and warnings |
@@ -709,8 +730,8 @@ correction with `n`. Review the full proposal, material layers, component defaul
 against your original request. Validation cannot establish that an interpretation
 is correct. Use `y` to approve the displayed draft locally, or `n` to send a
 correction. Corrections invalidate the old checks. Only a new output directory
-is accepted. With approval, layout requests create the four layout files
-above. Supported optical simulations create `design.json` and `design.py`.
+is accepted. With approval, layout requests create the five layout files
+above. Supported optical simulations create `design.json`, `project.json` and `design.py`.
 Follow the standalone compilation instructions above for licensed execution.
 
 ```bash

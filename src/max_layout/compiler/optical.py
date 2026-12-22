@@ -11,7 +11,7 @@ from ..simulation_components import (
 )
 
 
-def _prepare(spec, design):
+def prepare_scene(spec, design):
     sim = design.simulation
     item = spec["components"][0]
     factory = ComponentFactory()
@@ -54,14 +54,13 @@ def _prepare(spec, design):
     inputs = {k: v for k, v in sim.items() if k not in {"domain", "target", "propagation_direction"}}
     inputs.update(spec["wavelength"])
     configuration.update(inputs, material_stack=layers, project_file="design.fsp")
-    return factory, parent, configuration, inputs
-
-
-def compile_payload(spec, design):
-    factory, parent, configuration, inputs = _prepare(spec, design)
     factory.components.append(parent)
     factory.components.extend(factory.automatic_simulation_companions(parent))
-    payload = lum.simulation_payload(factory.components, configuration)
+    return factory.components, configuration, inputs
+
+
+def checked_payload(components, configuration, inputs):
+    payload = lum.simulation_payload(components, configuration)
     for key, value in inputs.items():
         if payload["SETTINGS"].get(key) != value:
             raise ValueError(f"{key}={value!r} unsupported. Grating exporter uses {payload['SETTINGS'].get(key)!r}")
@@ -69,6 +68,10 @@ def compile_payload(spec, design):
         details = "; ".join(payload["EXPORT_WARNINGS"])
         raise ValueError("Incomplete grating export" + (f": {details}" if details else ""))
     return payload
+
+
+def compile_payload(spec, design):
+    return checked_payload(*prepare_scene(spec, design))
 
 
 _DRIVER = """
@@ -129,9 +132,7 @@ if INPUT_SPEC.get("report"):
 """
 
 
-def compile_driver(spec, payload, *, warnings=None):
-    if warnings is not None:
-        warnings.extend(dict(path="export", message=w) for w in payload["EXPORT_WARNINGS"])
+def compile_driver(spec, payload):
     source = '''"""Max Layout grating. Edit geometry in the input JSON and recompile.
 Run without arguments to build and save only. Use --run to solve and measure.
 Requires NumPy and a licensed Lumerical installation with lumapi on sys.path.

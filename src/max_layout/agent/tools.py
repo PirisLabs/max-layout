@@ -59,7 +59,7 @@ def get_spec_format():
         ],
         "grating_reports": REPORTS["Grating coupler"],
         "compiler": {
-            "layout": "One or more components without simulation or objects. Outputs layout.py, layout.gds and manifest.json.",
+            "layout": "One or more components without simulation or objects. Outputs project.json, layout.py, layout.gds and manifest.json.",
             "optical": "One Grating coupler on TFLN on SiO2, automatic ports, no objects, sweeps or optimization.",
             "rf": "JSON only. Do not downgrade a simulation request to layout.",
         },

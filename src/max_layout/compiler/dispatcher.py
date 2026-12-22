@@ -1,5 +1,8 @@
 """Select a workflow only after validating and resolving the entire request."""
+import json
+
 from . import optical
+from .project import project_payload
 from .capabilities import TFLN
 from .importer import import_spec
 from ..spec_validation import SpecValidator
@@ -30,12 +33,30 @@ def resolve_workflow(spec, warnings=None):
     return workflow, design
 
 
-def compile_artifacts(spec, *, warnings=None):
+def _build(spec, warnings, *, project_only):
     workflow, design = resolve_workflow(spec, warnings)
     if workflow == "optical":
-        payload = optical.compile_payload(spec, design)
-        return {"design.py": optical.compile_driver(spec, payload, warnings=warnings)}
-    if workflow == "layout":
+        components, settings, inputs = optical.prepare_scene(spec, design)
+        payload = optical.checked_payload(components, settings, inputs)
+        if warnings is not None:
+            warnings.extend(dict(path="export", message=w) for w in payload["EXPORT_WARNINGS"])
+        files = {} if project_only else {"design.py": optical.compile_driver(spec, payload)}
+        project = project_payload(spec, design, components, settings)
+    elif workflow == "layout":
         from .layout import compile_layout
-        return compile_layout(design)
-    raise ValueError(f"No standalone {workflow} adapter")
+        files = compile_layout(design)
+        project = project_payload(spec, design, design.components)
+    else:
+        raise ValueError(f"No standalone {workflow} adapter")
+    return files, project
+
+
+def native_project(spec, *, warnings=None):
+    """Import through the same checks used for an offline compilation."""
+    return _build(spec, warnings, project_only=True)[1]
+
+
+def compile_artifacts(spec, *, warnings=None):
+    files, project = _build(spec, warnings, project_only=False)
+    files["project.json"] = json.dumps(project, indent=2, allow_nan=False) + "\n"
+    return files
