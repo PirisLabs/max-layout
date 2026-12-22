@@ -703,7 +703,9 @@ to one consolidated review. Type `details` at final
 review to see the full JSON. At any prompt, Enter repeats the question,
 `pause` saves an unapproved draft and `cancel` exits without saving.
 
-Review the full proposal, material layers, component defaults and warnings
+Check the top of the review for a missing simulation or mismatched waveguide
+widths. These warnings allow you to approve an intentional change or send a
+correction with `n`. Review the full proposal, material layers, component defaults and warnings
 against your original request. Validation cannot establish that an interpretation
 is correct. Use `y` to approve the displayed draft locally, or `n` to send a
 correction. Corrections invalidate the old checks. Only a new output directory

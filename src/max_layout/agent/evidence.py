@@ -197,12 +197,45 @@ def uncertainty(key, actual, unit, messages, label, sentence):
     return "The cited value is not clearly associated with this field."
 
 
+FREQUENCY_RANGE = re.compile(
+    rf"(?<![\w.]){NUMBER}\s*(?:[kmgt]?hz)?\s*(?:[-–—]|to|through|and)\s*{NUMBER}\s*[kmgt]?hz\b",
+    re.I,
+)
+SIMULATION_REQUEST = re.compile(
+    r"\b(?:simulat(?:e|es|ing|ion|ions)|fdtd|fde|solver|results?|s[- ]?parameters?|s[12][12]|"
+    r"impedance|bandwidth|reflection|transmission|coupling efficiency|effective index|"
+    r"insertion loss|return loss|frequency (?:range|sweep)|report)\b|\.fsp\b", re.I)
+LAYOUT_ONLY = re.compile(
+    r"\b(?:(?:layout|gds)[ -]only|only (?:the )?(?:layout|gds)|"
+    r"(?:no|without|skip|omit|remove) (?:the |a |any )?(?:simulation|fdtd|solver|results?)s?|"
+    r"(?:do not|don't|don’t) simulate)\b", re.I)
+
+
+def missing_simulation(messages):
+    """A later explicit change of scope supersedes prior requests, ordinary edits do not."""
+    for _, text in reversed(messages):
+        if LAYOUT_ONLY.search(text):
+            return None
+        band = FREQUENCY_RANGE.search(text)
+        if band or SIMULATION_REQUEST.search(text):
+            message = "Layout only. This draft contains no simulation or requested results."
+            if band:
+                message += f" Missing frequency range {band.group()}."
+            return dict(path="simulation", code="missing_simulation",
+                        message=message + " Choose n to request a correction before saving.")
+    return None
+
+
 def inspect(spec, prompt, answers, baseline, quotes, validator):
     messages = [("request", prompt)] + [
         (f"answer {i}", a.get("answer", a.get("requested_edit", "")))
         for i, a in enumerate(answers, 1)]
     prior = {p: v for p, v, _ in fields(baseline)} if baseline else {}
     rows, issues, warnings = [], [], []
+    if not spec.get("simulation"):
+        warning = missing_simulation(messages)
+        if warning:
+            warnings.append(warning)
     required = requirements(spec, validator)
     effective = list(fields(spec))
     supplied = {path for path, _, implicit in effective if not implicit}

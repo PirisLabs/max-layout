@@ -85,3 +85,42 @@ def test_layout_worker_timeout(monkeypatch):
     monkeypatch.setattr(layout, "TIMEOUT_SECONDS", .00001)
     with pytest.raises(ValueError, match="complexity"):
         compile_artifacts(dict(spec_version=1, components=[dict(kind="Straight")]))
+
+
+def test_relocated_archive_builds_without_checkout(tmp_path):
+    import shutil
+    archive = shutil.copy(ROOT / "Max Layout.pyz", tmp_path / "Moved App.pyz")
+    program = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from max_layout.model_context import context
+from max_layout.spec_compiler import compile_artifacts
+assert "Straight" in context()
+files = compile_artifacts(dict(spec_version=1, components=[dict(kind="Straight")]))
+assert files["layout.gds"]
+from pathlib import Path
+Path("layout.py").write_text(files["layout.py"], encoding="utf-8")
+"""
+    subprocess.run([sys.executable, "-I", "-c", program, str(archive)], cwd=tmp_path, check=True)
+    subprocess.run([sys.executable, "-I", "layout.py"], cwd=tmp_path, check=True)
+    assert geometry(tmp_path / "generated_layout.gds")
+
+
+def test_hundred_edge_couplers():
+    spec = dict(spec_version=1, components=[
+        dict(kind="Linear edge coupler", position=dict(x=0, y=100*i)) for i in range(100)])
+    assert compile_artifacts(spec)["layout.gds"]
+
+
+def test_macos_resident_limit(monkeypatch, tmp_path):
+    from max_layout.compiler import layout
+    monkeypatch.setattr(layout.sys, "platform", "darwin")
+    monkeypatch.setattr(layout, "_mac_rss_bytes", lambda pid: layout.MEMORY_BYTES + 1)
+    original = subprocess.Popen
+
+    def sleeping_worker(cmd, **kwargs):
+        return original([sys.executable, "-c", "import time; time.sleep(5)"], **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", sleeping_worker)
+    with pytest.raises(ValueError, match="resident memory"):
+        layout._run_worker(str(tmp_path), [])

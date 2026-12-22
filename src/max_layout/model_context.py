@@ -1,15 +1,12 @@
-"""Read compact context from generated schemas in the checkout."""
-import json
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
+"""Read compact context from generated schemas in the checkout or zipapp."""
+from .runtime import read_schema
 from .parameter_metadata import visible_catalog
 from .simulation_settings import STACK_ALIASES, STACK_OVERRIDES
 
 
-def context(kinds=(), *, stack=None, rf_kind=None, sections=(), directory=ROOT / "schema"):
+def context(kinds=(), *, stack=None, rf_kind=None, sections=(), directory=None):
     def read(name):
-        return json.loads((directory / name).read_text(encoding="utf-8"))
+        return read_schema(name, directory)
 
     if not any((kinds, stack, rf_kind, sections)):
         # Ports and monitors are building blocks for a simulation, not targets.

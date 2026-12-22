@@ -185,8 +185,13 @@ fracturing. The standalone script embeds the Max Layout Python sources and
 uses installed NumPy and gdstk. The agent sends only artifact names back to
 the model on a successful preflight.
 
-Offline limits include a 90-second worker timeout, a 64 MiB GDS cap and,
-on Linux, a 2 GiB worker address-space cap. Input checks also constrain sampled
+Offline limits include a 90-second worker timeout and a 64 MiB GDS cap.
+Linux applies a 2 GiB worker address-space cap. On macOS, the parent samples
+resident memory and the worker checks peak use against 2 GiB. This is a
+best-effort safeguard. Short spikes can exceed it and the worker check can be
+delayed during native calls if the host blocks external memory queries.
+Edge-coupler profile points have a separate aggregate budget of one million
+samples, with a maximum of 100,000 per device. Input checks also constrain sampled
 dimensions, counts, tolerances and photonic crystal grids. Boolean geometry
 requires explicit polygon boundaries. The CLI refuses to overwrite an existing
 destination. Running the standalone script again replaces its own
@@ -197,3 +202,17 @@ triangle for Boolean geometry. A connected, rotated and mirrored layout is
 also compared polygon by polygon against the native editor assembly and
 the standalone script. These checks do not establish foundry design-rule
 compliance, fabrication readiness or simulation accuracy.
+
+### Review warnings
+
+The agent flags a layout-only proposal when the request indicates simulation,
+a frequency range or measurements. Explicit layout-only instructions suppress
+this heuristic. The validator also warns when connected optical endpoints have
+different known widths. This covers straight waveguides, tapers, Euler and S-bends,
+grating waveguide ports, external 1x2 MMI ports and individual edge couplers.
+Unknown endpoint widths and alignment snaps are skipped. Both warnings allow
+approval after inspection.
+
+The built zipapp includes the generated schemas. A script importing the
+compiler from a relocated archive still needs the validation and geometry
+dependencies installed in its Python environment.

@@ -1,14 +1,12 @@
 """Offline validation for engineering specifications."""
 from decimal import Decimal, DecimalException
 from graphlib import CycleError, TopologicalSorter
-import json
 import math
 import re
-from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parents[2]
+from .runtime import read_schema
 from .utils import parse_sequence, inclusive_sweep
 from . import constants as c, rf_defaults as rf, simulation_settings as settings
 
@@ -78,6 +76,7 @@ def check_parameters(kind, params, path, fail):
 def connection_budget(items, order, schemas, fail, *, scope="Connected"):
     """Bound geometry work before any native port routine runs."""
     remaining = 100_000
+    edge_samples = 1_000_000
     for i in order:
         kind = items[i]["kind"]
         p = {**c.DEFAULT_COMPONENT_VALUES[kind], **items[i].get("params", {})}
@@ -92,7 +91,13 @@ def connection_budget(items, order, schemas, fail, *, scope="Connected"):
                 if value > 100_000:
                     fail(f"components[{i}].params.{key}", f"{scope} geometry exceeds the offline sampling budget", "resource_limit")
                     return False
-                cost += value
+                if kind in c.EDGE_COUPLER_COMPONENT_KINDS and key == "points":
+                    edge_samples -= value
+                    if edge_samples < 0:
+                        fail(f"components[{i}].params.points", "Edge couplers exceed one million total samples", "resource_limit")
+                        return False
+                else:
+                    cost += value
         if kind in {"Tapered CPW", "Symmetric CPW taper"}:
             # One sample per 0.5 µm, independent of the saved point count.
             cost += 2 * p["length"] if kind == "Tapered CPW" else 4 * p["taper_length"]
@@ -105,7 +110,26 @@ def connection_budget(items, order, schemas, fail, *, scope="Connected"):
     return True
 
 
-def connected_orientations(items, ids, schemas, positions, fail):
+def optical_width(item, port):
+    """Physical width at known waveguide endpoints, including asymmetric tapers."""
+    kind = item["kind"]
+    params = {**c.DEFAULT_COMPONENT_VALUES[kind], **item.get("params", {})}
+    if kind in {"Straight", "Euler bend", "S-bend"}:
+        return params["width"]
+    if kind == "Taper":
+        return params["width_start" if port == "left" else "width_end"]
+    if kind == "SLAB taper":
+        return params["initial_width" if port == "left" else "final_width"]
+    if kind in {"Grating coupler", "GC-SOI"}:
+        return params["wg_width"]
+    if kind == "1x2 MMI" and port in settings.AUTOMATIC_PORTS[kind]:
+        return params["wg_width"]
+    if kind in c.EDGE_COUPLER_COMPONENT_KINDS and port in {"tip", "taper_end", "waveguide_end"}:
+        return params.get("top_tip_width" if port == "tip" else "top_end_width")
+    return None
+
+
+def connected_orientations(items, ids, schemas, positions, fail, warnings=None):
     """Resolve parent-first with the same aliases, ports and rotation as the GUI."""
     angles = [item.get("orientation_deg", 0) for item in items]
     parents = {}
@@ -160,6 +184,14 @@ def connected_orientations(items, ids, schemas, positions, fail):
                 if local["domain"] != target["domain"]:
                     fail(path + ".connect", f"Incompatible {local['domain']} and {target['domain']} ports")
                     continue
+                if warnings is not None and local["domain"] == "optical":
+                    width = optical_width(item, own)
+                    other = optical_width(items[parent], remote)
+                    if width is not None and other is not None and not math.isclose(width, other, abs_tol=1e-9):
+                        label = item.get("id", path)
+                        warnings.append(dict(path=path + ".connect", code="width_mismatch",
+                            message=f"Width mismatch at {label}.{own} ({width:g} µm) and "
+                                    f"{link['to']} ({other:g} µm). Check whether a taper is needed."))
                 component["attachment"] = {"own_port": own}
                 solve_attachment(component, target)
                 angles[i] = component["orientation_deg"]
@@ -223,9 +255,9 @@ def size_warnings(spec, index):
 
 
 class SpecValidator:
-    def __init__(self, directory=ROOT / "schema"):
-        bundle = json.loads((directory / "max-layout.bundle.json").read_text())
-        catalog = json.loads((directory / "catalog.json").read_text())
+    def __init__(self, directory=None):
+        bundle = read_schema("max-layout.bundle.json", directory)
+        catalog = read_schema("catalog.json", directory)
         self.entries = {e["kind"]: e for e in catalog["entries"]}
         self.defs = bundle["$defs"]
         # Dispatch on kind and domain instead of emitting every oneOf branch.
@@ -308,7 +340,7 @@ class SpecValidator:
                     params["primary_sweep_parameter"] = params["sweep_parameters"][0]
                 self.check_block(kind, params, path, check, fail)
         positions = [item.get("position", {"x": 0, "y": 0}) for item in spec["components"]]
-        angles = connected_orientations(spec["components"], components, schemas, positions, fail)
+        angles = connected_orientations(spec["components"], components, schemas, positions, fail, warnings)
         if placements is not None and not errors:
             placements.extend(dict(position, orientation_deg=angle)
                               for position, angle in zip(positions, angles))

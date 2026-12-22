@@ -19,6 +19,7 @@ import compileall
 import shutil
 import sys
 import zipapp
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -60,6 +61,11 @@ def main() -> int:
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     zipapp.create_archive(SOURCE, args.output, compressed=True)
+    # Keep the exact checkout schemas with the compiler when the archive is moved.
+    schema = ROOT / "schema"
+    with zipfile.ZipFile(args.output, "a", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(schema.rglob("*.json")):
+            archive.write(path, "max_layout/schema/" + path.relative_to(schema).as_posix())
     size_kb = args.output.stat().st_size / 1024
     modules = sum(1 for _ in SOURCE.rglob("*.py"))
     print(f"wrote {args.output.name}  ({size_kb:.0f} KB, {modules} modules)")

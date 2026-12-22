@@ -43,3 +43,21 @@ def test_rejects_silent_overrides_and_extreme_unconnected_inputs():
     for params, error in [({"layer": 600}, "layer"), ({"length": 1e9}, "limit")]:
         with pytest.raises(ValueError, match=error):
             import_spec(dict(spec_version=1, components=[dict(kind="Straight", params=params)]))
+
+
+@pytest.mark.parametrize("port,expect_warning", [("left", False), ("right", True)])
+def test_taper_endpoint_width_warning(port, expect_warning):
+    spec = dict(spec_version=1, components=[
+        dict(id="a", kind="Straight", params=dict(width=1.2)),
+        dict(id="b", kind="Taper", params=dict(width_start=1.2, width_end=3),
+             connect=dict(port=port, to="a.output"))])
+    warnings = import_spec(spec).warnings
+    assert bool([w for w in warnings if w["code"] == "width_mismatch"]) == expect_warning
+
+
+def test_different_straight_widths_are_nonblocking():
+    design = import_spec(dict(spec_version=1, components=[
+        dict(id="a", kind="Straight", params=dict(width=1.2)),
+        dict(kind="Straight", params=dict(width=3), connect=dict(port="input", to="a.right"))]))
+    message = next(w["message"] for w in design.warnings if w["code"] == "width_mismatch")
+    assert "1.2 µm" in message and "3 µm" in message

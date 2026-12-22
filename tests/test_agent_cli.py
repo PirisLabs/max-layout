@@ -137,3 +137,39 @@ def test_consolidated_review_labels_beam_and_handles_a_correction(monkeypatch, c
     assert "Change the tilt" in cli.review(info)
     output = capsys.readouterr().out
     assert "Beam angle" in output and "7°" in output and '"pitch": 0.8' in output
+
+
+@pytest.mark.parametrize("json_only", [False, True])
+def test_dropped_rf_simulation_warns_before_preview(monkeypatch, capsys, json_only):
+    from max_layout.agent.session import Session
+    from max_layout.agent.orchestrator import Limits
+    spec = dict(spec_version=1, components=[dict(kind="CPW", params={"length": 1000})])
+
+    class Model:
+        def complete(self, messages, tools, max_tokens):
+            step = len(messages) // 2
+            plan = ["validate_spec"] + (["save_spec"] if json_only else ["check_compiler_support", "compile_spec"])
+            tool = plan[step - 1]
+            args = {"spec": spec} if step == 1 else {"revision": 1}
+            return dict(role="assistant", tool_calls=[dict(id=str(step), type="function",
+                        function=dict(name=tool, arguments=json.dumps(args)))])
+
+    monkeypatch.setattr("builtins.input", lambda _: "y")
+    session = Session(Model(), limits=Limits(model_calls=3), review=cli.review, json_only=json_only)
+    session.run("RF simulation of a 1 mm CPW from 1 to 67 GHz. Report impedance.")
+    output = capsys.readouterr().out
+    assert output.index("WARNING") < output.index("Files on approval")
+    assert "Missing frequency range 1 to 67 GHz" in output
+    assert "design.json" in session.artifacts
+    assert ("layout.gds" in session.artifacts) == (not json_only)
+
+
+@pytest.mark.parametrize("intent,warn", [
+    ("Layout only, no simulation", False), ("Draw a CPW without FDTD", False),
+    ("Draw a CPW", False), ("Simulate the guide", True), ("Use FDTD", True),
+    ("Run 1–67 GHz", True), ("Report impedance", True), ("Show the results", True),
+])
+def test_layout_intent(intent, warn):
+    from max_layout.agent.evidence import missing_simulation
+    assert bool(missing_simulation([("request", intent)])) == warn
+    assert not missing_simulation([("request", intent), ("answer", "Layout only")])

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 import sys
 import zipapp
 import zipfile
@@ -20,6 +21,17 @@ from pathlib import Path
 def source_root() -> Path:
     """Directory holding ``__main__.py`` (the parent of this package)."""
     return Path(__file__).resolve().parent.parent
+
+
+def read_schema(name, directory=None):
+    """Prefer the packaged schema over unrelated files next to a moved zipapp."""
+    if directory is None:
+        root = source_root()
+        if root.is_file():
+            with zipfile.ZipFile(root) as archive:
+                return json.loads(archive.read("max_layout/schema/" + name))
+        directory = root.parent / "schema"
+    return json.loads((directory / name).read_text(encoding="utf-8"))
 
 
 def launcher_path() -> str:

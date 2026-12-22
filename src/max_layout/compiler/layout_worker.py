@@ -8,7 +8,7 @@ import gdstk
 
 from ..gds.build import library_bbox_and_center, resolve_and_build
 from ..gds.export import generate_python_export
-from .layout import MAX_BYTES
+from .layout import MAX_BYTES, MEMORY_BYTES
 
 
 def build(components, folder):
@@ -37,12 +37,28 @@ def build(components, folder):
     (folder / "geometry.json").write_text(json.dumps(summary, allow_nan=False))
 
 
+def _watch_peak_memory():
+    import os
+    import resource
+    import time
+
+    # macOS reports ru_maxrss in bytes. This works even when ps is unavailable.
+    while True:
+        if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss > MEMORY_BYTES:
+            os.write(2, b"Layout worker exceeded 2 GiB of resident memory\n")
+            os._exit(1)
+        time.sleep(.1)
+
+
 if __name__ == "__main__":
+    if sys.platform == "darwin":
+        from threading import Thread
+        Thread(target=_watch_peak_memory, daemon=True).start()
     if sys.platform.startswith("linux"):
         import resource
         # Bound accidental native allocations without raising an existing limit.
         soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-        limit = 2 * 1024**3
+        limit = MEMORY_BYTES
         if soft == resource.RLIM_INFINITY or soft > limit:
             resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
     build(json.load(sys.stdin), Path(sys.argv[1]))

@@ -1,1 +1,1 @@
-Compile a CPW bend to Python.
+Compile a CPW bend to a Python script that builds an RF simulation in Lumerical.

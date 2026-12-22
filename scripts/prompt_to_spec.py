@@ -170,6 +170,13 @@ def ask(questions):
 
 def review(info):
     print(f"\nFinal review  ·  Draft {info['revision']}")
+    priority = {"missing_simulation", "width_mismatch"}
+    other_warnings = []
+    for warning in info["warnings"]:
+        if warning["code"] in priority:
+            print("WARNING  " + display(warning["message"]))
+        else:
+            other_warnings.append(warning)
     spec = info["proposed_spec"]
     print("Files on approval  " + ", ".join(info.get("outputs", ["design.json"])))
     print("Components  " + ", ".join(display(item["kind"]) for item in spec["components"]))
@@ -185,7 +192,7 @@ def review(info):
                 placement += (f" · {display(link['own_port'])} → "
                               f"#{link['target_uid']}.{display(link['target_port'])}")
             print(f"  #{item['uid']} {display(item['kind'])}  {placement}")
-    print("Required inputs resolved. Check the values and sources before saving.")
+    print("Check the values and sources before saving.")
     for index, (item, defaults) in enumerate(zip(spec["components"], info["component_defaults"])):
         if defaults:
             print(f"  {display(item.get('id', index))} uses {len(defaults)} component defaults. Type details to inspect them.")
@@ -205,9 +212,9 @@ def review(info):
     print("Reports", ", ".join(spec.get("report", [])) or "none")
     if not info["summary"]:
         print(pretty(spec))
-    if info["warnings"]:
+    if other_warnings:
         print("Review these items")
-        for warning in info["warnings"]:
+        for warning in other_warnings:
             print(f"  - {display(warning['path'])}  {display(warning['message'])}")
     if info.get("changes"):
         print("\n".join(info["changes"]))

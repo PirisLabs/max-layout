@@ -6,11 +6,13 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 
 from ..runtime import source_root
 
 TIMEOUT_SECONDS = 90
+MEMORY_BYTES = 2 * 1024**3
 MAX_BYTES = 64 * 1024 * 1024
 
 
@@ -36,19 +38,54 @@ def check_geometry_inputs(components):
                 raise ValueError(f"{path}.params.{key} is below the offline tolerance limit")
 
 
+def _mac_rss_bytes(pid):
+    """macOS ps reports resident memory in KiB. The process can exit during sampling."""
+    result = subprocess.run(["/bin/ps", "-o", "rss=", "-p", str(pid)], capture_output=True,
+                            timeout=2, check=False)
+    return int(result.stdout) * 1024 if result.stdout.strip() else None
+
+
+def _run_worker(work, components):
+    # Python can import a zipapp on sys.path, but cannot chdir into the archive.
+    root = source_root()
+    env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(root), env.get("PYTHONPATH"))))
+    command = [sys.executable, "-m", "max_layout.compiler.layout_worker", work]
+    data = json.dumps(components, allow_nan=False).encode()
+    poll_memory = sys.platform == "darwin"
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    with subprocess.Popen(command, cwd=work, env=env, stdin=subprocess.PIPE,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE) as proc:
+        try:
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise ValueError(f"Layout exceeded {TIMEOUT_SECONDS}s. Reduce geometry complexity.")
+                try:
+                    timeout = min(remaining, .25) if poll_memory else remaining
+                    _, stderr = proc.communicate(data, timeout=timeout)
+                    return subprocess.CompletedProcess(command, proc.returncode, stderr=stderr)
+                except subprocess.TimeoutExpired:
+                    data = None  # communicate resumes the previous write on retry.
+                    if poll_memory and proc.poll() is None:
+                        try:
+                            rss = _mac_rss_bytes(proc.pid)
+                        except (OSError, subprocess.TimeoutExpired):
+                            # Restricted macOS hosts still have the worker's own peak RSS check.
+                            poll_memory = False
+                            continue
+                        if rss and rss > MEMORY_BYTES:
+                            raise ValueError("Layout worker exceeded 2 GiB of resident memory")
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
 def compile_layout(design):
     check_geometry_inputs(design.components)
     with TemporaryDirectory(prefix="max-layout-gds-") as work:
         folder = Path(work)
-        try:
-            result = subprocess.run(
-                [sys.executable, "-m", "max_layout.compiler.layout_worker", work],
-                cwd=source_root(), env=dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1"),
-                input=json.dumps(design.components, allow_nan=False).encode(),
-                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                timeout=TIMEOUT_SECONDS, check=False)
-        except subprocess.TimeoutExpired as exc:
-            raise ValueError(f"Layout exceeded {TIMEOUT_SECONDS}s. Reduce geometry complexity.") from exc
+        result = _run_worker(work, design.components)
         if result.returncode:
             reason = result.stderr.decode(errors="replace").strip().splitlines()
             detail = reason[-1][:500] if reason else f"worker exit {result.returncode}"
