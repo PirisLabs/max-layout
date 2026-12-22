@@ -1,0 +1,20 @@
+name: Schema drift and tests
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      MPLBACKEND: Agg
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -S scripts/generate_schema.py --check
+      - run: python -m pip install pytest "jsonschema>=4.18" numpy gdstk PySide6 matplotlib
+      - run: python -m pytest -q
