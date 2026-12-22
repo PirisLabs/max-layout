@@ -148,3 +148,76 @@ def test_agent_experiment_and_rf_discovery():
     assert d.check_compiler_support(1)["preview"]["solver"] == "fde"
     assert d.validate_spec(example("grating_adjoint"))["valid"]
     assert d.check_compiler_support(2)["preview"]["workload"]["max_iterations"] == 5
+
+
+def test_monitor_and_rf_presets():
+    s = example("straight_fdtd")
+    s["objects"] = [dict(kind="FDTD port", port=name) for name in ("left", "right")]
+    s["objects"].append(dict(kind="Power monitor", position=dict(x=20,y=0)))
+    assert len(compile_payload(s)["MONITORS"]) == 1
+    s["objects"][-1]["position"]["y"] = 5000
+    with pytest.raises(ValueError, match="outside"):
+        compile_payload(s)
+    s = rf_spec("CPW")
+    s["simulation"].update(frequency_stop_ghz=10, rf_stack_preset="Fused-silica CPW")
+    project = json.loads(compile_artifacts(s)["project.json"])
+    cfg = project["components"][0]["lumerical_rf_export_settings"]
+    from max_layout.rf_defaults import default_rf_stack
+    assert cfg["material_stack"] == default_rf_stack("Fused-silica CPW")
+    assert cfg["target_frequency_ghz"] == 5.5
+
+
+def test_scripted_compiler_benchmark(tmp_path):
+    path = tmp_path / "scores.jsonl"
+    subprocess.run([sys.executable, str(EXAMPLES.parent / "scripts/evaluate_agent.py"),
+                    "--scripted", "--output", str(path)], check=True)
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    assert len(rows) == 9 and all(r["passed"] and r["mode"] == "scripted" for r in rows)
+    assert all(r["geometry_parity"] for r in rows if r["outcome"] == "review")
+    assert all(r["licensed_project"] is None and r["measured_accuracy"] is None for r in rows)
+
+
+@pytest.mark.parametrize("kind", ["CPW", "CPW bend"])
+@pytest.mark.skipif(__import__("os").getenv("MAX_LAYOUT_LICENSED_BUILD") != "1",
+                    reason="Requires explicit opt-in to licensed CAD")
+def test_rf_licensed_reopen(kind, tmp_path):
+    import lumapi
+    files = compile_artifacts(rf_spec(kind))
+    (tmp_path / "design.py").write_text(files["design.py"])
+    subprocess.run([sys.executable, "design.py"], cwd=tmp_path, check=True)
+    project, = tmp_path.glob("design-*/fsp/*inspection.*")
+    factory = lumapi.MODE if kind == "CPW" else lumapi.FDTD
+    owner = factory(hide=True)
+    try:
+        owner.load(str(project))
+        assert owner.getnamednumber("FDE" if kind == "CPW" else "FDTD") == 1
+    finally:
+        owner.close()
+
+
+@pytest.mark.parametrize("kind", ["CPW", "CPW bend"])
+def test_rf_solve_report_with_synthetic_data(kind, tmp_path):
+    spec = rf_spec(kind)
+    spec["report"] = ["Z0_ohm"] if kind == "CPW" else ["S11_power", "S21_power"]
+    (tmp_path / "design.py").write_text(compile_artifacts(spec)["design.py"])
+    (tmp_path / "lumapi.py").write_text("""
+from pathlib import Path
+class CAD:
+    def __init__(self, **kwargs): self.calls = 0
+    def save(self, filename): Path(filename).write_text("fixture")
+    def getdata(self, mode, key):
+        return {"Z0": 50+2j, "neff": 2, "ng": 2.1, "loss": 0.1}[key]
+    def getresult(self, *args):
+        self.calls += 1
+        return dict(a=2 if self.calls == 1 else 1, b=0.2, f=[1e9,34e9,67e9])
+    def __getattr__(self, name): return lambda *args: 1
+MODE = FDTD = CAD
+""")
+    subprocess.run([sys.executable, "design.py", "--run"], cwd=tmp_path, check=True)
+    report = json.loads(next(tmp_path.glob("design-*/report.json")).read_text())
+    assert report["status"] == "solved"
+    if kind == "CPW":
+        assert report["Z0_ohm"] == dict(real=50, imag=2)
+    else:
+        assert report["S11_power"] == pytest.approx(.01)
+        assert report["S21_power"] == pytest.approx(.25)

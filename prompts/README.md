@@ -22,13 +22,13 @@ Enter repeats the question. Use `pause` to save a draft or `cancel` to exit.
 | `07-negated-cut.txt` |  | Asks which cut to use; never chooses X-cut |
 | `08-etch-too-deep.txt` |  | Points out that the etch is deeper than the film |
 | `09-direction-mismatch.txt` |  | Flags that an unrotated X-cut device propagates along +Y |
-| `10-unsupported-sweep.txt` |  | Reports sweeps as unsupported; never drops the sweep silently |
+| `10-unsupported-sweep.txt` |  | Ask for the sweep budget including the winning replay |
 | `11-waveguide-bend.txt` | | Two connected components, both 1.2 µm wide |
 | `12-mmi.txt` |  | Default 1x2 MMI with an optical simulation |
 | `13-cpw.txt` | yes | CPW with an RF simulation and three reports |
 | `14-alignment-marks.txt` | | Four marks at (±1000, ±1000) µm |
 | `15-ring-feedline.txt` | | Ring + feedline, 80 µm radius, 0.6 µm gap |
-| `16-unsupported-cpw-bend.txt` |  | Reports it as unsupported; never substitutes a device |
+| `16-unsupported-cpw-bend.txt` |  | Clarify the RF frequency range and port strategy before compiling the bend |
 
 Check that every number in the prompt appears correctly in the review, in µm.
 Values you specified should not be marked `proposal` or `default`.

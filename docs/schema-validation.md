@@ -249,5 +249,7 @@ reports and direction as metadata and defaults the export dialog to build-only.
 The JSON spec remains the authoritative input for recompilation.
 
 Project conversion covers layout-only designs and the 12 single-device optical
-simulations with automatic ports, including GC-SOI. The agent's `--json-only` option skips compilation
+simulations with automatic ports, including GC-SOI. It also covers
+[explicit optical circuits, single RF targets and nominal experiment designs](../README.md#explicit-ports-rf-and-experiments).
+Keep the engineering spec for experiment settings and recompilation. The agent's `--json-only` option skips compilation
 and creates only `design.json`.

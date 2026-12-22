@@ -731,15 +731,53 @@ after rotation. Notebook export warns when the solver will snap a port to a near
 
 Install Matplotlib on the solver machine for 1x2 MMI analysis. Its solve writes
 `mmi_analysis.npz` and reports requested output powers divided by input power
-as fractions at the nearest wavelength sample. Other non-grating devices save
-the solved project without extracting a report. Check domain size before
+as fractions at the nearest wavelength sample. Available reports depend on the device and solver. Check domain size before
 solving, especially for millimeter-scale modulators.
 
 The compiler checks preset overrides, rejects incompatible settings, and
 requires GC-SOI and Linear Slab Etch thicknesses to match their stacks.
-Manual simulation objects, multi-device simulations, sweeps and optimization
-remain outside standalone support. [Verification status](docs/generic-compiler-roadmap.md#milestone-b--optical-simulation)
-distinguishes offline tests from licensed builds.
+### Explicit ports, RF and experiments
+
+Compile into a fresh directory for each example. These commands work offline.
+
+```bash
+python3 scripts/compile_spec.py examples/ring_bus.json --output-dir ring
+python3 scripts/compile_spec.py examples/cpw_fde.json --output-dir line
+python3 scripts/compile_spec.py examples/grating_sweep.json --output-dir sweep
+python3 scripts/compile_spec.py examples/grating_adjoint.json --output-dir adjoint
+```
+
+For Ring + feedline and linear or exponential edge couplers, name the
+parent and endpoint for each FDTD port as in the ring example. Port 1
+excites the guided mode. An explicit set replaces automatic ports. Connected
+optical circuits support Straight, Taper, S-bend and Euler bend. Use
+`connect` for internal joins and place ports only at exposed endpoints.
+Power and field monitors are supported. Arbitrary source arrangements are
+outside this adapter.
+
+RF export accepts one target. Uniform CPW uses CPU MODE/FDE (`.lms`).
+The six supported RF FDTD devices use GPU FDTD (`.fsp`). Specify both
+frequency endpoints and, where needed, explicit RF planes or the
+`component_endpoints` port strategy. Running the generated driver requires
+a licensed installation. Its default is an inspection build. Use `--run`
+only after reviewing the setup and resource requirements.
+
+Requested results are deferred until a solve. Depending on the adapter,
+`report.json` can include modal transmission and reflection, sampled ring
+resonance, loaded Q and FSR, or RF impedance, index, attenuation and
+S-parameters. Edge mode transmission measures guided power. Fiber coupling
+requires a fiber excitation or overlap measurement. Resolve ring dips with
+a sufficiently fine spectral grid and check convergence before using Q.
+Process memory figures cover the Python driver only.
+
+Experiments add `workload.json` and `experiment.ipynb`. The standalone
+`design.py` covers the nominal design only. The notebook uses the existing
+private Lambda launcher and asks for separate execution approval. Inspect
+the workload first. The example sweep has 11 pitches × 9 fill factors and
+one winning-project replay, so `budget.max_runs` must allow 100 solves.
+Use `budget.gpu_nodes` for parallel sweeps. LumOpt limits iterations and
+may perform multiple solves per iteration. These limits apply per invocation.
+Rerunning cells can incur additional costs.
 
 ### Generate a design from a prompt with Piris
 
@@ -784,8 +822,8 @@ against your original request. Validation cannot establish that an interpretatio
 is correct. Use `y` to approve the displayed draft locally, or `n` to send a
 correction. Corrections invalidate the old checks. Only a new output directory
 is accepted. With approval, layout requests create the five layout files
-above. Supported optical simulations create `design.json`, `project.json` and `design.py`.
-Follow the standalone compilation instructions above for licensed execution.
+above. Supported optical and RF simulations create `design.json`, `project.json` and `design.py`.
+Experiments also include the workload and notebook described above.
 
 ```bash
 python3 scripts/prompt_to_spec.py --edit first-design/design.json \
@@ -861,7 +899,18 @@ Actual model accuracy still needs evaluation with live responses.
 
 ### Pre-merge verification
 
-The opt-in benchmark sends 30 example requests to the configured model.
+Run the nine compiler fixtures without network access or a solver.
+
+```bash
+python3 scripts/evaluate_agent.py --scripted --output offline-results.jsonl
+```
+
+Scripted responses test the workflow. Licensed project creation and
+measurement accuracy remain unscored. Cost is unknown when the provider
+omits it. On an authorized Lumerical host, run the RF build and reopen
+checks with `MAX_LAYOUT_LICENSED_BUILD=1 python3 -m pytest tests/test_milestone_c.py -k licensed`.
+
+The opt-in benchmark sends 39 example requests to the configured model.
 It stops before approval, records one JSON line per case and compares the
 proposal with expected physical values or a requested clarification or
 unsupported outcome. Each session can make multiple billable requests.

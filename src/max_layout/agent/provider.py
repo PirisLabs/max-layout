@@ -24,6 +24,7 @@ class Piris:
         if (endpoint.scheme != "https" or not endpoint.hostname or endpoint.username is not None
                 or endpoint.query or endpoint.fragment):
             raise ValueError("PIRIS_API_URL must be an HTTPS base URL without credentials or query")
+        self.costs = []
         self.host = endpoint.hostname
         self.client = OpenAI(api_key=key, base_url=url, max_retries=2, timeout=120,
                              http_client=httpx.Client(follow_redirects=False))
@@ -38,6 +39,8 @@ class Piris:
         except OpenAIError as exc:
             code = getattr(exc, "status_code", None)
             raise StopAgent(f"Chat request failed ({code or type(exc).__name__})") from None
+        cost = getattr(getattr(response, "usage", None), "cost", None)
+        self.costs.append(float(cost) if isinstance(cost, (float, int)) else None)
         if not response.choices or response.choices[0].finish_reason not in ("tool_calls", "stop"):
             raise StopAgent("Missing, refused or truncated model reply")
         message = response.choices[0].message

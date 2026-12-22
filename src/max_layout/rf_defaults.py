@@ -210,6 +210,11 @@ def normalize_rf_configuration(
     result = default_rf_configuration(kind)
     if configuration:
         result.update(deepcopy(configuration))
+        if "rf_stack_preset" in configuration and "material_stack" not in configuration:
+            result["material_stack"] = default_rf_stack(configuration["rf_stack_preset"])
+        if "target_frequency_ghz" not in configuration:
+            result["target_frequency_ghz"] = (float(result["frequency_start_ghz"]) +
+                                              float(result["frequency_stop_ghz"])) / 2
     workflow = str(result.get("rf_workflow", expected_workflow)).strip().lower()
     if workflow != expected_workflow:
         raise ValueError(

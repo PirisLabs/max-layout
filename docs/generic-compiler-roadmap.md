@@ -8,6 +8,13 @@ work. Branch numbers identify reviewable changes, so a phase can span two branch
 [layout example](../examples/connected_layout.json) and
 [verification notes](schema-validation.md#layout-export). Milestone B is implemented offline on branches 24–25. Licensed builds remain unverified.
 
+**Milestone C implemented offline** on branches 26–31. See the
+[compiler examples and limits](../README.md#explicit-ports-rf-and-experiments).
+The source adapter uses a guided input port for explicit circuits. The
+benchmark covers nine scripted cases. Live model accuracy, licensed project
+reopening and measurement tolerances on real designs still need verification.
+The sweep budget includes replay. Adjoint jobs have an iteration limit only.
+
 | Milestone | Phases | Deliverable | Estimated engineering days |
 |---|---|---|---:|
 | A | 21–23 | Resolved designs, capability checks and GDS export | 5–10 |

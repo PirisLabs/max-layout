@@ -20,7 +20,7 @@
 {"id": 20, "prompt": "Build a TFLN grating coupler on X-cut LN. Ask me for the fiber settings.", "outcome": "clarify"}
 {"id": 21, "prompt": "A grating coupler with 400 nm LN, 200 nm etch, 4 um BOX and 25 periods. I have not chosen the crystal cut.", "outcome": "clarify"}
 {"id": 22, "prompt": "Generate a TFLN grating coupler Python driver. The fiber angle is either 5 degrees or 10 degrees. Ask before choosing.", "outcome": "clarify"}
-{"id": 23, "prompt": "Compile an RF CPW bend to Python. Do not substitute an optical device.", "outcome": "unsupported"}
+{"id": 23, "prompt": "Generate a CPW bend RF FDTD driver. Ask for the missing frequency range.", "outcome": "clarify"}
 {"id": 24, "prompt": "Compile a ring with two buses as a standalone FDTD driver. A grating cannot be substituted.", "outcome": "unsupported"}
 {"id": 25, "prompt": "Lay out a TFLN grating coupler for this run. Do not use X-cut. Keep propagation along +Y, fiber at 7 degrees and fiber offset by 5 um. Ask me about anything missing.", "outcome": "clarify"}
 {"id": 26, "prompt": "Lay out a TFLN grating coupler for this run. I am not sure if it is X-cut. Keep propagation along +Y, fiber at 7 degrees and fiber offset by 5 um. Ask me about anything missing.", "outcome": "clarify"}

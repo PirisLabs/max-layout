@@ -32,6 +32,13 @@ def prepare_rf(design):
             raise ValueError("Choose manual planes or component_endpoints")
         planes = payload["RF_MODE_PORTS"] + payload["RF_POWER_MONITORS"]
         roles = [rf._role(p["rf_role"]) for p in planes]
+        x0, y0, x1, y1 = payload["BOUNDING_BOX_UM"]
+        for plane in planes:
+            x, y = plane["center_um"]
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                raise ValueError(f'RF plane {plane["name"]} is outside the device')
+        if parent["kind"] in rf.RF_ONE_PORT_KINDS and "output" in roles:
+            raise ValueError("One-port devices cannot use an output reference")
         if len(set(p["name"] for p in planes)) != len(planes):
             raise ValueError("RF plane names must be unique")
         if sum(rf._role(p["rf_role"]) == "source" for p in payload["RF_MODE_PORTS"]) != 1:

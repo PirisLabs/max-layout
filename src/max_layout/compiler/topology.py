@@ -65,6 +65,12 @@ def prepare(spec, design):
         if obj["kind"] != "FDTD port":
             if "position" not in item:
                 raise ValueError(f"{label} needs an explicit monitor position")
+            from ..gds.build import component_geometry_arrays
+            polygons, _ = component_geometry_arrays(parents[uid])
+            bounds = [point for points, _, _ in polygons for point in points]
+            if not bounds or any(not min(p[d] for p in bounds) <= obj[axis] <= max(p[d] for p in bounds)
+                                 for d, axis in enumerate(("x", "y"))):
+                raise ValueError(f"{label} monitor center lies outside its parent")
             continue
         if params["order"] in orders or params["order"] < 1:
             raise ValueError(f"{label} duplicate or invalid port order")
@@ -82,7 +88,10 @@ def prepare(spec, design):
         else:
             if "position" not in item:
                 raise ValueError(f"{label} requires port or position")
-            angle = obj["orientation_deg"] + ({"Left": 180, "Right": 0, "Top": 90, "Bottom": 270}[params["pos"]])
+            directions = {"Left": 180, "Right": 0, "Top": 90, "Bottom": 270}
+            if params["pos"] not in directions:
+                raise ValueError(f"{label} unknown port direction")
+            angle = obj["orientation_deg"] + directions[params["pos"]]
             matches = [k for k, e in exposed.items() if k[0] == uid and
                        math.dist(e["center"], (obj["x"], obj["y"])) < 1e-6 and
                        abs(math.remainder(angle - e["outward_orientation_deg"], 360)) < 1e-6]
