@@ -137,3 +137,14 @@ def test_adjoint_and_multigpu():
     s["budget"] = dict(max_runs=3, gpu_nodes=2)
     files = compile_artifacts(s)
     assert "MULTIGPU_SETTINGS" in files["experiment.ipynb"]
+
+
+def test_agent_experiment_and_rf_discovery():
+    from max_layout.agent.tools import Design, get_simulation_schema
+    d = Design()
+    assert "S21" not in get_simulation_schema("rf", "CPW open")["reports"]
+    assert "loaded_q" in d.get_component_capabilities("Ring + feedline")["reports"]
+    assert d.validate_spec(example("cpw_fde"))["valid"]
+    assert d.check_compiler_support(1)["preview"]["solver"] == "fde"
+    assert d.validate_spec(example("grating_adjoint"))["valid"]
+    assert d.check_compiler_support(2)["preview"]["workload"]["max_iterations"] == 5

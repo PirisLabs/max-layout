@@ -209,6 +209,10 @@ def review(info):
                 name = display(item.get("id", index)) + " " + name
         print(f"{name:<24} {quantity(row):<15} {display(source)}")
     print("Simulation", pretty(spec.get("simulation", {}).get("domain", "layout only")))
+    if info.get("preview"):
+        print("Offline export", pretty(info["preview"]))
+    if spec.get("objects"):
+        print("Simulation objects", pretty(spec["objects"]))
     print("Reports", ", ".join(spec.get("report", [])) or "none")
     if not info["summary"]:
         print(pretty(spec))

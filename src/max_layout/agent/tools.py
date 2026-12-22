@@ -1,5 +1,10 @@
 """Read-only discovery and revision-bound engineering checks."""
 from copy import deepcopy
+import json
+
+from ..rf_defaults import rf_workflow_for_component
+from ..runtime import read_schema
+from ..compiler.topology import EXPLICIT, ROUTES
 
 from ..model_context import context
 from ..simulation_settings import REPORTS, STACK_PRESETS
@@ -32,10 +37,16 @@ def get_simulation_schema(domain, kind=None):
     if domain == "rf":
         if not kind:
             raise ValueError("Specify the RF component kind")
-        return context(rf_kind=kind)
+        result = context(rf_kind=kind)
+        result["rf"]["run_after_build"] = False
+        result["reports"] = [m for m in REPORTS[rf_workflow_for_component(kind)]
+                             if not (kind in {"CPW open", "CPW short"} and m.startswith("S21"))]
+        return result
     result = context(sections=("fdtd", "wavelength", "sweep"))
     result["reports"] = REPORTS.get(kind, ()) if kind else {
-        key: names for key, names in REPORTS.items() if key in {"Grating coupler", "GC-SOI", "1x2 MMI"}}
+        key: names for key, names in REPORTS.items() if key not in {"fde", "fdtd"}}
+    fields = read_schema("spec.schema.json")["properties"]
+    result.update(optimization=fields["optimization"], budget=fields["budget"])
 
     return result
 
@@ -61,12 +72,13 @@ def get_spec_format():
         "compiler": {
             "layout": "One or more components without simulation or objects. Outputs project.json, layout.py, layout.gds and manifest.json.",
             "optical": (
-                "One optical offline_verified component with automatic ports. "
+                "Automatic devices, connected Straight/Taper/S-bend/Euler bend routes or explicit endpoint pairs. "
                 "GC-SOI requires SOI grating coupler (Ansys), Linear Slab Etch requires "
                 "Linear Slab Etch TFLN, others use TFLN on SiO2. 1x2 MMI also accepts "
-                "TFLN MMI (3 um SiO2). No manual objects, sweeps or optimization."
+                "TFLN MMI (3 um SiO2). Explicit FDTD ports replace automatic ports on routes, ring with feedline and edge couplers. Set objects[].parent, port and params.order (source 1)."
             ),
-            "rf": "JSON only. Do not downgrade a simulation request to layout.",
+            "rf": "One RF component with explicit frequency_start_ghz and frequency_stop_ghz. CPW uses FDE. For FDTD supply manual RF planes or rf_port_strategy=component_endpoints. Omit run_after_build.",
+            "experiments": "Automatic grating or 1x2 MMI. Specify sweep plus budget.max_runs including one replay and optional budget.gpu_nodes, or optimization with max_iterations. Creates experiment.ipynb and workload.json alongside nominal files. Reports apply to nominal design.py.",
         },
     }
 
@@ -103,7 +115,13 @@ class Design:
         entry = self.validator.entries.get(kind)
         if not entry or not entry["visible"]:
             raise ValueError(f"Unknown or hidden component {kind}")
-        return {key: deepcopy(entry[key]) for key in ("kind", "capabilities", "compiler")}
+        result = {key: deepcopy(entry[key]) for key in ("kind", "capabilities", "compiler")}
+        result["endpoints"] = EXPLICIT.get(kind, entry["capabilities"]["optical_ports"])
+        result["connected_routes"] = kind in ROUTES
+        result["reports"] = (get_simulation_schema("rf", kind)["reports"] if entry["capabilities"]["rf_solver"]
+                             else REPORTS.get(kind, ()))
+        result["experiment_notebook"] = kind in {"Grating coupler", "GC-SOI", "1x2 MMI"}
+        return result
 
     def validate_spec(self, spec, quotes=None):
         self.revision += 1
@@ -140,4 +158,12 @@ class Design:
         except (ValueError, ArithmeticError, RuntimeError, SyntaxError, OSError) as exc:
             return dict(supported=False, reason=str(exc))
         self.supported = True
-        return dict(supported=True, revision=revision, outputs=list(self.artifacts))
+        project = json.loads(self.artifacts["project.json"])
+        self.preview = dict(objects=len(project["components"]), domain=self.spec.get("simulation", {}).get("domain", "layout"))
+        if "workload.json" in self.artifacts:
+            self.preview["workload"] = json.loads(self.artifacts["workload.json"])
+        if self.preview["domain"] == "rf":
+            cfg = project["components"][0]["lumerical_rf_export_settings"]
+            self.preview.update(solver=cfg["rf_workflow"], resource=cfg["resource_mode"],
+                                frequency_points=cfg["frequency_points"], strategy=cfg["rf_port_strategy"])
+        return dict(supported=True, revision=revision, outputs=list(self.artifacts), preview=self.preview)
