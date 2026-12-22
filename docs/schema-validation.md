@@ -1,0 +1,108 @@
+# Checking model-generated Max Layout specifications
+
+Run these commands from the repository root. Generation requires Python 3.9+
+and the standard library. The validator uses jsonschema 4.18+ and loads
+NumPy and gdstk when checking connected components.
+
+```sh
+python3 scripts/generate_schema.py
+python3 scripts/generate_schema.py --check
+python3 scripts/validate_spec.py design.json
+```
+
+The generator reads component definitions, shared simulation settings and RF
+defaults. It does not install dependencies. The first command updates the
+generated files. The second checks for missing, changed or stale schemas
+without writing anything.
+
+## Example input
+
+This illustrative sweep uses explicit choices for the crystal cut and fiber
+placement. Replace these with the engineer's confirmed values.
+
+```json
+{
+  "spec_version": 1,
+  "components": [{
+    "id": "gc",
+    "kind": "Grating coupler",
+    "params": {
+      "wg_width": 1.2, "pitch": 0.8, "N": 25, "fill_factor": 0.5,
+      "angle_theta": 7, "fiber_offset": 5
+    }
+  }],
+  "stack": {
+    "preset": "TFLN on SiO2",
+    "box_thickness_um": 4.0,
+    "ln_thickness_um": 0.4,
+    "etch_depth_um": 0.2
+  },
+  "wavelength": {
+    "wavelength_start_um": 1.26,
+    "wavelength_stop_um": 1.36,
+    "frequency_points": 101
+  },
+  "simulation": {"domain": "optical", "target": "gc", "tfln_crystal_cut": "X", "propagation_direction": "+Y"},
+  "sweep": [
+    {"parameter": "pitch", "start": 0.76, "stop": 0.84, "step": 0.02},
+    {"parameter": "fill_factor", "values": [0.4, 0.5, 0.6]}
+  ],
+  "report": ["coupling_efficiency_db"]
+}
+```
+
+The example overrides the 5 µm BOX in the built-in preset without changing its
+other layers. A plain preset name and an explicit bottom-to-top row array are
+also supported. The resolver rejects overrides that do not match exactly one
+layer. RF runs use `simulation.material_stack` and per-kind RF defaults.
+
+For a nonzero LiNbO3 layer, specify the cut normal and a signed in-plane
+crystal axis (`+X`, `-X`, `+Y`, `-Y`, `+Z`, or `-Z`). The direction must match the resolved orientation of the
+target's local +X axis, including any rotation from a face-to-face connection.
+The exporter uses these right-handed axis assignments.
+
+| Cut | Layout +X | Layout +Y |
+| --- | --- | --- |
+| X | +Y | +Z |
+| Y | +Z | +X |
+| Z | +X | +Y |
+
+The axis labels use crystal coordinates. Rotations of 180° reverse the sign.
+A rotation between cardinal axes cannot be expressed by this field and is
+rejected for active LN. The direction is a consistency check and never rotates
+the solver tensor. All optical simulations require a wavelength band and a stack
+with an active geometry layer.
+The preset named `Custom / start empty` also accepts the alias `Custom`.
+
+## Interpreting the result
+
+The bundle checks structure and individual fields. Use the validator for
+cross-field checks. It selects the schema by kind and returns a JSON list of
+issues with field paths and codes. Missing critical choices, unconfirmed
+assumptions and nonempty `unresolved` lists block the checks. For example,
+a draft can include `"unresolved": ["Which crystal cut should be used?"]`.
+The `x-confirm-default` annotation flags defaults for review. All entries in
+`assumptions` are pending. A `confirmed` field is rejected. Resolve outstanding
+questions outside the generated JSON, write the reviewed values into their
+actual fields and remove resolved entries. Passing the checker cannot authorize
+GPU time or license use.
+
+Use only metrics available for the selected device. RF mode and FDTD reports
+have separate metric lists in `simulation_settings.REPORTS`. Grating coupler
+and GC-SOI notebooks support the following measurements for single runs and sweeps.
+
+- `coupling_efficiency_db` and `waveguide_total_transmission_db` use the input power monitor for normalization.
+
+Connection validation rejects dimensions above 100 mm and applies a shared
+100,000-unit work budget before building geometry. The estimate includes point
+counts, taper samples and comb fingers. These offline limits apply to connected
+geometry and do not predict solver memory.
+
+Exit status zero means the implemented checks passed. Nonblocking warnings flag
+possible nm/µm mistakes in pitch, widths, gaps and etch depth, and selected
+optical lengths of 1 mm or more. A `distant_port` warning flags an explicitly
+positioned port more than three times the estimated device extent from its
+origin, using a minimum extent of 100 µm. This catches gross displacement only.
+An engineer still needs to check port overlap, alignment and physical accuracy.
+Catalog descriptions remain draft pending engineering review. No solver runs
+during validation.
