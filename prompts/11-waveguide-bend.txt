@@ -1,0 +1,1 @@
+A 200 µm straight waveguide, 1.2 µm wide, with a 90 degree Euler bend of the same width connected to its right end. Layout only.

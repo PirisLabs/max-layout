@@ -1,0 +1,1 @@
+TFLN grating coupler for the 1500–1600 nm band. X-cut, propagating along +Y. 600 nm LN, 300 nm etch, 4.7 µm BOX. 920 nm pitch, fill factor 0.45, 1 µm wide waveguide. Fiber angle 8 degrees, fiber offset +4 µm.

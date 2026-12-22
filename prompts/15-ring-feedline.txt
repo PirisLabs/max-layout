@@ -1,0 +1,1 @@
+Ring resonator with a feedline, 80 µm ring radius and 0.6 µm coupling gap. Layout only.

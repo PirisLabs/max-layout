@@ -1,0 +1,1 @@
+Z-cut TFLN grating coupler, propagating along +X, 600 nm LN, 300 nm etch, 1500–1600 nm. Fiber at 8 degrees with a 4 µm offset.

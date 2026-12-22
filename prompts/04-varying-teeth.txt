@@ -1,0 +1,1 @@
+TFLN grating with 5 periods and tooth fill factors 0.3, 0.4, 0.5, 0.6 and 0.7. X-cut, +Y, fiber angle 8 degrees, fiber offset 4 µm, 1500–1600 nm.

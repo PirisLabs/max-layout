@@ -1,0 +1,1 @@
+X-cut TFLN grating with 300 nm LN and a 400 nm etch, propagation +Y, fiber angle 8 degrees, offset 4 µm, 1500–1600 nm.

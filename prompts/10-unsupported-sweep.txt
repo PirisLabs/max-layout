@@ -1,0 +1,1 @@
+Compile a TFLN grating with a pitch sweep from 800 to 900 nm in 20 nm steps. X-cut, +Y, fiber angle 8 degrees, offset 4 µm, 1500–1600 nm.

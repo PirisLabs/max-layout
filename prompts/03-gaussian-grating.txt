@@ -1,0 +1,1 @@
+TFLN grating coupler excited by a Gaussian beam with a 5.2 µm waist radius, tilted 8 degrees and offset 4 µm. X-cut, +Y, 600 nm LN, 300 nm etch, 1500–1600 nm.

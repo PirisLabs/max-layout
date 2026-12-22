@@ -1,0 +1,1 @@
+TFLN on SiO2 grating coupler, rotated 90 degrees so light travels along +Z. X-cut, 600 nm LN, 300 nm etch, 1500–1600 nm, fiber angle 8 degrees, fiber offset 4 µm.

@@ -1,0 +1,1 @@
+TFLN grating for 1500–1600 nm. Do not use X-cut. Propagation +Y, fiber angle 8 degrees, offset 4 µm.

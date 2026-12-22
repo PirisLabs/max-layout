@@ -1,0 +1,1 @@
+Optical simulation of a default 1x2 MMI on the TFLN on SiO2 stack, 1500–1600 nm. X-cut, propagation +Y.

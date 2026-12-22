@@ -1,0 +1,1 @@
+RF simulation of a 1 mm CPW from 1 to 67 GHz. 20 µm signal, 5 µm gaps, 100 µm grounds. Report impedance, effective index and loss in dB/cm.

@@ -1,0 +1,1 @@
+X-cut TFLN grating, no rotation, propagating along +Z, fiber angle 8 degrees, offset 4 µm, 1500–1600 nm.
