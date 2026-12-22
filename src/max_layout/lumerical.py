@@ -27,187 +27,11 @@ from .constants import COMPONENT_SPECS, LAYER_NAME_MAP, SIMULATION_COMPONENT_KIN
 from .gds.build import component_geometry_arrays
 
 
-MATERIAL_CHOICES = (
-    "Air",
-    "Si (Silicon) - Palik",
-    "SiO2 (Glass) - Palik",
-    "LiNbO3",
-    "Al2O3",
-    "Au (Gold) - CRC",
-    "Al (Aluminium) - Palik",
-    "Ag (Silver) - Palik",
+from .simulation_settings import (
+    CRYSTAL_AXES, MATERIAL_CHOICES, STACK_PRESETS, default_stack, LUMERICAL_SWEEP_MAX_RUNS,
+    LUMERICAL_SWEEP_WARNING_RUNS, sweep_parameter_label, sweep_parameter_code,
+    sweepable_component_parameters, normalize_lumerical_sweep_spec,
 )
-
-
-LUMERICAL_SWEEP_MAX_RUNS = 300
-LUMERICAL_SWEEP_WARNING_RUNS = 25
-
-_SWEEP_PARAMETER_LABELS = {
-    "pitch": "Pitch",
-    "duty_cycle": "Filling factor",
-    "fill_factor": "Filling factor",
-    "N": "Number of grating periods",
-    "wg_width": "Waveguide width",
-    "width": "Width",
-    "length": "Length",
-    "radius": "Radius",
-    "taper_L": "Taper length",
-    "mmi_length": "MMI length",
-    "mmi_width": "MMI width",
-    "fiber_offset": "Fiber offset",
-    "angle_theta": "Angle theta",
-    "gap": "Gap",
-}
-
-_SWEEP_PARAMETER_CODES = {
-    "pitch": "P",
-    "duty_cycle": "F",
-    "fill_factor": "F",
-    "N": "N",
-    "fiber_offset": "FO",
-    "angle_theta": "TH",
-}
-
-
-def sweep_parameter_label(parameter: str) -> str:
-    """Return a concise user-facing name while preserving the JSON key separately."""
-    key = str(parameter)
-    return _SWEEP_PARAMETER_LABELS.get(key, key.replace("_", " ").strip().title())
-
-
-def sweep_parameter_code(parameter: str) -> str:
-    """Short, filesystem-safe code used in per-point result names."""
-    key = str(parameter)
-    if key in _SWEEP_PARAMETER_CODES:
-        return _SWEEP_PARAMETER_CODES[key]
-    words = [word for word in re.split(r"[^A-Za-z0-9]+", key) if word]
-    code = "".join(word[0].upper() for word in words) if len(words) > 1 else (words[0][:3].upper() if words else "X")
-    return code or "X"
-
-
-def sweepable_component_parameters(component: dict[str, Any]) -> list[dict[str, Any]]:
-    """List scalar geometry parameters suitable for the fast Layer Builder sweep."""
-    kind = str(component.get("kind", ""))
-    params = component.get("params", {})
-    apodized_fill_keys: set[str] = set()
-    if str(params.get("fill_factors", "") or "").strip():
-        apodized_fill_keys.update({"fill_factor", "duty_cycle"})
-    if str(params.get("gc_fill_factors", "") or "").strip():
-        apodized_fill_keys.add("gc_fill_factor")
-    specs = COMPONENT_SPECS.get(kind, {})
-    exact_exclusions = {
-        "layer", "datatype", "tolerance", "h_total", "etch_depth",
-        "waveguide_effective_index", "waveguide_neff_tolerance",
-        "waveguide_mode_search_count", "waveguide_monitor_span_um",
-        "waveguide_total_power_before_mode_um", "fdtd_port_offset_from_waveguide_end_um",
-        "fdtd_port_clearance_um", "input_reference_before_taper_um",
-    }
-    excluded_fragments = (
-        "wavelength", "mesh", "monitor", "port_", "fiber_", "datatype",
-        "tolerance", "layer", "points", "resolution", "order", "label",
-    )
-    result: list[dict[str, Any]] = []
-    for key, value in params.items():
-        spec = specs.get(key, [])
-        value_type = str(spec[0]) if spec else (
-            "int" if isinstance(value, int) and not isinstance(value, bool)
-            else "float" if isinstance(value, float) else ""
-        )
-        lower = str(key).lower()
-        if value_type not in {"float", "int"} or isinstance(value, bool):
-            continue
-        if str(key) in apodized_fill_keys:
-            # The tooth-by-tooth array is the geometry authority. Offering a
-            # scalar fill axis here would imply that changing it changes the
-            # grating, while the array would actually continue to win.
-            continue
-        if key in exact_exclusions or lower in exact_exclusions:
-            continue
-        if lower.endswith(("_layer", "_datatype", "_points", "_tolerance")):
-            continue
-        # ``port_sep`` is physical MMI branch spacing, not a simulation-port
-        # placement control.  Keep it sweepable while excluding the actual
-        # port/monitor settings covered by the broad fragment rules.
-        if lower not in {"port_sep", "fiber_offset"} and any(
-            fragment in lower for fragment in excluded_fragments
-        ):
-            continue
-        numeric = float(value)
-        if not math.isfinite(numeric):
-            continue
-        result.append(
-            {
-                "parameter": str(key),
-                "label": sweep_parameter_label(str(key)),
-                "short_name": sweep_parameter_code(str(key)),
-                "value_type": value_type,
-                "nominal": int(value) if value_type == "int" else numeric,
-            }
-        )
-    priority = {
-        "pitch": 0, "duty_cycle": 1, "fill_factor": 1, "N": 2,
-        "angle_theta": 3, "fiber_offset": 4,
-        "mmi_length": 5, "mmi_width": 6, "taper_L": 7,
-        "wg_width": 8, "width": 9, "length": 10, "radius": 11, "gap": 12,
-    }
-    return sorted(result, key=lambda item: (priority.get(item["parameter"], 100), item["label"]))
-
-
-def normalize_lumerical_sweep_spec(
-    component: dict[str, Any],
-    axes: Iterable[dict[str, Any]],
-    *,
-    max_runs: int = LUMERICAL_SWEEP_MAX_RUNS,
-) -> dict[str, Any]:
-    """Validate and canonicalize explicit Cartesian sweep axes."""
-    eligible = {item["parameter"]: item for item in sweepable_component_parameters(component)}
-    normalized_axes: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    point_count = 1
-    for raw_axis in axes:
-        parameter = str(raw_axis.get("parameter", "")).strip()
-        if parameter not in eligible:
-            raise ValueError(f"{parameter or 'Selected parameter'} is not available for a fast Lumerical geometry sweep.")
-        if parameter in seen:
-            raise ValueError(f"Sweep parameter {parameter!r} was selected more than once.")
-        seen.add(parameter)
-        metadata = eligible[parameter]
-        raw_values = list(raw_axis.get("values", []))
-        if len(raw_values) < 2:
-            raise ValueError(f"{metadata['label']} needs at least two sweep values.")
-        values: list[int | float] = []
-        for raw_value in raw_values:
-            value = float(raw_value)
-            if not math.isfinite(value):
-                raise ValueError(f"{metadata['label']} contains a non-finite sweep value.")
-            if parameter == "angle_theta" and not (0.0 <= value < 90.0):
-                raise ValueError("Angle theta sweep values must be at least 0 and below 90 degrees.")
-            if metadata["value_type"] == "int":
-                if not value.is_integer():
-                    raise ValueError(f"{metadata['label']} is an integer parameter; every value must be a whole number.")
-                values.append(int(value))
-            else:
-                values.append(value)
-        if len({float(value) for value in values}) != len(values):
-            raise ValueError(f"{metadata['label']} contains duplicate values, which would waste GPU runs.")
-        point_count *= len(values)
-        if point_count > int(max_runs):
-            raise ValueError(
-                f"This Cartesian sweep contains {point_count} runs; the limit is {int(max_runs)}. "
-                "Reduce the number of values or parameters."
-            )
-        normalized_axes.append({**metadata, "values": values})
-    if not normalized_axes:
-        raise ValueError("Select at least one parameter to sweep.")
-    return {
-        "version": 1,
-        "component_uid": int(component.get("uid", 0)),
-        "component_kind": str(component.get("kind", "")),
-        "combination_mode": "cartesian",
-        "axes": normalized_axes,
-        "point_count": point_count,
-        "save_each_fsp": False,
-    }
 
 
 def expand_lumerical_sweep_points(spec: dict[str, Any]) -> list[dict[str, int | float]]:
@@ -249,75 +73,6 @@ def apply_lumerical_sweep_values(
     for parameter, value in values.items():
         params[str(parameter)] = value
     return component
-
-
-STACK_PRESETS: dict[str, list[dict[str, Any]]] = {
-    "Linear Slab Etch TFLN": [
-        {"name": "Si substrate", "material": "Si (Silicon) - Palik", "thickness_um": 2.0, "role": "background", "gds_layer": 0},
-        {"name": "SiO2 BOX", "material": "SiO2 (Glass) - Palik", "thickness_um": 12.0, "role": "background", "gds_layer": 0},
-        {"name": "Exported TFLN cross-section", "material": "LiNbO3", "thickness_um": 0.4, "etch_depth_um": 0.2, "sidewall_angle_deg": 90.0, "role": "geometry", "gds_layers": [1], "slab_gds_layers": [8], "slab_extent": "geometry"},
-        {"name": "SiO2 cladding", "material": "SiO2 (Glass) - Palik", "thickness_um": 5.0, "role": "background", "gds_layer": 0, "conformal": True},
-        {"name": "Top air", "material": "Air", "thickness_um": 1.0, "role": "background", "gds_layer": 0},
-    ],
-    "TFLN on SiO2": [
-        {"name": "Si substrate", "material": "Si (Silicon) - Palik", "thickness_um": 2.0, "role": "background", "gds_layer": 0},
-        {"name": "SiO2 BOX", "material": "SiO2 (Glass) - Palik", "thickness_um": 5.0, "role": "background", "gds_layer": 0},
-        {"name": "Exported TFLN cross-section", "material": "LiNbO3", "thickness_um": 0.4, "etch_depth_um": 0.2, "sidewall_angle_deg": 79.0, "role": "geometry", "gds_layers": [1, 2]},
-        {"name": "SiO2 cladding", "material": "SiO2 (Glass) - Palik", "thickness_um": 1.0, "role": "background", "gds_layer": 0, "conformal": True},
-        {"name": "Top air", "material": "Air", "thickness_um": 1.0, "role": "background", "gds_layer": 0},
-        {"name": "Al2O3", "material": "Al2O3", "thickness_um": 0.0, "role": "geometry", "gds_layer": 1},
-        {"name": "Metal", "material": "Au (Gold) - CRC", "thickness_um": 0.0, "role": "geometry", "gds_layers": [4, 5]},
-    ],
-    "TFLN MMI (3 um SiO2)": [
-        {"name": "Bottom SiO2", "material": "SiO2 (Glass) - Palik", "thickness_um": 3.0, "role": "background", "gds_layer": 0},
-        {"name": "Exported TFLN cross-section", "material": "LiNbO3", "thickness_um": 0.4, "etch_depth_um": 0.2, "sidewall_angle_deg": 79.0, "role": "geometry", "gds_layers": [1, 2]},
-        {"name": "SiO2 cladding", "material": "SiO2 (Glass) - Palik", "thickness_um": 1.0, "role": "background", "gds_layer": 0, "conformal": True},
-        {"name": "Top air", "material": "Air", "thickness_um": 1.0, "role": "background", "gds_layer": 0},
-        {"name": "Al2O3", "material": "Al2O3", "thickness_um": 0.0, "role": "geometry", "gds_layer": 1},
-        {"name": "Metal", "material": "Au (Gold) - CRC", "thickness_um": 0.0, "role": "geometry", "gds_layers": [4, 5]},
-    ],
-    "SOI": [
-        {"name": "Si substrate", "material": "Si (Silicon) - Palik", "thickness_um": 2.0, "role": "background", "gds_layer": 0},
-        {"name": "SiO2 BOX", "material": "SiO2 (Glass) - Palik", "thickness_um": 2.0, "role": "background", "gds_layer": 0},
-        {"name": "Exported cross-section", "material": "Si (Silicon) - Palik", "thickness_um": 0.22, "sidewall_angle_deg": 90.0, "role": "geometry", "gds_layers": [1, 2]},
-        {"name": "SiO2 top cladding", "material": "SiO2 (Glass) - Palik", "thickness_um": 1.0, "role": "background", "gds_layer": 0, "conformal": True},
-        {"name": "Al2O3", "material": "Al2O3", "thickness_um": 0.0, "role": "geometry", "gds_layer": 1},
-        {"name": "Metal", "material": "Al (Aluminium) - Palik", "thickness_um": 0.0, "role": "geometry", "gds_layers": [4, 5]},
-    ],
-    "SOI grating coupler (Ansys)": [
-        # The official Ansys file uses FDTD mesh accuracy 2 without layer
-        # mesh-override objects.  A factor of zero means Automatic here.
-        {"name": "Si substrate", "material": "Si (Silicon) - Palik", "thickness_um": 3.0, "role": "background", "gds_layer": 0, "mesh_factor": 0.0, "mesh_order": 2},
-        {"name": "SiO2 BOX", "material": "SiO2 (Glass) - Palik", "thickness_um": 1.0, "role": "background", "gds_layer": 0, "mesh_factor": 0.0, "mesh_order": 2},
-        {"name": "GC-SOI residual slab", "material": "Si (Silicon) - Palik", "thickness_um": 0.12, "etch_depth_um": 0.12, "sidewall_angle_deg": 90.0, "role": "geometry", "gds_layers": [1], "slab_extent": "geometry", "mesh_factor": 0.0, "mesh_order": 2},
-        {"name": "GC-SOI upper silicon", "material": "Si (Silicon) - Palik", "thickness_um": 0.10, "etch_depth_um": 0.10, "sidewall_angle_deg": 90.0, "role": "geometry", "gds_layers": [2], "slab_extent": "geometry", "mesh_factor": 0.0, "mesh_order": 2},
-        {"name": "SiO2 TOX", "material": "SiO2 (Glass) - Palik", "thickness_um": 0.7, "role": "background", "gds_layer": 0, "conformal": True, "mesh_factor": 0.0, "mesh_order": 3},
-        {"name": "Top air", "material": "Air", "thickness_um": 0.7, "role": "background", "gds_layer": 0, "mesh_factor": 0.0, "mesh_order": 1},
-    ],
-    "Al2O3 on SiO2": [
-        {"name": "Si substrate", "material": "Si (Silicon) - Palik", "thickness_um": 2.0, "role": "background", "gds_layer": 0},
-        {"name": "SiO2", "material": "SiO2 (Glass) - Palik", "thickness_um": 2.0, "role": "background", "gds_layer": 0},
-        {"name": "Exported cross-section", "material": "Al2O3", "thickness_um": 0.4, "sidewall_angle_deg": 90.0, "role": "geometry", "gds_layers": [1, 2]},
-        {"name": "Top cladding", "material": "SiO2 (Glass) - Palik", "thickness_um": 1.0, "role": "background", "gds_layer": 0, "conformal": True},
-        {"name": "TFLN", "material": "LiNbO3", "thickness_um": 0.0, "role": "geometry", "gds_layer": 1},
-        {"name": "Metal", "material": "Au (Gold) - CRC", "thickness_um": 0.0, "role": "geometry", "gds_layers": [4, 5]},
-    ],
-    "Custom / start empty": [
-        {"name": "Layer 1", "material": "SiO2 (Glass) - Palik", "thickness_um": 0.0, "role": "background", "gds_layer": 0},
-        {"name": "Exported cross-section", "material": "Si (Silicon) - Palik", "thickness_um": 0.0, "sidewall_angle_deg": 90.0, "role": "geometry", "gds_layers": [1, 2]},
-        {"name": "Layer 3", "material": "LiNbO3", "thickness_um": 0.0, "role": "background", "gds_layer": 0},
-        {"name": "Metal", "material": "Au (Gold) - CRC", "thickness_um": 0.0, "role": "geometry", "gds_layers": [4, 5]},
-    ],
-}
-
-
-def default_stack(preset: str = "TFLN on SiO2") -> list[dict[str, Any]]:
-    """Return an independent editable copy of a material-stack preset."""
-    stack = deepcopy(STACK_PRESETS.get(preset, STACK_PRESETS["TFLN on SiO2"]))
-    for row in stack:
-        row.setdefault("mesh_factor", 0.2)
-        row.setdefault("mesh_order", 3 if bool(row.get("conformal", False)) else 2)
-    return stack
 
 
 def _cardinal_position(angle_deg: float) -> str:
@@ -1893,14 +1648,10 @@ def _add_required_materials(fdtd):
 
     # Match the cut-to-axis mapping in Ansys's linbo3_index.lsf example.
     crystal_cut = str(SETTINGS.get("tfln_crystal_cut", "X")).strip().upper()
-    index_by_cut = {
-        "X": (n_o, n_e, n_o),
-        "Y": (n_e, n_o, n_o),
-        "Z": (n_o, n_o, n_e),
-    }
-    if crystal_cut not in index_by_cut:
+    axes_by_cut = __MAX_LAYOUT_CRYSTAL_AXES__
+    if crystal_cut not in axes_by_cut:
         raise ValueError("tfln_crystal_cut must be X, Y, or Z")
-    n_x, n_y, n_z = index_by_cut[crystal_cut]
+    n_x, n_y, n_z = (n_e if axis == "Z" else n_o for axis in axes_by_cut[crystal_cut])
 
     frequency_hz = 299792458.0 / (wavelength_um * 1e-6)
     sampled_data = np.column_stack(
@@ -3842,6 +3593,8 @@ if ACTUAL_FDTD_DIMENSION.upper() != "3D":
 print(f"Built a verified 3D model with {len(GEOMETRY)} polygons, {len(PORTS)} standard FDTD ports, {len(FIBER_GEOMETRIES)} fiber geometry groups, {len(GAUSSIAN_SOURCES)} Gaussian sources, {len(MONITORS)} monitors, and {len(_active_stack(MATERIAL_STACK))} active stack layers.")
 '''
 
+
+_BUILD_CELL = _BUILD_CELL.replace("__MAX_LAYOUT_CRYSTAL_AXES__", repr(CRYSTAL_AXES))
 
 _GEOMETRY_PROJECTIONS_REMOTE = r'''# Render the exact embedded XY polygons and their Layer Builder XZ/YZ process projections.
 import matplotlib

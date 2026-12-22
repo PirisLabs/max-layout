@@ -24,6 +24,7 @@ from PySide6.QtCore import QPoint, QPointF, QProcess, QRectF, QSettings, QSize, 
 from PySide6.QtGui import QAction, QCloseEvent, QImageReader, QKeySequence, QPainterPath, QPixmap
 from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDockWidget, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QGraphicsItem, QGraphicsScene, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton, QScrollArea, QSpinBox, QStatusBar, QTabWidget, QTableWidget, QTableWidgetItem, QToolBar, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
 
+from ..simulation_settings import AUTOMATIC_PORTS
 from ..constants import CHOICE_PARAMETERS, COMPONENT_SPECS, DEFAULT_COMPONENT_VALUES, EBEAM_LAYER, EDGE_COUPLER_COMPONENT_KINDS, FEEDLINE_LAYER, GC_LAYER, GLOBAL_MARKER_LAYER, LAYER_NAME_MAP, LEGACY_PHOTONIC_TEST_BLOCK_KINDS, LOCAL_MARKER_LAYER, MARKER_COMPONENT_KINDS, MARKER_LAYER, MODULATOR_COMPONENT_KINDS, NATIVE_APP_VERSION, PHOTONIC_COMPONENT_KINDS, PHOTONIC_LAYER, RF_COMPONENT_KINDS, RF_LAYER, SIMULATION_COMPONENT_KINDS, SIMULATION_LAYER, VERTICAL_RACETRACK_FEEDLINE_KIND, WG_TIP_LAYER, component_display_name, edge_coupler_layer_name_map, edge_coupler_local_marker_layer, edge_coupler_slab_layer, edge_coupler_total_count
 from ..beamer import beamer_alignment_marks, beamer_cjob_template, beamer_edge_coupler_patterns, beamer_frame_size_um, beamer_gpf_name
 from ..gds.build import _add_component_geometry_to_cell, _canonicalize_component_layers, component_geometry_arrays, library_bbox_and_center, recenter_components_at_origin, resolve_and_build, rotate_components_layout, test_block_device_placements
@@ -2282,20 +2283,7 @@ class NativeLayoutWindow(QMainWindow):
         mmi_mode_search_count = max(
             1, int(component_params.get("waveguide_mode_search_count", 20))
         )
-        requested_ports = {
-            "Straight": ["left", "right"],
-            "Taper": ["left", "right"],
-            "S-bend": ["left", "right"],
-            "Euler bend": ["start", "end"],
-            "1x2 MMI": ["left_external", "upper_right", "lower_right"],
-            "Cascaded MMI": ["input", "output"],
-            "MMI + Reference": ["left_external", "upper_right", "lower_right", "reference_left_external", "reference_right"],
-            "MZI + CPW modulator": ["optical_left", "optical_right"],
-            "MZI + segmented-electrode modulator": ["optical_left", "optical_right"],
-            "Grating coupler": ["waveguide_point"],
-            "GC-SOI": ["waveguide_point"],
-            LINEAR_SLAB_ETCH_KIND: ["input_fiber", "waveguide_point"],
-        }.get(kind)
+        requested_ports = AUTOMATIC_PORTS.get(kind)
         if not requested_ports:
             return []
 

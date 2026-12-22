@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..constants import LAYER_NAME_MAP
+from ..simulation_settings import LIMITS, OPTIONS, DEFAULTS
 from ..gds.build import component_geometry_arrays
 from ..lumerical import (
     LUMERICAL_SWEEP_MAX_RUNS,
@@ -1959,20 +1960,20 @@ class LumericalExportDialog(QDialog):
         material.setMinimumSize(270, 38)
         self.stack_table.setCellWidget(row, 1, material)
         thickness = QDoubleSpinBox()
-        thickness.setRange(0.0, 1e6)
+        thickness.setRange(*LIMITS["thickness_um"])
         thickness.setDecimals(9)
         thickness.setValue(max(0.0, float(data.get("thickness_um", 0.0))))
         thickness.setMinimumSize(155, 38)
         self.stack_table.setCellWidget(row, 2, thickness)
         etch = QDoubleSpinBox()
-        etch.setRange(0.0, 1e6)
+        etch.setRange(*LIMITS["etch_depth_um"])
         etch.setDecimals(9)
         default_etch = float(data.get("thickness_um", 0.0)) if str(data.get("role", "background")) == "geometry" else 0.0
         etch.setValue(max(0.0, float(data.get("etch_depth_um", default_etch))))
         etch.setMinimumSize(155, 38)
         self.stack_table.setCellWidget(row, 3, etch)
         sidewall = QDoubleSpinBox()
-        sidewall.setRange(0.001, 179.999)
+        sidewall.setRange(*LIMITS["sidewall_angle_deg"])
         sidewall.setDecimals(3)
         sidewall.setSingleStep(1.0)
         sidewall.setSuffix(" °")
@@ -2015,7 +2016,7 @@ class LumericalExportDialog(QDialog):
         )
         self.stack_table.setCellWidget(row, 7, slab_extent)
         mesh_factor = QDoubleSpinBox()
-        mesh_factor.setRange(0.0, 1000.0)
+        mesh_factor.setRange(*LIMITS["mesh_factor"])
         mesh_factor.setDecimals(6)
         mesh_factor.setSingleStep(0.05)
         mesh_factor.setSpecialValueText("Automatic")
@@ -2026,7 +2027,7 @@ class LumericalExportDialog(QDialog):
         )
         self.stack_table.setCellWidget(row, 8, mesh_factor)
         mesh_order = QSpinBox()
-        mesh_order.setRange(1, 1000)
+        mesh_order.setRange(*LIMITS["mesh_order"])
         mesh_order.setValue(max(1, int(data.get("mesh_order", 3 if bool(data.get("conformal", False)) else 2))))
         mesh_order.setMinimumSize(115, 38)
         mesh_order.setToolTip("Lumerical material-overlap priority. Lower mesh-order numbers take priority.")
@@ -2062,8 +2063,8 @@ class LumericalExportDialog(QDialog):
         form = QFormLayout(solver_contents)
         self.solver_scroll_area.setWidget(solver_contents)
         tab_layout.addWidget(self.solver_scroll_area)
-        self.wavelength_start = QDoubleSpinBox(); self.wavelength_start.setRange(0.01, 1000); self.wavelength_start.setDecimals(6); self.wavelength_start.setValue(float(self.saved.get("wavelength_start_um", 1.25)))
-        self.wavelength_stop = QDoubleSpinBox(); self.wavelength_stop.setRange(0.01, 1000); self.wavelength_stop.setDecimals(6); self.wavelength_stop.setValue(float(self.saved.get("wavelength_stop_um", 1.35)))
+        self.wavelength_start = QDoubleSpinBox(); self.wavelength_start.setRange(*LIMITS["wavelength_start_um"]); self.wavelength_start.setDecimals(6); self.wavelength_start.setValue(float(self.saved.get("wavelength_start_um", DEFAULTS["wavelength_start_um"])))
+        self.wavelength_stop = QDoubleSpinBox(); self.wavelength_stop.setRange(*LIMITS["wavelength_stop_um"]); self.wavelength_stop.setDecimals(6); self.wavelength_stop.setValue(float(self.saved.get("wavelength_stop_um", DEFAULTS["wavelength_stop_um"])))
         saved_domain = dict(self.saved.get("domain_padding_um", {}))
         legacy_xy = float(self.saved.get("xy_padding_um", 2.0))
         legacy_z = float(self.saved.get("z_padding_um", 1.0))
@@ -2078,26 +2079,26 @@ class LumericalExportDialog(QDialog):
             self.domain_padding_spins[key] = spin
         self.xy_padding = self.domain_padding_spins["x_min"]
         self.z_padding = self.domain_padding_spins["z_min"]
-        self.mesh_accuracy = QSpinBox(); self.mesh_accuracy.setRange(1, 8); self.mesh_accuracy.setValue(int(self.saved.get("mesh_accuracy", 2)))
-        self.frequency_points = QSpinBox(); self.frequency_points.setRange(3, 10001); self.frequency_points.setValue(int(self.saved.get("frequency_points", 31)))
+        self.mesh_accuracy = QSpinBox(); self.mesh_accuracy.setRange(*LIMITS["mesh_accuracy"]); self.mesh_accuracy.setValue(int(self.saved.get("mesh_accuracy", DEFAULTS["mesh_accuracy"])))
+        self.frequency_points = QSpinBox(); self.frequency_points.setRange(*LIMITS["frequency_points"]); self.frequency_points.setValue(int(self.saved.get("frequency_points", DEFAULTS["frequency_points"])))
         self.frequency_points.setToolTip("31 samples is the quick grating-coupler default. Increase this only for a final high-resolution spectrum.")
-        self.dt_stability = QDoubleSpinBox(); self.dt_stability.setRange(0.1, 0.99); self.dt_stability.setDecimals(3); self.dt_stability.setSingleStep(0.05); self.dt_stability.setValue(float(self.saved.get("dt_stability_factor", 0.99)))
-        self.pml_profile = QComboBox(); self.pml_profile.addItems(["Standard", "Stabilized"]); self.pml_profile.setCurrentText(str(self.saved.get("pml_profile", "Standard")).title())
-        saved_simulation_time = float(self.saved.get("simulation_time_fs", 10000.0))
+        self.dt_stability = QDoubleSpinBox(); self.dt_stability.setRange(*LIMITS["dt_stability_factor"]); self.dt_stability.setDecimals(3); self.dt_stability.setSingleStep(0.05); self.dt_stability.setValue(float(self.saved.get("dt_stability_factor", DEFAULTS["dt_stability_factor"])))
+        self.pml_profile = QComboBox(); self.pml_profile.addItems(OPTIONS["pml_profile"]); self.pml_profile.setCurrentText(str(self.saved.get("pml_profile", DEFAULTS["pml_profile"])).title())
+        saved_simulation_time = float(self.saved.get("simulation_time_fs", DEFAULTS["simulation_time_fs"]))
         if "auto_shutoff_min" not in self.saved and abs(saved_simulation_time - 2000.0) < 1e-9:
             # Migrate the former 2 ps grating default together with the new
             # explicit convergence threshold so the dialog matches exports.
             saved_simulation_time = 10000.0
-        self.simulation_time = QDoubleSpinBox(); self.simulation_time.setRange(1, 1e9); self.simulation_time.setDecimals(3); self.simulation_time.setValue(saved_simulation_time)
-        self.auto_shutoff_min = QDoubleSpinBox(); self.auto_shutoff_min.setRange(1e-12, 1.0); self.auto_shutoff_min.setDecimals(12); self.auto_shutoff_min.setSingleStep(1e-6); self.auto_shutoff_min.setValue(float(self.saved.get("auto_shutoff_min", 1e-6)))
+        self.simulation_time = QDoubleSpinBox(); self.simulation_time.setRange(*LIMITS["simulation_time_fs"]); self.simulation_time.setDecimals(3); self.simulation_time.setValue(saved_simulation_time)
+        self.auto_shutoff_min = QDoubleSpinBox(); self.auto_shutoff_min.setRange(*LIMITS["auto_shutoff_min"]); self.auto_shutoff_min.setDecimals(12); self.auto_shutoff_min.setSingleStep(1e-6); self.auto_shutoff_min.setValue(float(self.saved.get("auto_shutoff_min", DEFAULTS["auto_shutoff_min"])))
         self.auto_shutoff_min.setToolTip("Stop early only after the remaining field energy falls below this fraction. The grating default is 1e-6.")
         self.pml_geometry_overlap = QDoubleSpinBox(); self.pml_geometry_overlap.setRange(0.0, 1e4); self.pml_geometry_overlap.setDecimals(6); self.pml_geometry_overlap.setSuffix(" µm"); self.pml_geometry_overlap.setValue(float(self.saved.get("pml_geometry_overlap_um", 1.0)))
         self.pml_geometry_overlap.setToolTip("Distance ported waveguides and outer stack media continue beyond each FDTD boundary.")
         self.dimension = QLabel("3D — required for every exported simulation")
         self.dimension.setWordWrap(True)
         self.resource_mode = QComboBox(); self.resource_mode.addItems(["GPU", "CPU"]); self.resource_mode.setCurrentText(str(self.saved.get("resource_mode", "GPU")))
-        self.tfln_crystal_cut = QComboBox(); self.tfln_crystal_cut.addItems(["X", "Y", "Z"]); self.tfln_crystal_cut.setCurrentText(str(self.saved.get("tfln_crystal_cut", "X")).upper())
-        self.tfln_temperature = QDoubleSpinBox(); self.tfln_temperature.setRange(1.0, 2000.0); self.tfln_temperature.setDecimals(3); self.tfln_temperature.setSuffix(" K"); self.tfln_temperature.setValue(float(self.saved.get("tfln_temperature_K", 296.3)))
+        self.tfln_crystal_cut = QComboBox(); self.tfln_crystal_cut.addItems(OPTIONS["tfln_crystal_cut"]); self.tfln_crystal_cut.setCurrentText(str(self.saved.get("tfln_crystal_cut", DEFAULTS["tfln_crystal_cut"])).upper())
+        self.tfln_temperature = QDoubleSpinBox(); self.tfln_temperature.setRange(*LIMITS["tfln_temperature_K"]); self.tfln_temperature.setDecimals(3); self.tfln_temperature.setSuffix(" K"); self.tfln_temperature.setValue(float(self.saved.get("tfln_temperature_K", DEFAULTS["tfln_temperature_K"])))
         self.project_file = QLineEdit(str(self.saved.get("project_file", "exported_component.fsp")))
         self.hide_cad = QCheckBox("Start Lumerical without showing the CAD window"); self.hide_cad.setChecked(bool(self.saved.get("hide_cad", True)))
         self.run_after_build = QCheckBox("Run automatically after building the live model"); self.run_after_build.setChecked(bool(self.saved.get("run_after_build", True)))

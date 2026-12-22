@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from typing import Any
+from decimal import Decimal
+import math
 import json
 import re
 
@@ -15,10 +17,18 @@ def numeric_list(value: Any) -> list[float]:
 
 
 def inclusive_sweep(start: float, stop: float, step: float) -> list[float]:
-    start=float(start);stop=float(stop);step=float(step)
-    if step<=0 or stop<start:raise ValueError("Sweep stop must be >= start and step must be positive.")
-    count=int(round((stop-start)/step));values=[start+i*step for i in range(count+1)]
-    if not any(abs(v-stop)<1e-9 for v in values):values.append(stop)
+    """Include stop once, even when the last interval is shorter than step."""
+    if not all(math.isfinite(float(v)) for v in (start, stop, step)):
+        raise ValueError("Sweep bounds and step must be finite.")
+    first, last, increment = (Decimal(str(v)) for v in (start, stop, step))
+    if increment <= 0 or last < first:
+        raise ValueError("Sweep stop must be >= start and step must be positive.")
+    if last - first > 100000 * increment:
+        raise ValueError("Sweep exceeds 100,000 intervals.")
+    count = int((last - first) // increment)
+    values = [float(first + i * increment) for i in range(count + 1)]
+    if values[-1] < float(last):
+        values.append(float(last))
     return values
 
 
@@ -113,8 +123,11 @@ def parse_sequence(text: str, count: int) -> list[float]:
         n = count if count_token is None or count_token.upper() == "N" else int(count_token)
         if n <= 0:
             raise ValueError("linspace count must be greater than zero.")
-        import numpy as np
-        values = np.linspace(start, stop, n).tolist()
+        if n not in (1, count):
+            raise ValueError(f"Expected one or {count} values, received {n}.")
+        values = [start] if n == 1 else [
+            start + (stop - start) * i / (n - 1) for i in range(n - 1)
+        ] + [stop]
     elif source.startswith("[") and source.endswith("]"):
         values = split_values(source[1:-1])
     elif source.startswith("(") and source.endswith(")"):
