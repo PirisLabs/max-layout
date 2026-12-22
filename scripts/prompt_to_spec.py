@@ -12,52 +12,131 @@ from max_layout.agent.provider import Piris
 from max_layout.agent.session import Session, pretty
 
 
+LABELS = {
+    "tfln_crystal_cut": "Crystal cut",
+    "propagation_direction": "Propagation direction",
+    "angle_theta": "Fiber angle",
+    "fiber_offset": "Fiber offset",
+    "ln_thickness_um": "LN thickness",
+    "box_thickness_um": "BOX thickness",
+    "etch_depth_um": "Etch depth",
+    "wg_width": "Waveguide width",
+    "N": "Periods",
+    "alpha_t": "Taper angle",
+    "target_wavelength_um": "Target wavelength",
+    "wavelength_start_um": "Band start",
+    "wavelength_stop_um": "Band stop",
+}
+
+
+def display(value):
+    # Show text on one line without letting model content control the terminal.
+    line = " ".join(str(value).split())
+    return "".join(char if char.isprintable() else pretty(char)[1:-1] for char in line)
+
+
+def label(row):
+    return LABELS.get(row["field"], row["field"].replace("_", " ").capitalize())
+
+
+def quantity(row):
+    value = row["value"]
+    if row["field"] == "tfln_crystal_cut" and value in ("X", "Y", "Z"):
+        return f"{value}-cut"
+    number = f"{value:.9g}" if isinstance(value, (int, float)) else display(value)
+    unit = {"deg": "°", "um": " µm"}.get(row["unit"], "")
+    return number + unit
+
+
+def read_reply(prompt):
+    while True:
+        answer = input(prompt).strip()
+        if not answer:
+            print("No answer received. Please reply, type pause to save a draft, or cancel to exit.")
+            continue
+        if answer.lower() == "cancel":
+            raise StopAgent("Cancelled")
+        if answer.lower() == "pause":
+            raise StopAgent("Paused")
+        return answer
+
+
+def progress(trace, event, data):
+    def status(line):
+        print(line, file=sys.stderr, flush=True)
+
+    if event == "model":
+        if data == 1:
+            status("\nPreparing your design. I’ll ask for input when needed.")
+        if trace:
+            status(f"  [Call {data}] Waiting for the model…")
+    elif event == "tool":
+        if trace:
+            status(f"    → {display(data)}")
+        if data == "check_compiler_support":
+            status("Checking geometry and generating Python locally. No simulation will run.")
+    elif event == "validate_spec":
+        revision = data["revision"]
+        if data["valid"]:
+            status(f"Draft {revision} passed validation.")
+            return
+        fields = ", ".join(dict.fromkeys(display(i["path"]) for i in data["issues"]))
+        status(f"Draft {revision} needs changes ({fields}). Sending feedback to the model.")
+        if trace:
+            for issue in data["issues"]:
+                message = display(issue["message"])
+                if len(message) > 110:
+                    message = message.split(" is not one of ")[0][:105] + " …"
+                status(f"    {display(issue['path'])}  {message}")
+    elif event == "check_compiler_support":
+        status("Python check passed." if data["supported"] else
+               "Compiler returned feedback to the model. " + display(data["reason"])[:180])
+    elif event == "tool_error":
+        status(f"Returning a tool error to the model ({display(data)}).")
+
+
 def ask(questions):
-    print("\nDesign questions from the model")
-    print("Label answers explicitly, including signs and units for angles and lengths.")
-    for question in questions:
-        print("  " + pretty(question))
-    return input("Reply to the model (blank cancels)> ").strip()
+    print("\nYour input is needed. Your response will be sent to the model.")
+    for i, question in enumerate(questions, 1):
+        print(f"  {i}. {display(question)}")
+    return read_reply("Reply with field names and units > ")
 
 
 def confirm(row):
-    print("\nCheck the full context. A mention can be negative, uncertain or historical.")
-    print(pretty(row["sentence"]))
-    unit = {"deg": "°", "um": "µm"}.get(row["unit"], row["unit"])
-    print(f"Use {row['path']} = {row['value']} {unit} for this design?")
+    print(f"\nConfirm {row['index']} of {row['total']}  ·  {label(row)}")
+    print(f"  Context  “{display(row['sentence'])}”")
+    print(f"  Use {quantity(row)} for this design?")
     while True:
-        answer = input("Type yes to confirm locally, no to correct, or leave blank to cancel> ").strip().lower()
-        if answer == "yes":
+        answer = read_reply("  Type yes to confirm locally or no to correct [y/n] > ").lower()
+        if answer in ("yes", "y"):
             return True
-        if answer == "no":
-            return input("Correction to send to the model (blank cancels)> ").strip()
-        if not answer:
-            return False
+        if answer in ("no", "n"):
+            return read_reply(f"  Send the model your correction for {label(row)} > ")
+        print("  Please enter yes, no, pause or cancel.")
 
 
 def review(info):
-    print("\nReview the proposed design. All values are proposals until you approve.")
+    print(f"\nFinal review  ·  Draft {info['revision']}")
     spec = info["proposed_spec"]
-    print("Components", pretty([item["kind"] for item in spec["components"]]))
-    print("Lengths in µm, angles in degrees. Verify the source of each proposal.")
+    print("Components  " + ", ".join(display(item["kind"]) for item in spec["components"]))
+    print("Check the proposed values and their sources before saving.")
     print(f"{'Field':<24} {'Value':<15} Source")
     for row in info["summary"]:
-        value = row["value"]
-        display = f"{value:.9g}" if isinstance(value, (int, float)) else pretty(value)
         source = "confirmed locally" if row["critical"] else row["source"]
-        print(f"{row['field']:<24} {display:<15} {source}")
+        print(f"{label(row):<24} {quantity(row):<15} {display(source)}")
     print("Simulation", pretty(spec.get("simulation", {}).get("domain", "layout only")))
     print("Reports", ", ".join(spec.get("report", [])) or "none")
     if not info["summary"]:
         print(pretty(spec))
     if info["warnings"]:
-        print("Warnings", pretty(info["warnings"]))
+        print("Review these items")
+        for warning in info["warnings"]:
+            print(f"  - {display(warning['path'])}  {display(warning['message'])}")
     if info.get("changes"):
         print("\n".join(info["changes"]))
     while True:
         action = "approve " + str(info["revision"])
-        answer = input(f"Type '{action}' locally, 'details' for full JSON and defaults, "
-                       "enter changes to send to the model, or leave blank to cancel> ").strip()
+        answer = read_reply(f"Type '{action}' to save, 'details' for JSON, or enter a correction > ")
         if answer != "details":
             break
         print(pretty({k: v for k, v in info.items() if k != "summary"}))
@@ -120,7 +199,7 @@ def main(argv=None):
     parser.add_argument("--edit", type=Path, help="Existing JSON to use as the initial design")
     parser.add_argument("-o", "--output-dir", type=Path, required=True, help="New directory for reviewed files")
     parser.add_argument("--json-only", action="store_true", help="Allow schema-valid designs outside compiler scope")
-    parser.add_argument("--trace", action="store_true", help="Print tool names and model call count")
+    parser.add_argument("--trace", action="store_true", help="Show live model requests, tool calls and validation feedback")
     for key, value in vars(Limits()).items():
         parser.add_argument("--max-" + key.replace("_", "-"), type=positive, default=value)
     args = parser.parse_args(argv)
@@ -143,8 +222,9 @@ def main(argv=None):
             print(f"Model {model.model} at {model.host} receives your request, optional input design, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
             session = Session(model, ask=ask, review=review, confirm=confirm, json_only=args.json_only, limits=limits)
-            session.design.on_issue = lambda issue: print(
-                "Draft blocked", pretty(issue["path"]), pretty(issue["message"][:300]), file=sys.stderr)
+            session.progress = lambda event, data: progress(args.trace, event, data)
+            print("You’ll review the design before saving. At any prompt, pause saves a draft "
+                  "and cancel exits without saving.", file=sys.stderr)
             try:
                 artifacts = session.run(prompt, baseline=baseline, recovery=recovery)
             except (StopAgent, KeyboardInterrupt, EOFError, OSError, ValueError) as exc:
@@ -157,13 +237,16 @@ def main(argv=None):
                 raise
         save(args.output_dir, artifacts)
         for warning in session.export_warnings:
-            print("Export notice", pretty(warning))
+            print("Export notice", display(warning["message"]))
         for name in artifacts:
             print("Saved", args.output_dir / name)
         print("No FSP was built or simulation run.")
         return 0
-    except (KeyboardInterrupt, EOFError):
-        print("Cancelled", file=sys.stderr)
+    except EOFError:
+        print("Terminal input closed before review finished. No approved files written.", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("Interrupted. No approved files written.", file=sys.stderr)
         return 1
     except ImportError as exc:
         parser.error(f"Missing dependency {exc.name}. Install the agent dependencies from the README.")
@@ -172,7 +255,7 @@ def main(argv=None):
         return 2
     finally:
         if session and args.trace:
-            print("Model calls", session.calls, "Tools", pretty(session.trace), file=sys.stderr)
+            print(f"{session.calls} model calls · {len(session.trace)} tool calls", file=sys.stderr)
 
 
 if __name__ == "__main__":

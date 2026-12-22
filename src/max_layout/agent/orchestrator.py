@@ -37,6 +37,7 @@ class Orchestrator:
         self.calls = 0
         self.invalid = 0
         self.finished = False
+        self.progress = None
 
     def run(self, system, prompt):
         if self.messages:
@@ -48,6 +49,8 @@ class Orchestrator:
             if len(encode([self.messages, tools]).encode()) > self.limits.input_bytes:
                 raise StopAgent("Context budget exceeded")
             self.calls += 1
+            if self.progress:
+                self.progress("model", self.calls)
             reply = self.model.complete(self.messages, tools, self.limits.output_tokens)
             calls = reply.get("tool_calls") or []
             if not calls:
@@ -70,15 +73,21 @@ class Orchestrator:
                 fn = call["function"]
                 name = fn["name"]
                 self.trace.append(name)
+                if self.progress:
+                    self.progress("tool", name)
                 try:
                     result = self.registry.execute(name, fn.get("arguments"))
                     content = encode(result)
+                    if self.progress and name in {"validate_spec", "check_compiler_support"}:
+                        self.progress(name, result)
                     if name == "validate_spec" and not result["valid"] and not result["requires_input"]:
                         self.invalid += 1
                         if self.invalid > self.limits.repairs:
                             raise StopAgent("Validation repair budget exceeded")
                 except (ValueError, TypeError, KeyError, IndexError, ArithmeticError, RecursionError) as exc:
                     content = encode({"error": str(exc)[:600]})
+                    if self.progress:
+                        self.progress("tool_error", name)
                 if len(content.encode()) > self.limits.tool_bytes:
                     content = encode({"error": "Result too large. Narrow the request."})
                 self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": content})

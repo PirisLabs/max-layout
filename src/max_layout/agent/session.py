@@ -17,6 +17,9 @@ Never substitute another device, silently omit an unsupported request or invent 
 Ask for missing critical values and material assumptions with request_clarification. Group questions.
 For active LN confirm cut and propagation direction. For gratings confirm angle_theta and fiber_offset.
 Every validate_spec call takes spec and quotes. Put evidence outside the spec in quotes.
+Copy each quantity verbatim including signs and units, e.g. the original short angle phrase.
+Use orientation_deg directly on a component only when needed. Never emit a placement object.
+Fiber reflection uses fiber_mode_reflection, a power fraction.
 Map each field path (e.g. components[0].params.angle_theta, stack.etch_depth_um,
 simulation.tfln_crystal_cut) to a short EXACT substring of a user message or answer.
 Include the label, number, sign and units. Use one quantity per quote except wavelength ranges.
@@ -125,12 +128,11 @@ class Session(Orchestrator):
             info["resolved_stack"] = resolve_stack(spec["stack"])
         # Only the local human interface can confirm intent. Never take a model
         # argument, prior revision or restored checkpoint as authorization.
-        for row in self.design.summary:
-            if not row["critical"]:
-                continue
+        critical = [row for row in self.design.summary if row["critical"]]
+        for index, row in enumerate(critical, 1):
             if not self.confirm:
                 raise StopAgent("Separate human confirmation required for " + row["path"])
-            answer = self.confirm(deepcopy(row))
+            answer = self.confirm(dict(deepcopy(row), index=index, total=len(critical)))
             if answer is not True:
                 if not isinstance(answer, str) or not answer.strip():
                     raise StopAgent("Cancelled")

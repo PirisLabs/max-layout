@@ -669,11 +669,17 @@ validate a proposed specification, check compiler compatibility and request
 export. It cannot access arbitrary files, run Python, build an FSP or start a
 licensed solve. Plain assistant text cannot produce a successful export.
 
+With `--trace`, model calls and tool names appear as they happen. The agent
+sends draft errors back to the model automatically. The example supplies all
+four critical values, so the first question may be a numbered confirmation.
+Use `y` to confirm or `n` to provide a correction. Type `details` at final
+review to see the full JSON. At any prompt, Enter repeats the question,
+`pause` saves an unapproved draft and `cancel` exits without saving.
+
 Review the full proposal, material layers, component defaults and warnings
 against your original request. Validation cannot establish that an interpretation
 is correct. Type the exact approval phrase shown on screen to accept that
-revision locally. Enter a correction to continue, or leave the response blank
-to cancel. Corrections invalidate the old checks. Only a new output directory
+revision locally. Enter a correction to continue. Corrections invalidate the old checks. Only a new output directory
 is accepted. With approval the CLI creates `design.json` and `design.py`.
 Follow the standalone compilation instructions above for licensed execution.
 

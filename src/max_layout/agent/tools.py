@@ -34,7 +34,9 @@ def get_simulation_schema(domain, kind=None):
             raise ValueError("Specify the RF component kind")
         return context(rf_kind=kind)
     result = context(sections=("fdtd", "wavelength", "sweep"))
-    result["reports"] = REPORTS.get(kind, ())
+    result["reports"] = REPORTS.get(kind, ()) if kind else {
+        key: names for key, names in REPORTS.items() if key in {"Grating coupler", "GC-SOI", "1x2 MMI"}}
+
     return result
 
 
@@ -43,13 +45,19 @@ def get_spec_format():
         "required": {"spec_version": 1, "components": [{"kind": "exact component name",
                      "id": "unique string", "params": {}}]},
         "optional": {
-            "units": "um", "stack": {"preset": "exact name", "overrides": "put fields directly beside preset"},
+            "units": "um", "stack": {"preset": "exact name"},
             "simulation": {"domain": "optical or rf", "target": "component id"},
             "wavelength": {"wavelength_start_um": "number", "wavelength_stop_um": "number", "target_wavelength_um": "optional in-band target"},
             "report": ["supported metric names"], "objects": "array of kind, params and parent",
             "sweep": "array of sweep axes", "optimization": "optimization settings",
         },
-        "placement": "Optional orientation_deg, mirrored and either position {x,y} or connect {port,to}.",
+        "instructions": [
+            "For no rotation, omit orientation_deg. Never create a placement object.",
+            "Optional orientation_deg, mirrored and either position {x,y} or connect {port,to} go directly in components[i].",
+            "Put layer overrides directly beside preset in stack. No overrides wrapper.",
+            "Grating reports must use the exact names below. Fiber reflection is a power fraction.",
+        ],
+        "grating_reports": REPORTS["Grating coupler"],
         "compiler": "One optical Grating coupler on TFLN on SiO2, automatic ports, no objects, sweeps or optimization.",
     }
 
@@ -58,7 +66,6 @@ class Design:
     def __init__(self):
         self.validator = SpecValidator()
         self.audit = None
-        self.on_issue = None
         self.summary = []
         self.source = None
         self.revision = 0
@@ -93,9 +100,6 @@ class Design:
             self.summary, conflicts, notices = self.audit(self.spec, quotes or {})
             self.warnings.extend(notices)
             issues.extend(conflicts)
-        if self.on_issue:
-            for issue in issues[:12]:
-                self.on_issue(issue)
         self.valid = not issues
         return dict(revision=self.revision, valid=self.valid, issues=issues[:12],
                     requires_input=bool(issues) and all(

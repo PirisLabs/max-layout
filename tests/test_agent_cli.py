@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import prompt_to_spec as cli
 
 
-def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch):
+def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch, capsys):
     spec = json.loads((Path(__file__).resolve().parents[1] / "examples/tfln_grating_coupler.json").read_text())
 
     class Model:
@@ -33,8 +33,13 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch):
     args = ["--prompt", "TFLN grating, X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um", "-o", str(target), "--trace"]
     monkeypatch.setattr("builtins.input", lambda q: "yes" if "yes to confirm" in q else "approve 2")
     assert cli.main(args) == 2 and not target.exists()
-    monkeypatch.setattr("builtins.input", lambda q: "yes" if "yes to confirm" in q else "approve 1")
+    replies = iter(["", " ", "y", "yes", "Y", "y", "", "approve 1"])
+    monkeypatch.setattr("builtins.input", lambda q: next(replies))
     assert cli.main(args) == 0
+    output = capsys.readouterr()
+    assert output.out.count("No answer received") == 3
+    assert "Confirm 1 of 4" in output.out and "Final review" in output.out
+    assert "[Call 1]" in output.err and "Python check passed" in output.err
     assert json.loads((target / "design.json").read_text()) == spec
     assert (target / "design.py").is_file()
     assert cli.main(args) == 2
@@ -83,3 +88,16 @@ def test_failure_checkpoint_revalidates_on_resume(tmp_path, monkeypatch, capsys)
     assert json.loads((target / "design.json").read_text()) == spec
     output = capsys.readouterr().out
     assert "Field" in output and "request: 200 nm etch" in output
+
+
+@pytest.mark.parametrize("command,reason", [("pause", "Paused"), ("cancel", "Cancelled")])
+def test_question_requires_explicit_exit(monkeypatch, command, reason):
+    replies = iter(["", command])
+    monkeypatch.setattr("builtins.input", lambda q: next(replies))
+    with pytest.raises(cli.StopAgent, match=reason):
+        cli.ask(["Which crystal cut?"])
+
+
+def test_context_keeps_units_and_escapes_terminal_controls():
+    assert cli.display("Offset\n5 µm at 7°") == "Offset 5 µm at 7°"
+    assert "\x1b" not in cli.display("\x1b[31m")
