@@ -3,7 +3,7 @@ from copy import deepcopy
 
 from ..model_context import context
 from ..simulation_settings import REPORTS, STACK_PRESETS
-from ..spec_compiler import check_compiler_support as preflight
+from ..spec_compiler import compile_spec
 from ..spec_validation import SpecValidator
 from .registry import Registry
 
@@ -57,6 +57,10 @@ def get_spec_format():
 class Design:
     def __init__(self):
         self.validator = SpecValidator()
+        self.audit = None
+        self.on_issue = None
+        self.summary = []
+        self.source = None
         self.revision = 0
         self.spec = None
         self.valid = self.supported = False
@@ -77,11 +81,24 @@ class Design:
     def validate_spec(self, spec):
         self.revision += 1
         self.valid = self.supported = False
+        self.source = None
+        self.summary = []
         self.spec = deepcopy(spec)
         self.warnings = []
         issues = self.validator.issues(self.spec, warnings=self.warnings)
+        if not issues and self.audit:
+            self.summary, conflicts = self.audit(self.spec)
+            issues.extend(conflicts)
+        if self.on_issue:
+            for issue in issues[:12]:
+                self.on_issue(issue)
         self.valid = not issues
-        return dict(revision=self.revision, valid=self.valid, issues=issues[:12], warnings=self.warnings[:12])
+        return dict(revision=self.revision, valid=self.valid, issues=issues[:12],
+                    requires_input=bool(issues) and all(
+                        i["code"] == "confirmation" or
+                        (i["path"] in {"stack", "wavelength"} and i["path"] not in spec)
+                        for i in issues),
+                    warnings=self.warnings[:12])
 
     def require_valid(self, revision):
         if revision != self.revision or not self.valid:
@@ -89,9 +106,13 @@ class Design:
 
     def check_compiler_support(self, revision):
         self.require_valid(revision)
+        self.supported = False
+        self.source = None
         try:
-            preflight(self.spec)
-        except ValueError as exc:
+            self.export_warnings = []
+            self.source = compile_spec(self.spec, warnings=self.export_warnings)
+            self.compiled_spec = deepcopy(self.spec)
+        except (ValueError, ArithmeticError, RuntimeError, SyntaxError) as exc:
             return dict(supported=False, reason=str(exc))
         self.supported = True
         return dict(supported=True, revision=revision)

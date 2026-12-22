@@ -27,7 +27,7 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "Piris", Model)
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     target = tmp_path / "result"
-    args = ["--prompt", "Make a grating", "-o", str(target), "--trace"]
+    args = ["--prompt", "TFLN grating, X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um", "-o", str(target), "--trace"]
     monkeypatch.setattr("builtins.input", lambda _: "approve 2")
     assert cli.main(args) == 2 and not target.exists()
     monkeypatch.setattr("builtins.input", lambda _: "approve 1")
@@ -41,3 +41,39 @@ def test_fixed_output_names(tmp_path):
     with pytest.raises(cli.StopAgent):
         cli.save(tmp_path / "out", {"../test": "bad"})
     assert not (tmp_path / "test").exists()
+
+
+def test_failure_checkpoint_revalidates_on_resume(tmp_path, monkeypatch, capsys):
+    root = Path(__file__).resolve().parents[1] / "examples"
+    spec = json.loads((root / "tfln_grating_coupler.json").read_text())
+    prompt = (root / "tfln_grating_request.txt").read_text()
+
+    class Model:
+        model, host = "fake", "test.invalid"
+        fail = True
+
+        def complete(self, messages, tools, max_tokens):
+            i = len(messages) // 2
+            if i == 2 and self.fail:
+                raise cli.StopAgent("Rate limit")
+            name, args = [("validate_spec", {"spec": spec}), ("save_spec", {"revision": 1})][i - 1]
+            return dict(role="assistant", tool_calls=[dict(id=str(i), type="function",
+                        function=dict(name=name, arguments=json.dumps(args)))])
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(cli, "Piris", Model)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda _: "approve 1")
+    target = tmp_path / "result"
+    assert cli.main(["--prompt", prompt, "--json-only", "-o", str(target)]) == 2
+    assert not target.exists()
+    checkpoint, = tmp_path.glob("unapproved-*.json")
+    saved = json.loads(checkpoint.read_text())
+    assert saved["draft"] == spec and "approved" not in saved and "messages" not in saved
+    Model.fail = False
+    assert cli.main(["--resume", str(checkpoint), "-o", str(target)]) == 0
+    assert json.loads((target / "design.json").read_text()) == spec
+    output = capsys.readouterr().out
+    assert "Field" in output and "request: 200 nm etch" in output

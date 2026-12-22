@@ -5,7 +5,7 @@ import json
 
 from ..constants import DEFAULT_COMPONENT_VALUES
 from ..simulation_settings import resolve_stack
-from ..spec_compiler import compile_spec as render_python
+from .evidence import inspect
 from .orchestrator import Limits, Orchestrator, StopAgent
 from .tools import Design, REF
 
@@ -16,6 +16,8 @@ Convert lengths to micrometers and preserve signed offsets. Preserve every reque
 Never substitute another device, silently omit an unsupported request or invent engineering results.
 Ask for missing critical values and material assumptions with request_clarification. Group questions.
 For active LN confirm cut and propagation direction. For gratings confirm angle_theta and fiber_offset.
+Request labeled values such as X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um.
+Only human words count. Never suggest those example values. requires_input means ask, not retry.
 Confirm any inferred wavelength band, fiber specification or initial design choices. Do not guess.
 Use validate_spec with the complete draft, then correct its issues. Keep previously supplied answers.
 Only the human can approve the final revision. Approval is local. Never ask the user for secrets.
@@ -51,15 +53,26 @@ class Session(Orchestrator):
             add(self.compile_spec, "Submit a supported revision for review and offline JSON and Python export.",
                 REF, REF)
 
-    def run(self, prompt, *, baseline=None):
+    def run(self, prompt, *, baseline=None, recovery=None):
         if not prompt.strip():
             raise ValueError("Empty design request")
         self.prompt = prompt
+        self.baseline = baseline
+        self.design.audit = lambda spec: inspect(spec, self.prompt, self.answers, self.baseline)
+        if recovery:
+            self.answers = deepcopy(recovery["answers"])
+            self.design.spec = deepcopy(recovery["draft"])
+            self.previous = pretty(recovery["draft"])
+            prompt += "\nUnverified prior draft and user replies. Validate again.\n" + pretty(
+                {"draft": recovery["draft"], "answers": self.answers})
         goal = ("Finish with save_spec for JSON only." if self.json_only else
                 "After validation call check_compiler_support, then compile_spec using the same revision.")
         if baseline is not None:
-            self.previous = pretty(baseline)
-            prompt += "\nExisting design to edit. Preserve all unrelated fields.\n" + self.previous
+            if self.design.validator.issues(baseline):
+                raise StopAgent("The input design must pass validation before editing")
+            if not recovery:
+                self.previous = pretty(baseline)
+            prompt += "\nExisting design to edit. Preserve all unrelated fields.\n" + pretty(baseline)
         super().run(SYSTEM + goal, prompt)
         return self.artifacts
 
@@ -92,7 +105,7 @@ class Session(Orchestrator):
         snapshot = pretty(spec)
         if not self.review:
             raise StopAgent("Human review required before export")
-        info = dict(request=self.prompt, revision=revision, proposed_spec=deepcopy(spec),
+        info = dict(summary=self.design.summary, request=self.prompt, revision=revision, proposed_spec=deepcopy(spec),
                     answers=deepcopy(self.answers), warnings=deepcopy(self.design.warnings))
         if self.previous:
             info["changes"] = list(unified_diff(self.previous.splitlines(), snapshot.splitlines(),
@@ -112,12 +125,13 @@ class Session(Orchestrator):
             self.design.valid = self.design.supported = False
             self.answers.append({"requested_edit": decision})
             return {"status": "changes_requested", "user_edit": decision}
-        warnings = []
         artifacts = {"design.json": snapshot + "\n"}
         if not self.json_only:
-            artifacts["design.py"] = render_python(spec, warnings=warnings)
+            if self.design.compiled_spec != spec:
+                raise StopAgent("Draft differs from the checked export")
+            artifacts["design.py"] = self.design.source
         self.artifacts = artifacts
-        self.export_warnings = warnings
+        self.export_warnings = [] if self.json_only else self.design.export_warnings
         self.finished = True
         return {"artifacts": list(artifacts), "revision": revision, "simulation_executed": False}
 

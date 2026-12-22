@@ -51,7 +51,7 @@ def test_clarify_edit_and_compile():
         return "change etch to 180 nm" if len(reviews) == 1 else "approve"
 
     agent = Session(Script(*steps), ask=lambda questions: "X-cut", review=review)
-    outputs = agent.run("Build a TFLN grating")
+    outputs = agent.run("Build a TFLN grating, propagation +Y, fiber angle 7 degrees, fiber offset 5 um")
     assert json.loads(outputs["design.json"]) == changed
     assert reviews[1]["changes"] and reviews[0]["answers"][0]["answer"] == "X-cut"
     assert "INPUT_SPEC" in outputs["design.py"]

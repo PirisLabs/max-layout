@@ -9,7 +9,7 @@ from max_layout.agent.tools import Design
 def test_auto_loop_multi_call_and_repair():
     class Script:
         def complete(self, messages, tools, max_tokens):
-            assert tools and max_tokens == 4000
+            assert tools and max_tokens == Limits().output_tokens
             if len(messages) == 2:
                 return {"role": "assistant", "tool_calls": [
                     dict(id=name, type="function", function=dict(name=name, arguments="{}"))

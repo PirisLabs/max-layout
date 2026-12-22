@@ -80,8 +80,8 @@ def _prepare(spec, *, warnings=None):
 
 
 def check_compiler_support(spec):
-    """Reject unsupported inputs without building polygons or running a solver."""
-    _prepare(spec)
+    """Verify the complete offline export, including geometry and generated syntax."""
+    compile_spec(spec)
 
 
 def compile_payload(spec, *, warnings=None):

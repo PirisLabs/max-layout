@@ -131,3 +131,75 @@ def test_piris_sdk_to_compiler_offline(monkeypatch):
         assert set(results) == {"design.json", "design.py"}
     finally:
         model.close()
+
+
+def test_model_cannot_author_its_own_evidence():
+    session = Session(Replay(validate(EXPECTED), *finish(1)), review=accept_reference, limits=Limits(model_calls=3))
+    with pytest.raises(StopAgent, match="budget"):
+        session.run("A TFLN grating coupler for 1310 nm")
+    result = json.loads(session.messages[3]["content"])
+    assert result["requires_input"] and not result["valid"]
+    assert {issue["path"] for issue in result["issues"]} == {
+        "tfln_crystal_cut", "propagation_direction", "angle_theta", "fiber_offset"}
+    assert session.invalid == 0 and not session.artifacts
+
+
+def test_four_confirmation_only_drafts_do_not_use_repairs():
+    spec = deepcopy(EXPECTED)
+    del spec["simulation"]["tfln_crystal_cut"]
+    question = [("request_clarification", {"questions": ["What crystal cut?"]})]
+    session = Session(Replay(*([validate(spec)] * 4), question, validate(EXPECTED), *finish(5)),
+                      ask=lambda _: "X-cut", review=accept_reference)
+    session.run(REQUEST.replace("X-cut LN", "LN"))
+    assert session.invalid == 0 and session.artifacts
+    assert any(r["field"] == "tfln_crystal_cut" and "answer 1" in r["source"]
+               for r in session.design.summary)
+
+
+@pytest.mark.parametrize("key,value", [("angle_theta", 25), ("fiber_offset", 5000), ("N", 30),
+                                       ("wg_width", 1.3), ("etch_depth_um", .35)])
+def test_conflicts_block_validation(key, value):
+    spec = deepcopy(EXPECTED)
+    target = spec["stack"] if key == "etch_depth_um" else spec["components"][0]["params"]
+    target[key] = value
+    session = Session(Replay(validate(spec)), limits=Limits(model_calls=1))
+    with pytest.raises(StopAgent, match="budget"):
+        session.run(REQUEST)
+    assert not session.design.valid
+    assert any(i["path"] == key and i["code"] == "contradiction"
+               for i in json.loads(session.messages[-1]["content"])["issues"])
+
+
+@pytest.mark.parametrize("key,value", [("wg_width", 12), ("mesh_accuracy", 3)])
+def test_full_offline_preflight_before_review(key, value):
+    spec = deepcopy(EXPECTED)
+    target = spec["simulation"] if key == "mesh_accuracy" else spec["components"][0]["params"]
+    target[key] = value
+    model = Replay(validate(spec), *finish(1))
+    session = Session(model, limits=Limits(model_calls=3), review=lambda _: pytest.fail("Reached review"))
+    with pytest.raises(StopAgent, match="budget"):
+        session.run(REQUEST.replace("1.2 µm", "12 µm") if key == "wg_width" else REQUEST)
+    assert session.design.valid
+    assert not json.loads(session.messages[5]["content"])["supported"]
+    assert not session.artifacts
+
+
+def test_benchmark_reference_values_and_outcomes():
+    import sys
+    sys.path.insert(0, str(EXAMPLES.parent / "scripts"))
+    import evaluate_agent as bench
+    cases = [json.loads(line) for line in bench.CASES.read_text().splitlines()]
+    assert len(cases) == 24
+    for case in cases:
+        if case["outcome"] == "clarify":
+            model = Replay([("request_clarification", {"questions": ["Choose the missing input"]})])
+        elif case["outcome"] == "unsupported":
+            model = Replay([("report_unsupported", {"reason": "Unsupported device"})])
+        else:
+            spec = deepcopy(EXPECTED)
+            values = case["expected"]
+            for section in [spec["components"][0]["params"], spec["simulation"], spec["stack"], spec["wavelength"]]:
+                section.update({k: values[k] for k in section.keys() & values.keys()})
+            model = Replay(validate(spec), *finish(1))
+        result = bench.score(case, model)
+        assert result["passed"], result

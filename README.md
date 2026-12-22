@@ -686,11 +686,36 @@ python3 scripts/prompt_to_spec.py --json-only \
 ```
 
 Use `--json-only` for schema-valid designs beyond the single-grating compiler.
-The default session permits 10 model calls, 25 tool calls, three validation
-repairs and three clarification or edit rounds. Input is capped at 64,000
-serialized UTF-8 bytes per call, each tool response at 20,000 bytes and model
-output at 4,000 tokens per call. See `--help` for overrides. A terminal is
-required for review. No conversation history is persisted by the CLI.
+The default session permits 18 model calls, 25 tool calls, three validation
+repairs and three clarification or edit rounds. A draft missing only confirmations
+does not spend a repair. Input is capped at 128,000 serialized UTF-8 bytes per
+call, each tool response at 20,000 bytes and model output at 12,000 tokens per
+call. See `--help` for overrides. Set `PIRIS_REASONING_EFFORT` to an effort
+your endpoint supports, for example `medium`. Leaving it unset uses the
+provider default. The SDK can retry transient failures twice per model call.
+Retries may incur extra cost.
+
+A terminal is required for review. State critical values explicitly, for
+example `X-cut, propagation +Y, fiber angle 7 degrees, fiber offset -3 um`.
+The agent checks recognized field names, signs and units in the request and
+replies. Unchanged values from a validated `--edit` input can also be reused.
+Unsupported critical values and recognized contradictions block export. This
+parser covers common English grating instructions. Rephrase ambiguous inputs
+and verify the proposed values. Type `details` for the full JSON and defaults.
+The compiler runs offline before review and retains the checked Python in
+memory until approval.
+
+If an API error or budget limit stops the session, the CLI prints a path to
+an `unapproved-*.json` file beside the requested output directory. Treat this
+as private data. It contains the request, latest draft, existing input design
+if any, and clarification questions and answers. It excludes API credentials,
+raw model history and approvals. Only resume files you trust. Resuming sends
+the saved design context back to the model with fresh budgets and requires
+new validation and review.
+
+```bash
+python3 scripts/prompt_to_spec.py --resume unapproved-EXAMPLE.json -o recovered-design
+```
 
 Run the offline agent checks from the source root with the agent dependencies,
 pytest and PySide6 installed.
@@ -705,3 +730,24 @@ calls through the registry, including an SDK round trip with mocked HTTP.
 It checks corrections, stale revisions, missing inputs, unsupported operations
 and the generated artifacts. These tests measure orchestration behavior.
 Actual model accuracy still needs evaluation with live responses.
+
+### Pre-merge verification
+
+The opt-in benchmark sends 24 example requests to the configured model.
+It stops before approval, records one JSON line per case and compares the
+proposal with expected physical values or a requested clarification or
+unsupported outcome. Each session can make multiple billable requests.
+Only run with an authorized budget. Use `--limit 1` for an initial check.
+
+```bash
+python3 scripts/evaluate_agent.py --live --output piris-results.jsonl
+```
+
+For licensed validation, export the reference grating from the desktop app
+and compile the matching JSON. On a single-CPU-row host, build and reopen
+both inspection projects and verify that the CPU row remains active. With
+approval for solves, run both the notebook and generated driver in CPU
+mode, then repeat on a GPU host with GPU mode selected. Record Lumerical
+version, resource rows before and after, project paths, geometry, materials,
+ports, monitors, wavelength and measured spectra. Compare each mode with
+the engineer's agreed tolerances. Keep this check separate from mock tests.

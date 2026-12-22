@@ -10,12 +10,12 @@ class Model(Protocol):
 
 @dataclass(frozen=True)
 class Limits:
-    model_calls: int = 10
+    model_calls: int = 18
     tool_calls: int = 25
     repairs: int = 3
     questions: int = 3
-    input_bytes: int = 64000
-    output_tokens: int = 4000
+    input_bytes: int = 128000
+    output_tokens: int = 12000
     tool_bytes: int = 20000
 
 
@@ -73,7 +73,7 @@ class Orchestrator:
                 try:
                     result = self.registry.execute(name, fn.get("arguments"))
                     content = encode(result)
-                    if name == "validate_spec" and not result["valid"]:
+                    if name == "validate_spec" and not result["valid"] and not result["requires_input"]:
                         self.invalid += 1
                         if self.invalid > self.limits.repairs:
                             raise StopAgent("Validation repair budget exceeded")

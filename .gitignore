@@ -33,3 +33,6 @@ env/
 # Generated fabrication output
 exports/
 *.gds
+
+# Unapproved prompt sessions can contain private design data
+unapproved-*.json

@@ -55,3 +55,28 @@ def test_configuration(monkeypatch):
     monkeypatch.setenv("PIRIS_API_URL", "http://test.invalid")
     with pytest.raises(ValueError, match="HTTPS"):
         Piris()
+
+
+def test_sdk_transient_retries_and_effort(monkeypatch):
+    monkeypatch.setenv("PIRIS_API_KEY", "test-only")
+    monkeypatch.setenv("PIRIS_API_URL", "https://test.invalid/v1")
+    monkeypatch.setenv("PIRIS_REASONING_EFFORT", "medium")
+    attempts = []
+
+    def send(client, request, **kwargs):
+        attempts.append(json.loads(request.content))
+        if len(attempts) == 1:
+            raise httpx.ConnectError("offline", request=request)
+        if len(attempts) == 2:
+            return httpx.Response(429, request=request, headers={"retry-after-ms": "1"})
+        return httpx.Response(200, request=request, json=dict(id="test", object="chat.completion",
+            created=1, model="test-model", choices=[dict(index=0, finish_reason="stop",
+            message=dict(role="assistant", content="done"))]))
+
+    monkeypatch.setattr(httpx.Client, "send", send)
+    model = Piris()
+    try:
+        assert model.complete([dict(role="user", content="test")], [], 12000)["content"] == "done"
+        assert len(attempts) == 3 and all(a["reasoning_effort"] == "medium" for a in attempts)
+    finally:
+        model.close()
