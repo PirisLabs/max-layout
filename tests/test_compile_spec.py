@@ -1,6 +1,7 @@
 """Compare independent GUI inputs and generated driver data without a solver."""
 import ast
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -109,6 +110,7 @@ fdtd = Fake()
 """)
     monkeypatch.setattr(lum, "_REMOTE_RESOURCE_AND_SAVE", """
 resource_mode = "GPU"
+REMOTE_PROJECT_FILE, REMOTE_INSPECTION_PROJECT_FILE = "solved.fsp", "inspection.fsp"
 Path(REMOTE_WORK, "inspection.fsp").touch()
 def save_verified_project():
     Path(REMOTE_WORK, "solved.fsp").touch()
@@ -130,3 +132,104 @@ GRATING_RESULT_ARRAYS = dict(target_wavelength_m=[1.31e-6], wavelength_m=np.arra
             assert (folder / name).exists() == bool(args)
     report = json.loads((folder / "report.json").read_text())
     assert report["fiber_mode_reflection"] == .05 and report["bandwidth_3db"] is None
+
+
+FAKE_LUMAPI = """
+import numpy as np
+from pathlib import Path
+class FDTD:
+    def __init__(self, **kwargs):
+        self.values, self.name = {}, ""
+        self.rows = RESOURCE_ROWS.copy()
+    def getresource(self, solver, row=None, key=None):
+        assert solver == "FDTD"
+        if row is None:
+            return len(self.rows)
+        assert 1 <= row <= len(self.rows)
+        return self.rows[row - 1][key]
+    def setresource(self, solver, row, key, value):
+        assert solver == "FDTD" and 1 <= row <= len(self.rows)
+        if not self.gpuspecs() and self.rows[row - 1]["device type"] == "CPU":
+            assert key != "active" or value
+        self.rows[row - 1][key] = value
+    def gpuspecs(self):
+        return []
+    def select(self, name):
+        self.name = name
+    def set(self, key, value=None):
+        if key == "name":
+            self.name = value
+        self.values[self.name, key] = value
+    def get(self, key):
+        return self.values.get((self.name, key), 1.0)
+    def getnamed(self, name, key, *args):
+        return self.values.get((name, key), "3D" if key == "dimension" else 1.0)
+    def getindex(self, material, frequency, *args):
+        return np.full((np.size(frequency), 1), 1.44 if "SiO2" in str(material) else 2.2)
+    def save(self, path):
+        import json
+        Path(path).write_text(json.dumps(self.rows))
+    def run(self, solver, resource):
+        Path("solved_on_" + resource).touch()
+    def getresult(self, path, name=None):
+        if name is None:
+            return "mode profiles"
+        band = np.linspace(1.26e-6, 1.36e-6, 101)
+        coupling = .4 * np.exp(-((band * 1e9 - 1310) / 25) ** 2)
+        if "profile" in name:
+            field = np.zeros((5, 5, 1, 1, 3), complex)
+            field[..., 1] = 1
+            data = {"lambda": np.array([1.31e-6]), "x": np.arange(5.), "y": np.arange(5.), "z": np.zeros(1)}
+            for i in range(1, 60):
+                data["E%d" % i] = data["H%d" % i] = field
+            return data
+        if name == "T":
+            return {"lambda": band, "T": np.full(101, -1.) if "input" in path else -coupling}
+        if "expansion" in name:
+            return {"lambda": band, "T_out": -coupling}
+        return {"neff": np.full((1, 60), 1.82 if "waveguide" in path else 1.44), "lambda": np.array([1.31e-6])}
+    def __getattr__(self, name):
+        return lambda *args, **kwargs: 1.0
+"""
+
+
+@pytest.mark.parametrize("devices", [("CPU",), ("GPU", "CPU"), ("CPU", "CPU")])
+def test_real_driver_without_gpu(tmp_path, devices):
+    """Run the actual builder and analysis. Only lumapi is replaced."""
+    rows = [{"device type": device, "active": i == len(devices) - 1}
+            for i, device in enumerate(devices)]
+    (tmp_path / "lumapi.py").write_text(f"RESOURCE_ROWS = {rows!r}\n" + FAKE_LUMAPI)
+    expected = [*rows[:-1], dict(rows[-1], processes=1, threads=min(30, os.cpu_count() or 1))]
+    spec = json.loads(EXAMPLE.read_text())
+    spec["components"][0]["params"]["excitation_type"] = "gaussian_beam"
+    spec["report"] = ["coupling_efficiency_db", "bandwidth_1db"]
+    (tmp_path / "design.py").write_text(compile_spec(spec))
+
+    def run(*args):
+        before = set(tmp_path.glob("design-*"))
+        result = subprocess.run([sys.executable, "design.py", *args], cwd=tmp_path,
+                                capture_output=True, text=True)
+        folder, = set(tmp_path.glob("design-*")) - before
+        return result, folder
+
+    built, folder = run()
+    assert built.returncode == 0, built.stderr
+    assert "FSP file: " + str(folder / "fsp/inspection_design.fsp") in built.stdout
+    assert not list(folder.glob("solved_on_*"))
+    assert json.loads((folder / "fsp/inspection_design.fsp").read_text()) == expected
+    solved, folder = run("--run", "--cpu")
+    assert solved.returncode == 0, solved.stderr
+    assert (folder / "solved_on_CPU").exists() and (folder / "fsp/design.fsp").exists()
+    assert "CPU post-processing resource switch warning" not in solved.stdout
+    assert json.loads((folder / "fsp/design.fsp").read_text()) == expected
+    report = json.loads((folder / "report.json").read_text())
+    assert abs(report["bandwidth_1db"] - 23.99) < .1
+    failed, _ = run("--run")
+    assert failed.returncode and "GPU" in failed.stderr
+
+
+def test_geometry_error_is_reported():
+    spec = json.loads(EXAMPLE.read_text())
+    spec["components"][0]["params"]["wg_width"] = 12
+    with pytest.raises(ValueError, match="taper_L must be larger"):
+        compile_spec(spec)

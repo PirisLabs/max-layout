@@ -3254,10 +3254,25 @@ def build_simulation():
     # Geometry, Layer Builder setup, meshing, and all embedded eigensolvers
     # are CPU work.  Configure that explicitly before any model object is
     # created; the GPU row is activated only later, immediately before run().
-    fdtd.setresource("FDTD", 1, "device type", "CPU")
-    fdtd.setresource("FDTD", 1, "active", True)
-    fdtd.setresource("FDTD", 1, "processes", 1)
-    fdtd.setresource("FDTD", 1, "threads", build_cpu_threads)
+    build_row = 1
+    if str(SETTINGS.get("resource_mode", "GPU")).strip().upper() == "CPU":
+        # Resource numbers are local to this installation. Prefer an active CPU
+        # and leave unrelated rows alone, including a GPU in the first slot.
+        count = int(fdtd.getresource("FDTD"))
+        if count < 1:
+            raise RuntimeError("No FDTD resources configured for model construction")
+        cpu_rows = [
+            row for row in range(1, count + 1)
+            if str(fdtd.getresource("FDTD", row, "device type")).strip().upper() == "CPU"
+        ]
+        build_row = next(
+            (row for row in cpu_rows if fdtd.getresource("FDTD", row, "active")),
+            cpu_rows[0] if cpu_rows else 1,
+        )
+    fdtd.setresource("FDTD", build_row, "device type", "CPU")
+    fdtd.setresource("FDTD", build_row, "active", True)
+    fdtd.setresource("FDTD", build_row, "processes", 1)
+    fdtd.setresource("FDTD", build_row, "threads", build_cpu_threads)
     build_timings["FDTD startup"] = time.perf_counter() - stage_started
     print(
         "Model construction CPU allocation: %d thread%s"
@@ -4313,11 +4328,7 @@ if resource_mode == "GPU":
     else:
         print("  GPU diagnostic skipped by cell 1; the solve still explicitly requests GPU.")
 elif resource_mode == "CPU":
-    fdtd.setresource("FDTD", 1, "active", False)
-    fdtd.setresource("FDTD", 2, "device type", "CPU")
-    fdtd.setresource("FDTD", 2, "active", True)
-    fdtd.setresource("FDTD", 2, "processes", 1)
-    fdtd.setresource("FDTD", 2, "threads", TOTAL_CORES)
+    # Reuse the CPU configured during construction, even on a one-row host.
     print("CPU resource active: 1 process x %d threads" % TOTAL_CORES)
 else:
     raise ValueError("resource_mode must be GPU or CPU")
@@ -4497,12 +4508,13 @@ print("Saved required pre-solve inspection FSP.")
 _SWITCH_TO_CPU_ANALYSIS_REMOTE = r'''# GPU work is complete; keep result data but return post-processing to CPU.
 analysis_threads = max(1, min(int(SETTINGS.get("build_cpu_threads", 30)), os.cpu_count() or 1))
 try:
-    fdtd.setresource("FDTD", 1, "active", False)
-    fdtd.setresource("FDTD", 2, "device type", "CPU")
-    fdtd.setresource("FDTD", 2, "active", True)
-    fdtd.setresource("FDTD", 2, "processes", 1)
-    fdtd.setresource("FDTD", 2, "threads", analysis_threads)
-    print("GPU solve complete; post-processing resource is CPU: 1 process x %d threads." % analysis_threads)
+    if str(SETTINGS.get("resource_mode", "GPU")).strip().upper() == "GPU":
+        fdtd.setresource("FDTD", 1, "active", False)
+        fdtd.setresource("FDTD", 2, "device type", "CPU")
+        fdtd.setresource("FDTD", 2, "active", True)
+        fdtd.setresource("FDTD", 2, "processes", 1)
+        fdtd.setresource("FDTD", 2, "threads", analysis_threads)
+    print("Solve complete; post-processing resource is CPU: 1 process x %d threads." % analysis_threads)
 except Exception as exc:
     # Plotting still occurs in the notebook's local CPU Python kernel.  Keep
     # solved monitor data intact even if this Lumerical build locks resources
@@ -7976,11 +7988,12 @@ _emit_sweep_progress(
 # local plotting and summary generation.
 analysis_threads = max(1, min(int(SETTINGS.get("build_cpu_threads", 30)), os.cpu_count() or 1))
 try:
-    fdtd.setresource("FDTD", 1, "active", False)
-    fdtd.setresource("FDTD", 2, "device type", "CPU")
-    fdtd.setresource("FDTD", 2, "active", True)
-    fdtd.setresource("FDTD", 2, "processes", 1)
-    fdtd.setresource("FDTD", 2, "threads", analysis_threads)
+    if str(SETTINGS.get("resource_mode", "GPU")).strip().upper() == "GPU":
+        fdtd.setresource("FDTD", 1, "active", False)
+        fdtd.setresource("FDTD", 2, "device type", "CPU")
+        fdtd.setresource("FDTD", 2, "active", True)
+        fdtd.setresource("FDTD", 2, "processes", 1)
+        fdtd.setresource("FDTD", 2, "threads", analysis_threads)
     print("All sweep solves complete; post-processing resource is CPU: 1 process x %d threads." % analysis_threads)
 except Exception as exc:
     print("CPU post-processing resource switch warning:", str(exc)[:240])

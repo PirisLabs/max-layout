@@ -617,14 +617,15 @@ pitch, fill factor or any other geometry. The example uses a 4 µm BOX and
 illustrative parameters for a 1310 nm design. Its pitch and fill factor have
 not been optimized.
 
-On a Lumerical machine with NumPy, importable `lumapi` and a compatible GPU
-for the exporter's resource setup, choose one command. Each invocation makes
+On a Lumerical machine with NumPy and importable `lumapi`, choose one command.
+Building needs no GPU. Solving uses one unless you add `--cpu`. Each invocation makes
 a new `design-*` directory in the working directory. Even building calculates
 port modes and can consume a licence.
 
 ```bash
 python3 design.py          # build and save fsp/inspection_design.fsp
 python3 design.py --run    # build again, solve, save fsp/design.fsp and analyze
+python3 design.py --run --cpu
 ```
 
 Build-only execution defers `report`. Solving writes `grating_analysis.npz`

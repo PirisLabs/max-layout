@@ -83,7 +83,8 @@ def compile_payload(spec, *, warnings=None):
         if payload["SETTINGS"].get(key) != value:
             raise ValueError(f"{key}={value!r} unsupported. Grating exporter uses {payload['SETTINGS'].get(key)!r}")
     if not payload["GEOMETRY"] or not payload["GRATING_ANALYSIS"]:
-        raise ValueError("Incomplete grating export")
+        details = "; ".join(payload["EXPORT_WARNINGS"])
+        raise ValueError("Incomplete grating export" + (f": {details}" if details else ""))
     return payload
 
 
@@ -95,7 +96,12 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(allow_abbrev=False, description="Build an FSP, including licensed port-mode calculations.")
     parser.add_argument("--run", action="store_true", help="Also solve and extract grating measurements")
-    SETTINGS["run_after_build"] = parser.parse_args().run
+    parser.add_argument("--cpu", action="store_true", help="Solve on CPU instead of GPU")
+    options = parser.parse_args()
+    SETTINGS["run_after_build"] = options.run
+    # Building needs no GPU. Only a GPU solve should require one.
+    if options.cpu or not options.run:
+        SETTINGS["resource_mode"] = "CPU"
     REMOTE_WORK = tempfile.mkdtemp(prefix="design-", dir=str(Path.cwd()))
     print("Output directory", REMOTE_WORK, flush=True)
     if INPUT_SPEC.get("report") and not SETTINGS["run_after_build"]:
@@ -106,6 +112,10 @@ if __name__ == "__main__":
 _SOLVE = """
 if SETTINGS["run_after_build"]:
     fdtd.run("FDTD", resource_mode)
+"""
+
+_SAVED = """
+print("FSP file:", REMOTE_PROJECT_FILE if SETTINGS["run_after_build"] else REMOTE_INSPECTION_PROJECT_FILE)
 """
 
 _CLOSE = """
@@ -150,7 +160,7 @@ Requires NumPy and a licensed Lumerical installation with lumapi on sys.path.
     solve = "\n".join((lum._SWITCH_TO_CPU_ANALYSIS_REMOTE, "save_verified_project()",
                        lum._GRATING_ANALYSIS_REMOTE, _REPORT))
     runtime = "\n".join((lum._BUILD_CELL, lum._REMOTE_RESOURCE_AND_SAVE,
-                         _SOLVE, textwrap.indent(solve, "    ")))
+                         _SOLVE, textwrap.indent(solve, "    "), _SAVED))
     source += _DRIVER + textwrap.indent(runtime, "        ") + _CLOSE
     compile(source, "design.py", "exec")
     return source
