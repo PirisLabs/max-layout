@@ -38,7 +38,8 @@ def project_payload(spec, design, components, settings=None):
     next_group = 1
     if settings is not None:
         parent = next(c for c in components if c["uid"] == design.target_uid)
-        parent["lumerical_export_settings"] = dict(deepcopy(settings), run_after_build=False)
+        key = "lumerical_rf_export_settings" if design.simulation["domain"] == "rf" else "lumerical_export_settings"
+        parent[key] = dict(deepcopy(settings), run_after_build=False)
         parent["requested_reports"] = list(design.reports)
         parent["requested_propagation_direction"] = design.simulation.get("propagation_direction")
         for c in components:

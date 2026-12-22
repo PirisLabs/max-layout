@@ -36,6 +36,13 @@ def _build(spec, warnings, *, project_only):
             warnings.extend(dict(path="export", message=w) for w in payload["EXPORT_WARNINGS"])
         files = {} if project_only else {"design.py": optical.compile_driver(spec, payload)}
         project = project_payload(spec, design, components, settings)
+    elif workflow == "rf":
+        from .rf import prepare_rf, compile_driver
+        components, payload = prepare_rf(design)
+        if warnings is not None:
+            warnings.extend(dict(path="export", message=w) for w in payload["EXPORT_WARNINGS"])
+        files = {} if project_only else {"design.py": compile_driver(spec, payload)}
+        project = project_payload(spec, design, components, payload["SETTINGS"])
     elif workflow == "layout":
         from .layout import compile_layout
         files = compile_layout(design)

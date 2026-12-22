@@ -38,3 +38,43 @@ def test_joined_scope():
     del s["components"][1]["connect"]
     with pytest.raises(ValueError, match="Disconnected"):
         compile_artifacts(s)
+
+
+def rf_spec(kind):
+    sim = dict(domain="rf", frequency_start_ghz=1, frequency_stop_ghz=67)
+    if kind != "CPW":
+        sim["rf_port_strategy"] = "component_endpoints"
+    return dict(spec_version=1, components=[dict(kind=kind)], simulation=sim)
+
+
+@pytest.mark.parametrize("kind", ["CPW", "CPW bend", "CPW open", "CPW short", "Tapered CPW",
+                                  "Symmetric CPW taper", "Segmented electrode"])
+def test_rf_driver(kind, tmp_path):
+    from max_layout.lumerical_rf import generate_lumerical_rf_notebook
+    from max_layout.compiler.importer import import_spec
+    s = rf_spec(kind)
+    files = compile_artifacts(s)
+    settings = json.loads(files["project.json"])["components"][0]["lumerical_rf_export_settings"]
+    assert settings["resource_mode"] == ("CPU" if kind == "CPW" else "GPU")
+    notebook, _ = generate_lumerical_rf_notebook(import_spec(s).components, settings)
+    cell = next("".join(c["source"]) for c in notebook["cells"] if "PRIMARY_KIND =" in "".join(c["source"]))
+    def payload(code):
+        return {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(code).body
+                if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
+    driver = payload(files["design.py"])
+    for key, value in payload(cell).items():
+        assert driver[key] == value
+    (tmp_path / "design.py").write_text(files["design.py"])
+    (tmp_path / "lumapi.py").write_text("""
+from pathlib import Path
+class CAD:
+    def __init__(self, **kwargs): pass
+    def save(self, filename): Path(filename).write_text("inspection")
+    def __getattr__(self, name):
+        assert name not in ("run", "findmodes")
+        return lambda *args: 1
+MODE = FDTD = CAD
+""")
+    result = subprocess.run([sys.executable, "design.py"], cwd=tmp_path, text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
+    assert list(tmp_path.glob("design-*/fsp/*inspection." + ("lms" if kind == "CPW" else "fsp")))

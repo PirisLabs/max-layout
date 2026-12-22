@@ -1551,11 +1551,11 @@ for axis in axes:
     )
 
 
-def generate_lumerical_rf_notebook(
+def rf_payload(
     components: list[dict[str, Any]],
     configuration: dict[str, Any],
 ) -> tuple[dict[str, Any], list[str]]:
-    """Build a self-contained RF notebook and return non-fatal preflight warnings.
+    """Resolve the shared RF export payload and return non-fatal preflight warnings.
 
     ``CPW`` is always MODE/FDE on CPU.  Every supported discontinuity is
     always 3D FDTD on GPU.  A mixed FDE/FDTD selection is rejected because it
@@ -1620,19 +1620,19 @@ def generate_lumerical_rf_notebook(
         for component in physical
     ]
 
-    payload_cell = (
-        "# Embedded RF geometry and settings; no GDS or optical sidecar is required.\n"
-        f"PRIMARY_KIND = {_literal(primary_kind)}\n"
-        f"PRIMARY_PARAMS = {_literal(primary_params)}\n"
-        f"EXPORTED_COMPONENTS = {_literal(exported_components)}\n"
-        f"SETTINGS = {_literal(settings)}\n"
-        f"MATERIAL_STACK = {_literal(material_stack)}\n"
-        f"BOUNDING_BOX_UM = {_literal(bounds)}\n"
-        f"GEOMETRY = {_literal(geometry)}\n"
-        f"RF_MODE_PORTS = {_literal(rf_ports)}\n"
-        f"RF_POWER_MONITORS = {_literal(rf_monitors)}\n"
-        f"ONE_PORT_KINDS = {_literal(sorted(RF_ONE_PORT_KINDS))}\n"
-        f"EXPORT_WARNINGS = {_literal(warnings)}\n"
+    return dict(PRIMARY_KIND=primary_kind, PRIMARY_PARAMS=primary_params,
+                EXPORTED_COMPONENTS=exported_components, SETTINGS=settings,
+                MATERIAL_STACK=material_stack, BOUNDING_BOX_UM=bounds, GEOMETRY=geometry,
+                RF_MODE_PORTS=rf_ports, RF_POWER_MONITORS=rf_monitors,
+                ONE_PORT_KINDS=sorted(RF_ONE_PORT_KINDS), EXPORT_WARNINGS=warnings), warnings
+
+
+def generate_lumerical_rf_notebook(components, configuration):
+    payload, warnings = rf_payload(components, configuration)
+    settings = payload["SETTINGS"]
+    workflow = settings["rf_workflow"]
+    primary_kind = payload["PRIMARY_KIND"]
+    payload_cell = "".join(f"{key} = {_literal(value)}\n" for key, value in payload.items()) + (
         "SETTINGS['run_after_build'] = bool(RUN_SIMULATION)\n"
         "print('Frequency sweep [GHz]:', SETTINGS['frequency_start_ghz'], 'to', "
         "SETTINGS['frequency_stop_ghz'], 'points', SETTINGS['frequency_points'])\n"

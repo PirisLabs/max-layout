@@ -1,5 +1,6 @@
 """Standalone export support, independent of the GUI's notebook capabilities."""
 
+from ..rf_defaults import RF_SIMULATABLE_COMPONENT_KINDS
 from ..constants import LINEAR_SLAB_ETCH_KIND
 
 # Keep newly introduced editor devices opt-in until their parity tests pass.
@@ -17,6 +18,6 @@ def compiler_support(kind, *, gds):
     return {
         "layout": "offline_verified" if gds else "unsupported",
         "optical": "offline_verified" if kind in OPTICAL_KINDS | {"Ring + feedline", "Linear edge coupler", "Exponential edge coupler"} else "unsupported",
-        "rf": "unsupported",
+        "rf": "offline_verified" if kind in RF_SIMULATABLE_COMPONENT_KINDS else "unsupported",
         "licensed_project_verified": False,
     }

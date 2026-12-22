@@ -1,0 +1,6 @@
+{
+  "spec_version": 1,
+  "components": [{"id": "line", "kind": "CPW", "params": {"length": 1000}}],
+  "simulation": {"domain": "rf", "target": "line", "frequency_start_ghz": 1, "frequency_stop_ghz": 67},
+  "report": ["Z0_ohm", "neff", "loss_db_per_cm"]
+}

@@ -100,7 +100,7 @@
         "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
-        "rf": "unsupported"
+        "rf": "offline_verified"
       },
       "description": "Uniform coplanar waveguide transmission line.",
       "id": "cpw",
@@ -126,7 +126,7 @@
         "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
-        "rf": "unsupported"
+        "rf": "offline_verified"
       },
       "description": "Changes direction while routing a coplanar waveguide.",
       "id": "cpw_bend",
@@ -152,7 +152,7 @@
         "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
-        "rf": "unsupported"
+        "rf": "offline_verified"
       },
       "description": "Open-circuit coplanar waveguide termination.",
       "id": "cpw_open",
@@ -178,7 +178,7 @@
         "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
-        "rf": "unsupported"
+        "rf": "offline_verified"
       },
       "description": "Short-circuit coplanar waveguide termination.",
       "id": "cpw_short",
@@ -1670,7 +1670,7 @@
         "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
-        "rf": "unsupported"
+        "rf": "offline_verified"
       },
       "description": "Transmission line with repeated electrode segments.",
       "id": "segmented_electrode",
@@ -1803,7 +1803,7 @@
         "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
-        "rf": "unsupported"
+        "rf": "offline_verified"
       },
       "description": "Symmetric coplanar transmission-line transition.",
       "id": "symmetric_cpw_taper",
@@ -1858,7 +1858,7 @@
         "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
-        "rf": "unsupported"
+        "rf": "offline_verified"
       },
       "description": "Coplanar waveguide with varying conductor dimensions.",
       "id": "tapered_cpw",
