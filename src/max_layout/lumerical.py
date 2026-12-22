@@ -8952,7 +8952,7 @@ def _section(vertices, axis, coordinate, center):
     return next(((float(a), float(b)) for a, b in zip(cuts[::2], cuts[1::2]) if a < center < b), None)
 
 
-def _prepare_access_guides(components, geometry, ports, stack, warnings):
+def _prepare_access_guides(components, geometry, ports, stack, warnings, *, allow_manual_gaps):
     """Check in-plane ports against patterned films in the exported frame."""
     parents = {c["uid"]: c for c in components}
     films = [r for r in stack if r["role"] == "geometry" and r["thickness_um"] > 0]
@@ -9031,7 +9031,13 @@ def _prepare_access_guides(components, geometry, ports, stack, warnings):
                     lead["rotation"] = rotation.tolist()
                 leads.append(lead)
         if not hits & core:
-            raise ValueError(f'{port["name"]} is not on simulated waveguide material. {notice}'.strip())
+            message = (f'{port["name"]} is not on simulated waveguide material on its inward side. '
+                       'Check the port position and outward direction.')
+            if allow_manual_gaps and owner.get("kind") == "FDTD port" and not owner.get("auto_placed"):
+                warnings.append("Manual port " + message + " Exporting without extending the waveguide. "
+                                "Verify that the free-space gap is intentional.")
+                continue
+            raise ValueError(f"{message} {notice}".strip())
         # A routed grating or another connected component continues the guide.
         # Never short it with a straight strip running across the device.
         if connected:
@@ -9041,7 +9047,9 @@ def _prepare_access_guides(components, geometry, ports, stack, warnings):
         port["boundary_leads"] = leads
 
 
-def simulation_payload(components: list[dict[str, Any]], configuration: dict[str, Any]) -> dict[str, Any]:
+def simulation_payload(
+    components: list[dict[str, Any]], configuration: dict[str, Any], *, allow_manual_gaps: bool = False,
+) -> dict[str, Any]:
     """Resolve the same model for notebooks and standalone Python."""
     included_raw = (
         configuration.get("included_layers", [])
@@ -9597,7 +9605,7 @@ def simulation_payload(components: list[dict[str, Any]], configuration: dict[str
     if ports and not geometry:
         raise ValueError("No simulated waveguide geometry. " + " ".join(warnings))
     if geometry:
-        _prepare_access_guides(components, geometry, ports, stack, warnings)
+        _prepare_access_guides(components, geometry, ports, stack, warnings, allow_manual_gaps=allow_manual_gaps)
         dx, dy = bbox[2] - bbox[0], bbox[3] - bbox[1]
         if max(dx, dy) >= 1000 or dx * dy >= 10000:
             warnings.append(f"Large 3D simulation. Geometry spans {dx:g} × {dy:g} µm "
@@ -9649,7 +9657,7 @@ def generate_lumerical_notebook(
     configuration: dict[str, Any],
 ) -> tuple[dict[str, Any], list[str]]:
     """Build an nbformat-4 notebook and return it with non-fatal warnings."""
-    payload = simulation_payload(components, configuration)
+    payload = simulation_payload(components, configuration, allow_manual_gaps=True)
     export_scope_label = payload["EXPORT_SCOPE_LABEL"]
     exported_components = payload["EXPORTED_COMPONENTS"]
     source_components_json = payload["SOURCE_COMPONENTS_JSON"]
@@ -10201,7 +10209,7 @@ def generate_lumerical_sweep_notebook(
         case_configuration["_fixed_origin_um"] = fixed_origin_um
         case_configuration["_sweep_export"] = True
         case_configuration["run_after_build"] = True
-        payload = simulation_payload(components, case_configuration)
+        payload = simulation_payload(components, case_configuration, allow_manual_gaps=True)
         warnings = payload["EXPORT_WARNINGS"]
         # Sweeps collect compact power spectra only. Longitudinal/full-field
         # profile monitors can dominate memory and transfer time and are not

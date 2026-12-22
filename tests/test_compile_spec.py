@@ -478,6 +478,38 @@ def test_editor_rejects_moved_port_off_core():
         lum.generate_lumerical_notebook([parent, *ports], {})
 
 
+@pytest.mark.parametrize("gap_um,rotation", [(1, 0), (0, 180)])
+@pytest.mark.parametrize("dragged", [False, True])
+def test_manual_port_gap_or_reversed_direction_warns_only_in_editor(gap_um, rotation, dragged, monkeypatch):
+    from max_layout.simulation_components import ComponentFactory
+    from max_layout.compiler.optical import checked_payload
+    factory = ComponentFactory()
+    parent = factory.make_component("Straight", 0, 0)
+    source, receiver = factory.automatic_simulation_companions(parent)
+    if dragged:
+        manual = receiver
+        manual["auto_placed"] = False
+        manual["x"] += gap_um
+    else:
+        manual = factory.make_component("FDTD port", receiver["x"] + gap_um, receiver["y"])
+    manual["params"].update(name="facet", order=2, pos="Right")
+    manual["orientation_deg"] = rotation
+    scene = [parent, source, manual]
+    _, warnings = lum.generate_lumerical_notebook(scene, {})
+    from max_layout.ui import window
+    dialogs = []
+    monkeypatch.setattr(window.QMessageBox, "warning", lambda owner, title, text: dialogs.append(text))
+    for manual_only in (False, True):
+        window._show_optical_export_warnings(None, warnings, manual_only=manual_only)
+    assert len(dialogs) == 2
+    assert all("Manual port facet" in text and "outward direction" in text for text in dialogs)
+    payload = lum.simulation_payload(scene, {}, allow_manual_gaps=True)
+    assert len(payload["PORTS"]) == 2
+    assert not next(p for p in payload["PORTS"] if p["name"] == "facet").get("boundary_leads")
+    with pytest.raises(ValueError, match="facet.*not on simulated waveguide material.*direction"):
+        checked_payload(scene, {}, {})
+
+
 def test_editor_warns_about_oblique_port_before_running():
     from max_layout.simulation_components import ComponentFactory
     factory = ComponentFactory()

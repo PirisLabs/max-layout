@@ -151,6 +151,18 @@ licensed checks separately.
 
 ## Milestone C — Topology, RF, results and evaluation
 
+**Open Milestone C work** — Support both MZI modulators with edge-coupler
+tapers. Map the end guides on layers 7, 12 and 13 to verified stack materials
+and check both ports and boundary extensions before enabling these designs.
+Automatic ports on unmapped end guides still block export.
+
+**Licensed regression checks** — Run the Straight and MMI build/reopen
+tests in `tests/test_compile_spec.py` with `MAX_LAYOUT_LICENSED_BUILD=1`.
+Solve a short Straight and check that transmitted power is close to unity
+and reflection is small. Repeat a trusted grating run at the same mesh,
+wavelengths and stack, then compare spectra against its baseline. The access
+guide extensions may change earlier results.
+
 ### Phase 25 — Explicit ports and multi-component simulations
 
 **Branch** `prompt-fsp/26-explicit-port-topology` · 4–8 days

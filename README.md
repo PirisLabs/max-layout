@@ -461,6 +461,10 @@ their sidewall angles are physical, rather than just notebook metadata.
 New simulations default to a 1.25–1.35 µm wavelength sweep. Automatic starter
 ports can be dragged independently in the top-view editor; doing so detaches
 their automatic position without removing them from the component export group.
+If a hand-placed or dragged port misses the waveguide on its inward side,
+the editor warns and preserves the gap. Check both placement and direction.
+This allows intentional free-space gaps at edge couplers. Automatic waveguide
+ports and standalone compilation still require simulated material.
 Material rows are ordered bottom-to-top; rows with a thickness of `0 µm` are
 intentionally skipped. TFLN is created as a dispersive anisotropic sampled
 material from the Zelmon/Moretti model with editable crystal cut and temperature.

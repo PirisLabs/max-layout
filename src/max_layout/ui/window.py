@@ -792,6 +792,15 @@ class RFLumericalExportDialog(QDialog):
         super().accept()
 
 
+def _show_optical_export_warnings(window, warnings, *, manual_only=False):
+    prefixes = ("Manual port ",)
+    if not manual_only:
+        prefixes += ("Drawn layer", "Large 3D simulation", "Oblique port")
+    notices = list(dict.fromkeys(w for w in warnings if w.startswith(prefixes)))
+    if notices:
+        QMessageBox.warning(window, "Optical export review", "\n".join(notices))
+
+
 class NativeLayoutWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
@@ -6133,9 +6142,7 @@ class NativeLayoutWindow(QMainWindow):
         message = f"Exported self-contained Lumerical notebook: {path}"
         if warnings:
             message += f" ({len(warnings)} note(s) are recorded inside the notebook)"
-        notices = [w for w in warnings if w.startswith(("Drawn layer", "Large 3D simulation", "Oblique port"))]
-        if notices:
-            QMessageBox.warning(self, "Optical export review", "\n".join(notices))
+        _show_optical_export_warnings(self, warnings)
         self.statusBar().showMessage(message, 10000)
 
     def export_lumerical_sweep_notebook(
@@ -6327,6 +6334,7 @@ class NativeLayoutWindow(QMainWindow):
         )
         if warnings:
             message += f" ({len(warnings)} export note(s))"
+        _show_optical_export_warnings(self, warnings, manual_only=True)
         self.statusBar().showMessage(message, 12000)
 
     def export_lumerical_multigpu_sweep_notebook(
@@ -6529,6 +6537,7 @@ class NativeLayoutWindow(QMainWindow):
         )
         if warnings:
             message += f" ({len(warnings)} export note(s))"
+        _show_optical_export_warnings(self, warnings, manual_only=True)
         self.statusBar().showMessage(message, 14000)
 
     def export_lumerical_optimization_notebook(
@@ -6817,6 +6826,7 @@ class NativeLayoutWindow(QMainWindow):
         message = f"Exported Lumerical shape-adjoint optimization notebook: {path}"
         if warnings:
             message += f" ({len(warnings)} export note(s))"
+        _show_optical_export_warnings(self, warnings, manual_only=True)
         self.statusBar().showMessage(message, 14000)
 
     def export_gds(self) -> None:
