@@ -691,3 +691,17 @@ repairs and three clarification or edit rounds. Input is capped at 64,000
 serialized UTF-8 bytes per call, each tool response at 20,000 bytes and model
 output at 4,000 tokens per call. See `--help` for overrides. A terminal is
 required for review. No conversation history is persisted by the CLI.
+
+Run the offline agent checks from the source root with the agent dependencies,
+pytest and PySide6 installed.
+
+```bash
+PYTHONPATH=src python3 -m pytest -q tests/test_agent*.py
+```
+
+The reference request in `examples/tfln_grating_request.txt` is paired with
+`examples/tfln_grating_coupler.json`. The evaluation replays scripted model
+calls through the registry, including an SDK round trip with mocked HTTP.
+It checks corrections, stale revisions, missing inputs, unsupported operations
+and the generated artifacts. These tests measure orchestration behavior.
+Actual model accuracy still needs evaluation with live responses.

@@ -78,6 +78,10 @@ class Session(Orchestrator):
         answer = self.ask(questions)
         if not answer or not answer.strip():
             raise StopAgent("Cancelled")
+        # A reply can change design intent, even if a draft was already checked.
+        if self.design.valid:
+            self.previous = pretty(self.design.spec)
+        self.design.valid = self.design.supported = False
         record = {"questions": questions, "answer": answer}
         self.answers.append(record)
         return record
