@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from .constants import DEFAULT_COMPONENT_VALUES, EDGE_COUPLER_COMPONENT_KINDS
+from .constants import LINEAR_SLAB_ETCH_KIND, DEFAULT_COMPONENT_VALUES, EDGE_COUPLER_COMPONENT_KINDS
 from .geometry.edge_coupler import assign_edge_coupler_layers
 from .geometry.rf_taper import synchronize_rf_taper_points
 from .geometry.shapes import mmi_total_length
@@ -19,6 +19,70 @@ from .utils import safe_json_copy
 MMI_STACK_PRESET = "TFLN MMI (3 um SiO2)"
 MMI_STACK_VERSION = 1
 GRATING_AUTO_MESH_VERSION = 1
+
+
+LINEAR_SLAB_ETCH_STACK_PRESET = "Linear Slab Etch TFLN"
+
+
+def linear_slab_etch_lumerical_export_settings(
+    saved: dict[str, Any] | None,
+    component: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    settings = copy.deepcopy(saved or {})
+    if not settings:
+        stack = default_stack(LINEAR_SLAB_ETCH_STACK_PRESET)
+        params = (component or {}).get("params", {})
+        slab_thickness = float(params.get("slab_tfln_thickness", 0.2))
+        rib_thickness = float(params.get("rib_tfln_thickness", 0.2))
+        cross_section = next(row for row in stack if row.get("role") == "geometry")
+        cross_section["thickness_um"] = slab_thickness + rib_thickness
+        cross_section["etch_depth_um"] = rib_thickness
+        settings.update({
+            "stack_preset": LINEAR_SLAB_ETCH_STACK_PRESET,
+            "material_stack": stack,
+            "wavelength_start_um": 1.26,
+            "wavelength_stop_um": 1.36,
+            "frequency_points": 31,
+            "dimension": "3D",
+        })
+    return settings
+
+
+def optical_export_settings(settings_component):
+    """Resolve device defaults and migrate saved settings before selecting a scope."""
+    saved = settings_component.get("lumerical_export_settings", {}) if settings_component else {}
+    if settings_component and settings_component.get("kind") == "1x2 MMI":
+        saved = mmi_lumerical_export_settings(saved)
+    if settings_component and settings_component.get("kind") == "Grating coupler":
+        saved = grating_lumerical_export_settings(saved)
+    if settings_component and settings_component.get("kind") == LINEAR_SLAB_ETCH_KIND:
+        saved = linear_slab_etch_lumerical_export_settings(saved, settings_component)
+    if settings_component and settings_component.get("kind") == "GC-SOI" and saved:
+        saved = copy.deepcopy(saved)
+        # Migrate the first compact-domain preset, which cropped the
+        # terminal arc and enabled half-width symmetry by default. Keep
+        # later user-edited bounds untouched.
+        if int(saved.get("gc_domain_version", 0)) < 3:
+            saved.pop("domain_padding_um", None)
+            saved["official_gc_domain"] = True
+            saved["use_y_antisymmetry"] = False
+            saved["gc_domain_version"] = 3
+    if settings_component and settings_component.get("kind") == "GC-SOI" and not saved:
+        saved = {
+            "stack_preset": "SOI grating coupler (Ansys)",
+            "material_stack": default_stack("SOI grating coupler (Ansys)"),
+            "wavelength_start_um": 1.50,
+            "wavelength_stop_um": 1.60,
+            "frequency_points": 31,
+            "resource_mode": "GPU",
+            "dimension": "3D",
+            "official_gc_domain": True,
+            "use_y_antisymmetry": False,
+            "gc_domain_version": 3,
+        }
+    return saved
+
+
 def _material_stack_signature(stack: list[dict[str, Any]]) -> tuple[tuple[Any, ...], ...]:
     """Comparable stack signature used only for safe default migration."""
     signature = []

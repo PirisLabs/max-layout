@@ -63,6 +63,7 @@ from ..utils import inclusive_sweep, numeric_list, parse_sequence, safe_json_cop
 
 
 from ..simulation_components import (
+    optical_export_settings, linear_slab_etch_lumerical_export_settings, LINEAR_SLAB_ETCH_STACK_PRESET,
     ComponentFactory, MMI_STACK_PRESET, MMI_STACK_VERSION, GRATING_AUTO_MESH_VERSION,
     _material_stack_signature,
     mmi_lumerical_export_settings,
@@ -82,31 +83,6 @@ CHIP_BOUNDARY_MARGIN_UM = 50.0
 WAFER_BOUNDARY_MARGIN_UM = 5000.0  # 0.5 cm keep-out from the wafer edge
 BOUNDARY_MARGINS_UM = {"Chip outline": CHIP_BOUNDARY_MARGIN_UM, "4-inch wafer outline": WAFER_BOUNDARY_MARGIN_UM}
 BOUNDARY_COMPONENT_KINDS = set(BOUNDARY_MARGINS_UM)
-LINEAR_SLAB_ETCH_STACK_PRESET = "Linear Slab Etch TFLN"
-
-
-def linear_slab_etch_lumerical_export_settings(
-    saved: dict[str, Any] | None,
-    component: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    settings = copy.deepcopy(saved or {})
-    if not settings:
-        stack = default_stack(LINEAR_SLAB_ETCH_STACK_PRESET)
-        params = (component or {}).get("params", {})
-        slab_thickness = float(params.get("slab_tfln_thickness", 0.2))
-        rib_thickness = float(params.get("rib_tfln_thickness", 0.2))
-        cross_section = next(row for row in stack if row.get("role") == "geometry")
-        cross_section["thickness_um"] = slab_thickness + rib_thickness
-        cross_section["etch_depth_um"] = rib_thickness
-        settings.update({
-            "stack_preset": LINEAR_SLAB_ETCH_STACK_PRESET,
-            "material_stack": stack,
-            "wavelength_start_um": 1.26,
-            "wavelength_stop_um": 1.36,
-            "frequency_points": 31,
-            "dimension": "3D",
-        })
-    return settings
 
 
 def add_fixed_default_row(table: QTableWidget, row: int, key: str, value: Any) -> tuple[str, Any, bool, Any]:
@@ -6098,36 +6074,7 @@ class NativeLayoutWindow(QMainWindow):
             # Repair stale duplicate automatic source/monitor companions
             # before the scope dialog snapshots the export topology.
             self.synchronize_automatic_simulation_companions(settings_component)
-        saved = settings_component.get("lumerical_export_settings", {}) if settings_component else {}
-        if settings_component and settings_component.get("kind") == "1x2 MMI":
-            saved = mmi_lumerical_export_settings(saved)
-        if settings_component and settings_component.get("kind") == "Grating coupler":
-            saved = grating_lumerical_export_settings(saved)
-        if settings_component and settings_component.get("kind") == LINEAR_SLAB_ETCH_KIND:
-            saved = linear_slab_etch_lumerical_export_settings(saved, settings_component)
-        if settings_component and settings_component.get("kind") == "GC-SOI" and saved:
-            saved = copy.deepcopy(saved)
-            # Migrate the first compact-domain preset, which cropped the
-            # terminal arc and enabled half-width symmetry by default. Keep
-            # later user-edited bounds untouched.
-            if int(saved.get("gc_domain_version", 0)) < 3:
-                saved.pop("domain_padding_um", None)
-                saved["official_gc_domain"] = True
-                saved["use_y_antisymmetry"] = False
-                saved["gc_domain_version"] = 3
-        if settings_component and settings_component.get("kind") == "GC-SOI" and not saved:
-            saved = {
-                "stack_preset": "SOI grating coupler (Ansys)",
-                "material_stack": default_stack("SOI grating coupler (Ansys)"),
-                "wavelength_start_um": 1.50,
-                "wavelength_stop_um": 1.60,
-                "frequency_points": 31,
-                "resource_mode": "GPU",
-                "dimension": "3D",
-                "official_gc_domain": True,
-                "use_y_antisymmetry": False,
-                "gc_domain_version": 3,
-            }
+        saved = optical_export_settings(settings_component)
         dialog = LumericalExportDialog(
             self.components,
             self.lumerical_scope_options(clicked_component),
