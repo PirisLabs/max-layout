@@ -37,3 +37,30 @@ def test_revision_and_support():
     assert not design.validate_spec({})["valid"]
     with pytest.raises(ValueError):
         design.require_valid(3)
+
+
+def test_capability_tool_distinguishes_gui_and_standalone_export():
+    design = Design()
+    discover = design.get_component_capabilities
+    straight = discover("Straight")
+    assert straight["capabilities"]["automatic_ports"]
+    assert straight["compiler"]["optical"] == "unsupported"
+    assert not straight["compiler"]["licensed_project_verified"]
+    assert discover("Grating coupler")["compiler"]["optical"] == "offline_verified"
+    with pytest.raises(ValueError):
+        discover("unknown")
+    spec = json.loads(EXAMPLE.read_text())
+    spec.pop("report")
+    spec["components"][0].update(kind="Straight", params={})
+    assert design.validate_spec(spec)["valid"]
+    result = design.check_compiler_support(1)
+    assert not result["supported"] and "Straight" in result["reason"]
+    assert not design.artifacts
+
+
+def test_rf_simulation_never_falls_back_to_layout():
+    design = Design()
+    spec = dict(spec_version=1, components=[dict(kind="CPW")], simulation=dict(domain="rf"))
+    assert design.validate_spec(spec)["valid"]
+    result = design.check_compiler_support(1)
+    assert not result["supported"] and "rf" in result["reason"]

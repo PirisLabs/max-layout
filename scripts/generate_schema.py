@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from max_layout.compiler.capabilities import compiler_support
 from max_layout import parameter_metadata as metadata
 from max_layout import constants as c, rf_defaults as rf, simulation_settings as settings
 
@@ -169,6 +170,7 @@ def generate_kinds(files):
         catalog.append({
             "kind": kind, "id": slug, "category": category, "description": description,
             "schema": path + ".schema.json", "visible": not legacy, "review_status": "draft",
+            "compiler": compiler_support(kind, gds=not simulation),
             "capabilities": {
                 "layout": not simulation, "gds": not simulation,
                 "automatic_ports": kind in ports,

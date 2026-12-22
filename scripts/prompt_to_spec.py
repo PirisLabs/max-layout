@@ -68,6 +68,7 @@ def read_reply(prompt):
 TOOL_PURPOSE = {
     "get_spec_format": "Look up the JSON format and compiler limits",
     "list_components": "Find matching components",
+    "get_component_capabilities": "Check available export workflows",
     "get_component_schema": "Look up parameter names, units and limits",
     "list_material_stacks": "Find material presets",
     "get_material_stack": "Read layers and allowed overrides",
@@ -93,6 +94,7 @@ def result_summary(name, result):
         return f"{len(result)} matches"
     return {
         "get_spec_format": "JSON format and limits",
+        "get_component_capabilities": "available export workflows",
         "get_component_schema": "component parameters",
         "get_material_stack": "layer definitions",
         "get_simulation_schema": "simulation settings and reports",

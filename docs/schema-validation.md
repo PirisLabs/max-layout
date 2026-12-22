@@ -160,3 +160,11 @@ simulation objects or run a solver. Export adapters handle those steps.
 Explicit parameters that conflict with builder-assigned layers or derived taper
 point counts fail import. The offline geometry budget also applies to isolated
 components.
+
+## Export capability discovery
+
+Each catalog entry separates application `capabilities` from standalone
+`compiler` support. The agent can query both with `get_component_capabilities`.
+An `offline_verified` adapter still checks the full revision, including parameter
+overrides and material compatibility, before approval. Licensed project checks
+are tracked separately. Unsupported simulations never fall back to layout export.

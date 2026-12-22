@@ -3,7 +3,7 @@ from copy import deepcopy
 
 from ..model_context import context
 from ..simulation_settings import REPORTS, STACK_PRESETS
-from ..spec_compiler import compile_spec
+from ..spec_compiler import compile_artifacts
 from ..spec_validation import SpecValidator
 from .registry import Registry
 
@@ -67,13 +67,15 @@ class Design:
         self.validator = SpecValidator()
         self.audit = None
         self.summary = []
-        self.source = None
+        self.artifacts = {}
         self.revision = 0
         self.spec = None
         self.valid = self.supported = False
         self.warnings = []
         self.registry = Registry()
         add = self.registry.register
+        add(self.get_component_capabilities, "Compare GUI capabilities with standalone export support. "
+            "Offline verification still requires a check of the complete design.", {"kind": TEXT}, ["kind"])
         add(list_components, "Find visible components and simulation objects by optional substring.", {"search": TEXT})
         add(get_component_schema, "Get exact parameter names, constraints and units.", {"kind": TEXT}, ["kind"])
         add(list_material_stacks, "List available stack presets.")
@@ -88,10 +90,16 @@ class Design:
                 "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 500}}}, ["spec"])
         add(self.check_compiler_support, "Check if a validated revision can be compiled offline.", REF, REF)
 
+    def get_component_capabilities(self, kind):
+        entry = self.validator.entries.get(kind)
+        if not entry or not entry["visible"]:
+            raise ValueError(f"Unknown or hidden component {kind}")
+        return {key: deepcopy(entry[key]) for key in ("kind", "capabilities", "compiler")}
+
     def validate_spec(self, spec, quotes=None):
         self.revision += 1
         self.valid = self.supported = False
-        self.source = None
+        self.artifacts = {}
         self.summary = []
         self.spec = deepcopy(spec)
         self.warnings = []
@@ -115,12 +123,12 @@ class Design:
     def check_compiler_support(self, revision):
         self.require_valid(revision)
         self.supported = False
-        self.source = None
+        self.artifacts = {}
         try:
             self.export_warnings = []
-            self.source = compile_spec(self.spec, warnings=self.export_warnings)
+            self.artifacts = compile_artifacts(self.spec, warnings=self.export_warnings)
             self.compiled_spec = deepcopy(self.spec)
         except (ValueError, ArithmeticError, RuntimeError, SyntaxError) as exc:
             return dict(supported=False, reason=str(exc))
         self.supported = True
-        return dict(supported=True, revision=revision)
+        return dict(supported=True, revision=revision, outputs=list(self.artifacts))

@@ -18,6 +18,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "1×2 Multimode Interferometer (MMI)",
       "id": "mmi_1x2",
       "kind": "1x2 MMI",
@@ -38,6 +44,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "4-inch (100 mm) wafer outline with primary flat and 3-inch boundary",
       "id": "4_inch_wafer_outline",
       "kind": "4-inch wafer outline",
@@ -58,6 +70,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Polygon geometry produced by a Boolean operation.",
       "id": "boolean_geometry",
       "kind": "Boolean geometry",
@@ -78,6 +96,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Uniform coplanar waveguide transmission line.",
       "id": "cpw",
       "kind": "CPW",
@@ -98,6 +122,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Changes direction while routing a coplanar waveguide.",
       "id": "cpw_bend",
       "kind": "CPW bend",
@@ -118,6 +148,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Open-circuit coplanar waveguide termination.",
       "id": "cpw_open",
       "kind": "CPW open",
@@ -138,6 +174,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Short-circuit coplanar waveguide termination.",
       "id": "cpw_short",
       "kind": "CPW short",
@@ -161,6 +203,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Cascaded 1×2 MMI splitter tree",
       "id": "cascaded_mmi",
       "kind": "Cascaded MMI",
@@ -181,6 +229,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Groups alignment marks for chip registration.",
       "id": "chip_marker_block",
       "kind": "Chip marker block",
@@ -201,6 +255,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Defines the chip boundary.",
       "id": "chip_outline",
       "kind": "Chip outline",
@@ -221,6 +281,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Cross alignment mark surrounded by squares.",
       "id": "cross_plus_squares_mark",
       "kind": "Cross + squares mark",
@@ -241,6 +307,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Cross-shaped alignment fiducial.",
       "id": "cross_mark",
       "kind": "Cross mark",
@@ -261,6 +333,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Dual-ring resonator sweep block",
       "id": "double_ring_test_block",
       "kind": "Double-ring test block",
@@ -281,6 +359,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Plans overlapping electron-beam write fields.",
       "id": "e_beam_multipass",
       "kind": "E-beam multipass",
@@ -301,6 +385,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Optical resonator following an elliptical path.",
       "id": "elliptical_ring",
       "kind": "Elliptical ring",
@@ -324,6 +414,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Waveguide bend with gradually varying curvature.",
       "id": "euler_bend",
       "kind": "Euler bend",
@@ -344,6 +440,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Racetrack resonator with Euler bends.",
       "id": "euler_racetrack",
       "kind": "Euler racetrack",
@@ -364,6 +466,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Euler racetrack with dual-slot RF electrode",
       "id": "euler_racetrack_plus_dual_slot_lumped_electrode",
       "kind": "Euler racetrack + dual-slot lumped electrode",
@@ -384,6 +492,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Couples a chip facet to a waveguide using an exponential taper and slab.",
       "id": "exponential_edge_coupler",
       "kind": "Exponential edge coupler",
@@ -404,6 +518,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Exponential pair + straight feed",
       "id": "exponential_edge_coupler_pair_plus_feed",
       "kind": "Exponential edge coupler pair + feed",
@@ -424,6 +544,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Ansys standard FDTD port — waveguide",
       "id": "fdtd_port",
       "kind": "FDTD port",
@@ -444,6 +570,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Access waveguide with a straight coupling region.",
       "id": "feedline",
       "kind": "Feedline",
@@ -464,6 +596,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Ansys fiber geometry group — core + cladding",
       "id": "fiber_geometry",
       "kind": "Fiber geometry",
@@ -484,6 +622,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Legacy combined fiber object",
       "id": "fiber_port",
       "kind": "Fiber port",
@@ -504,6 +648,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Ansys standard FDTD port — fiber axis",
       "id": "fiber_axis_fdtd_port",
       "kind": "Fiber-axis FDTD port",
@@ -524,6 +674,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Samples electromagnetic fields across a plane.",
       "id": "field_profile_monitor",
       "kind": "Field profile monitor",
@@ -544,6 +700,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Four-corner Cross + Squares mark set",
       "id": "four_corner_cross_plus_squares_marks",
       "kind": "Four-corner cross + squares marks",
@@ -566,6 +728,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "GC-SOI — official Ansys 3D SOI grating coupler",
       "id": "gc_soi",
       "kind": "GC-SOI",
@@ -586,6 +754,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Gaussian excitation port (Lumerical beam source)",
       "id": "gaussian_source",
       "kind": "Gaussian source",
@@ -606,6 +780,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Grating-coupler angle/taper sweep block",
       "id": "grating_angle_taper_test_block",
       "kind": "Grating angle-taper test block",
@@ -628,6 +808,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "offline_verified",
+        "rf": "unsupported"
+      },
       "description": "Couples light between a fiber and an on-chip waveguide.",
       "id": "grating_coupler",
       "kind": "Grating coupler",
@@ -648,6 +834,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Grating-coupler pitch/fill sweep block",
       "id": "grating_test_block",
       "kind": "Grating test block",
@@ -671,6 +863,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "TFLN edge coupler with tapered rib and slab.",
       "id": "linear_slab_etch",
       "kind": "Linear Slab Etch",
@@ -691,6 +889,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Couples a chip facet to a waveguide using a linear taper and slab.",
       "id": "linear_edge_coupler",
       "kind": "Linear edge coupler",
@@ -711,6 +915,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Linear pair + straight feed",
       "id": "linear_edge_coupler_pair_plus_feed",
       "kind": "Linear edge coupler pair + feed",
@@ -731,6 +941,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Test array of long Mach–Zehnder interferometers.",
       "id": "long_mzi_test_block",
       "kind": "Long MZI test block",
@@ -751,6 +967,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Returns light through a waveguide loop.",
       "id": "loopback_mirror",
       "kind": "Loopback mirror",
@@ -777,6 +999,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "MMI device with reference waveguide",
       "id": "mmi_plus_reference",
       "kind": "MMI + Reference",
@@ -797,6 +1025,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "MMI/reference sweep test block",
       "id": "mmi_plus_reference_test_block",
       "kind": "MMI + Reference test block",
@@ -817,6 +1051,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "MMI splitter–combiner cascade",
       "id": "mmi_split_combine_cascade",
       "kind": "MMI split-combine cascade",
@@ -837,6 +1077,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "MMI splitter–combiner sweep block",
       "id": "mmi_split_combine_test_block",
       "kind": "MMI split-combine test block",
@@ -857,6 +1103,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Mach–Zehnder interferometer with two optical arms.",
       "id": "mzi",
       "kind": "MZI",
@@ -880,6 +1132,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Continuous-CPW MZI modulator",
       "id": "mzi_plus_cpw_modulator",
       "kind": "MZI + CPW modulator",
@@ -900,6 +1158,12 @@
         "sweep": null
       },
       "category": "mixed",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Mach–Zehnder interferometer with a coplanar waveguide.",
       "id": "mzi_plus_cpw_module",
       "kind": "MZI + CPW module",
@@ -923,6 +1187,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Segmented-electrode MZI modulator",
       "id": "mzi_plus_segmented_electrode_modulator",
       "kind": "MZI + segmented-electrode modulator",
@@ -943,6 +1213,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "MZI with vertical grating couplers",
       "id": "mzi_vertical_gc",
       "kind": "MZI vertical GC",
@@ -963,6 +1239,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Projects optical fields onto selected modes.",
       "id": "mode_expansion_monitor",
       "kind": "Mode expansion monitor",
@@ -983,6 +1265,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Patterned hole lattice with configurable defects.",
       "id": "photonic_crystal",
       "kind": "Photonic crystal",
@@ -1003,6 +1291,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Photonic component parameter-scan test block",
       "id": "photonic_test_block",
       "kind": "Photonic test block",
@@ -1023,6 +1317,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Alignment cross with pointed tips.",
       "id": "pointy_cross_mark",
       "kind": "Pointy cross mark",
@@ -1043,6 +1343,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Measures optical power through a plane.",
       "id": "power_monitor",
       "kind": "Power monitor",
@@ -1063,6 +1369,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "RF modal source / port — CPW quasi-TEM",
       "id": "rf_mode_port",
       "kind": "RF mode port",
@@ -1083,6 +1395,12 @@
         "sweep": false
       },
       "category": "simulation",
+      "compiler": {
+        "layout": "unsupported",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "RF DFT power / mode-expansion plane",
       "id": "rf_power_monitor",
       "kind": "RF power monitor",
@@ -1103,6 +1421,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "RF component parameter-scan test block",
       "id": "rf_test_block",
       "kind": "RF test block",
@@ -1123,6 +1447,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Closed resonator with straight sections and curved ends.",
       "id": "racetrack",
       "kind": "Racetrack",
@@ -1143,6 +1473,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Racetrack resonator coupled to a bus waveguide.",
       "id": "racetrack_plus_feedline",
       "kind": "Racetrack + feedline",
@@ -1163,6 +1499,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Euler racetrack with vertical feedline",
       "id": "racetrack_plus_vertical_feedline",
       "kind": "Racetrack + vertical feedline",
@@ -1183,6 +1525,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Isolated circular optical resonator without a bus.",
       "id": "ring",
       "kind": "Ring",
@@ -1203,6 +1551,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Circular resonator coupled to a bus waveguide.",
       "id": "ring_plus_feedline",
       "kind": "Ring + feedline",
@@ -1223,6 +1577,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Circular resonator coupled to two bus waveguides.",
       "id": "ring_plus_two_feedlines",
       "kind": "Ring + two feedlines",
@@ -1246,6 +1606,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Offsets a waveguide laterally between parallel endpoints.",
       "id": "s_bend",
       "kind": "S-bend",
@@ -1266,6 +1632,12 @@
         "sweep": null
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "SLAB taper — exponential edge-coupler slab",
       "id": "slab_taper",
       "kind": "SLAB taper",
@@ -1286,6 +1658,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Transmission line with repeated electrode segments.",
       "id": "segmented_electrode",
       "kind": "Segmented electrode",
@@ -1306,6 +1684,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Square alignment fiducial.",
       "id": "square_mark",
       "kind": "Square mark",
@@ -1329,6 +1713,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Straight optical waveguide of fixed width.",
       "id": "straight",
       "kind": "Straight",
@@ -1349,6 +1739,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Straight-grating MZI with continuous CPW edge bends",
       "id": "straight_gc_mzi_plus_cpw_rf_bends_test_block",
       "kind": "Straight-GC MZI + CPW RF bends test block",
@@ -1369,6 +1765,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Straight-grating MZI with segmented RF edge bends",
       "id": "straight_gc_mzi_plus_segmented_rf_bends_test_block",
       "kind": "Straight-GC MZI + segmented RF bends test block",
@@ -1389,6 +1791,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Symmetric coplanar transmission-line transition.",
       "id": "symmetric_cpw_taper",
       "kind": "Symmetric CPW taper",
@@ -1412,6 +1820,12 @@
         "sweep": true
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Transitions between two waveguide widths.",
       "id": "taper",
       "kind": "Taper",
@@ -1432,6 +1846,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Coplanar waveguide with varying conductor dimensions.",
       "id": "tapered_cpw",
       "kind": "Tapered CPW",
@@ -1452,6 +1872,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Text or numeric annotation on a layout layer.",
       "id": "text_number",
       "kind": "Text / Number",
@@ -1472,6 +1898,12 @@
         "sweep": false
       },
       "category": "utility",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Measures relative registration between layers.",
       "id": "vernier_mark",
       "kind": "Vernier mark",
@@ -1492,6 +1924,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Vertical grating MZI array with continuous electrodes.",
       "id": "vertical_gc_mzi_plus_cpw_test_block",
       "kind": "Vertical-GC MZI + CPW test block",
@@ -1512,6 +1950,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Vertical grating MZI array with segmented electrodes.",
       "id": "vertical_gc_mzi_plus_segmented_electrode_test_block",
       "kind": "Vertical-GC MZI + segmented electrode test block",
@@ -1532,6 +1976,12 @@
         "sweep": false
       },
       "category": "photonic",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Vertical-grating-coupler MZI sweep block",
       "id": "vertical_gc_mzi_test_block",
       "kind": "Vertical-GC MZI test block",
@@ -1552,6 +2002,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Coplanar waveguide with interdigitated capacitor fingers.",
       "id": "comb_rf_ide",
       "kind": "comb_RF_IDE",
@@ -1572,6 +2028,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Parallel signal and ground conductors.",
       "id": "modulator_rf2",
       "kind": "modulator_RF2",
@@ -1592,6 +2054,12 @@
         "sweep": false
       },
       "category": "rf",
+      "compiler": {
+        "layout": "pending",
+        "licensed_project_verified": false,
+        "optical": "unsupported",
+        "rf": "unsupported"
+      },
       "description": "Two microstrip pairs joined by a narrow bridge.",
       "id": "modulator_rf2_bridge",
       "kind": "modulator_RF2_bridge",
