@@ -127,3 +127,49 @@ def test_broken_native_links_fail_even_if_schema_types_are_correct():
     project["next_uid"] = 2
     with pytest.raises(ValueError, match="next_uid"):
         validate_project(project)
+
+
+def test_verify_saved_examples_and_reject_stale_files(tmp_path):
+    import pytest
+    from max_layout.compiler.artifacts import save_artifacts
+    from max_layout.spec_compiler import compile_artifacts
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        from verify_export import verify
+    finally:
+        sys.path.pop(0)
+
+    for example in sorted((ROOT / "examples").glob("*.json")):
+        directory = tmp_path / example.stem
+        data = example.read_text()
+        files = compile_artifacts(json.loads(data))
+        files["design.json"] = data
+        save_artifacts(directory, files, verify=verify)
+        assert (directory / "project.json").read_text() == files["project.json"]
+
+    directory = tmp_path / "straight_fdtd"
+    source = directory / "design.py"
+    original = source.read_text()
+    source.write_text("raise RuntimeError('never execute the submitted driver')\n")
+    with pytest.raises(ValueError, match="design.py differs"):
+        verify(directory)
+    source.write_text(original)
+    project = json.loads((directory / "project.json").read_text())
+    project["components"][0]["params"]["width"] = 3.2
+    (directory / "project.json").write_text(json.dumps(project))
+    with pytest.raises(ValueError, match="project.json differs"):
+        verify(directory)
+
+
+def test_incomplete_artifacts_are_not_published(tmp_path):
+    import pytest
+    from max_layout.compiler.artifacts import save_artifacts
+    from max_layout.spec_compiler import compile_artifacts
+    data = EXAMPLE.read_text()
+    files = compile_artifacts(json.loads(data))
+    files["design.json"] = data
+    folder = tmp_path / "output"
+    for key, value in (("design.py", "if True:"), ("design.py", ""), ("project.json", "{}")):
+        with pytest.raises(ValueError):
+            save_artifacts(folder, {**files, key: value})
+        assert not folder.exists()

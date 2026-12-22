@@ -30,7 +30,7 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "Piris", Model)
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     target = tmp_path / "result"
-    args = ["--prompt", "TFLN grating, X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um", "-o", str(target), "--trace"]
+    args = ["--prompt", "TFLN grating, X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um", "-o", str(target), "--trace", "--verify"]
     monkeypatch.setattr("builtins.input", lambda q: "approve 2")
     assert cli.main(args) == 2 and not target.exists()
     replies = iter(["", " ", "", "y"])
@@ -51,6 +51,7 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch, capsys):
     assert project["format"] == "photonic-layout-native"
     assert len(project["components"]) == 6
     assert "Open in Max Layout" in output.out
+    assert "Verified project.json" in output.out
     assert cli.main(args) == 2
 
 

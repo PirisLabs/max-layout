@@ -144,7 +144,8 @@ class Session(Orchestrator):
             raise StopAgent("Cancelled")
         if decision != "approve":
             return self._edit(snapshot, decision)
-        artifacts = {"design.json": snapshot + "\n"}
+        # Preserve the compiler input order so a saved spec can reproduce its driver.
+        artifacts = {"design.json": json.dumps(spec, allow_nan=False, indent=2) + "\n"}
         if not self.json_only:
             if self.design.compiled_spec != spec:
                 raise StopAgent("Draft differs from the checked export")

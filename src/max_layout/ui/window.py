@@ -1703,79 +1703,83 @@ class NativeLayoutWindow(QMainWindow):
         if not path:
             return
         try:
-            raw = Path(path).read_bytes()
-            data = json.loads(raw)
-            importing = isinstance(data, dict) and "spec_version" in data
-            if importing:
-                try:
-                    from ..compiler.dispatcher import native_project
-                    from ..spec_validation import unique_object
-                except ImportError as exc:
-                    raise ValueError(
-                        f"Design import needs {exc.name}. Open project.json from the design folder, "
-                        "or run python scripts/compile_spec.py design.json --project project.json "
-                        "in the compiler environment."
-                    ) from exc
-                if len(raw) > 2_000_000:
-                    raise ValueError("Design exceeds the 2 MB input limit")
-                data = native_project(json.loads(raw, object_pairs_hook=unique_object))
-            if isinstance(data, list):
-                data = {"components": data}
-            if not isinstance(data, dict) or not isinstance(data.get("components"), list):
-                raise ValueError("The selected file does not contain a component list.")
-            components = data["components"]
-            for index, component in enumerate(components):
-                if not isinstance(component, dict) or "uid" not in component:
-                    raise ValueError(f"components[{index}] needs a native uid. "
-                                     "For a design specification include spec_version at the top level.")
-                synchronize_rf_taper_points(component)
-                migrate_edge_coupler_parameters(component)
-                if component.get("kind") == "Fiber geometry" and bool(component.get("auto_placed", False)):
-                    component.setdefault("params", {})["z reference"] = "top of SiO2 cladding"
-                if component.get("source_spec_version"):
-                    # A freshly resolved spec already contains current defaults.
-                    # Legacy migrations can otherwise overwrite explicit dimensions.
-                    continue
-                if component.get("kind") == "GC-SOI":
-                    params = component.setdefault("params", {})
-                    migrate_grating_fiber_offset_parameter(component)
-                    params.setdefault("fill_factors", "")
-                    params.setdefault("tooth_shape", "curved")
-                    if abs(float(params.get("tolerance", 0.005)) - 0.0005) <= 1e-12:
-                        params["tolerance"] = 0.005
-                    if abs(float(params.get("fdtd_port_offset_from_waveguide_end_um", 2.0)) - 3.0) <= 1e-12:
-                        params["fdtd_port_offset_from_waveguide_end_um"] = 2.0
-                elif component.get("kind") == "Grating coupler":
-                    params = component.setdefault("params", {})
-                    migrate_grating_fiber_offset_parameter(component)
-                    params.setdefault("fill_factors", "")
-                    params.setdefault("tooth_shape", "curved")
-                    if abs(float(params.get("waveguide_monitor_span_um", 3.0)) - 2.5) <= 1e-12:
-                        params["waveguide_monitor_span_um"] = 3.0
-                    if abs(float(params.get("fdtd_port_offset_from_waveguide_end_um", 2.0)) - 3.0) <= 1e-12:
-                        params["fdtd_port_offset_from_waveguide_end_um"] = 2.0
-            self.components = components
-            self.next_uid = int(data.get("next_uid", max([int(c.get("uid", 0)) for c in components] + [0]) + 1))
-            for component in self.components:
-                if component.get("source_spec_version") and "lumerical_export_settings" not in component:
-                    continue  # Keep imported layouts free of automatic simulation objects.
-                if component.get("kind") in {"Grating coupler", "GC-SOI"}:
-                    self.synchronize_automatic_simulation_companions(component)
-            self.next_group_id = int(data.get("next_group_id", 1))
-            self.next_array_id = int(data.get("next_array_id", 1))
-            self.next_module_instance_id = int(data.get("next_module_instance_id", 1))
-            # Save As keeps the editable spec separate from the native scene.
-            self.project_path = None if importing else Path(path)
-            self.undo_stack.clear()
-            self.redo_stack.clear()
-            self.rebuild_scene()
-            self.fit_layout()
-            if importing:
-                self.statusBar().showMessage(f"Imported design {path}. Save As to create a native project.")
-            else:
-                self.statusBar().showMessage(f"Opened project: {path}")
+            self.load_project_file(Path(path))
         except Exception as exc:
             QMessageBox.critical(self, "Open failed", str(exc))
+
+    def load_project_file(self, path: Path) -> None:
+        """Open through the editor without a file chooser. Propagate import errors."""
+        raw = Path(path).read_bytes()
+        data = json.loads(raw)
+        importing = isinstance(data, dict) and "spec_version" in data
+        if importing:
+            try:
+                from ..compiler.dispatcher import native_project
+                from ..spec_validation import unique_object
+            except ImportError as exc:
+                raise ValueError(
+                    f"Design import needs {exc.name}. Open project.json from the design folder, "
+                    "or run python scripts/compile_spec.py design.json --project project.json "
+                    "in the compiler environment."
+                ) from exc
+            if len(raw) > 2_000_000:
+                raise ValueError("Design exceeds the 2 MB input limit")
+            data = native_project(json.loads(raw, object_pairs_hook=unique_object))
+        if isinstance(data, list):
+            data = {"components": data}
+        if not isinstance(data, dict) or not isinstance(data.get("components"), list):
+            raise ValueError("The selected file does not contain a component list.")
+        components = data["components"]
+        for index, component in enumerate(components):
+            if not isinstance(component, dict) or "uid" not in component:
+                raise ValueError(f"components[{index}] needs a native uid. "
+                                 "For a design specification include spec_version at the top level.")
+            synchronize_rf_taper_points(component)
+            migrate_edge_coupler_parameters(component)
+            if component.get("kind") == "Fiber geometry" and bool(component.get("auto_placed", False)):
+                component.setdefault("params", {})["z reference"] = "top of SiO2 cladding"
+            if component.get("source_spec_version"):
+                # A freshly resolved spec already contains current defaults.
+                # Legacy migrations can otherwise overwrite explicit dimensions.
+                continue
+            if component.get("kind") == "GC-SOI":
+                params = component.setdefault("params", {})
+                migrate_grating_fiber_offset_parameter(component)
+                params.setdefault("fill_factors", "")
+                params.setdefault("tooth_shape", "curved")
+                if abs(float(params.get("tolerance", 0.005)) - 0.0005) <= 1e-12:
+                    params["tolerance"] = 0.005
+                if abs(float(params.get("fdtd_port_offset_from_waveguide_end_um", 2.0)) - 3.0) <= 1e-12:
+                    params["fdtd_port_offset_from_waveguide_end_um"] = 2.0
+            elif component.get("kind") == "Grating coupler":
+                params = component.setdefault("params", {})
+                migrate_grating_fiber_offset_parameter(component)
+                params.setdefault("fill_factors", "")
+                params.setdefault("tooth_shape", "curved")
+                if abs(float(params.get("waveguide_monitor_span_um", 3.0)) - 2.5) <= 1e-12:
+                    params["waveguide_monitor_span_um"] = 3.0
+                if abs(float(params.get("fdtd_port_offset_from_waveguide_end_um", 2.0)) - 3.0) <= 1e-12:
+                    params["fdtd_port_offset_from_waveguide_end_um"] = 2.0
+        self.components = components
+        self.next_uid = int(data.get("next_uid", max([int(c.get("uid", 0)) for c in components] + [0]) + 1))
+        for component in self.components:
+            if component.get("source_spec_version") and "lumerical_export_settings" not in component:
+                continue  # Keep imported layouts free of automatic simulation objects.
+            if component.get("kind") in {"Grating coupler", "GC-SOI"}:
+                self.synchronize_automatic_simulation_companions(component)
+        self.next_group_id = int(data.get("next_group_id", 1))
+        self.next_array_id = int(data.get("next_array_id", 1))
+        self.next_module_instance_id = int(data.get("next_module_instance_id", 1))
+        # Save As keeps the editable spec separate from the native scene.
+        self.project_path = None if importing else Path(path)
+        self.undo_stack.clear()
+        self.redo_stack.clear()
+        self.rebuild_scene()
+        self.fit_layout()
+        if importing:
+            self.statusBar().showMessage(f"Imported design {path}. Save As to create a native project.")
+        else:
+            self.statusBar().showMessage(f"Opened project: {path}")
 
     def refresh_gui_from_json(self) -> None:
         """Rebuild every visual item from a clean JSON round-trip and empty caches."""

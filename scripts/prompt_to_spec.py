@@ -244,9 +244,9 @@ def positive(text):
     return value
 
 
-def save(directory, artifacts):
+def save(directory, artifacts, *, verify=None):
     try:
-        save_artifacts(directory, artifacts)
+        save_artifacts(directory, artifacts, verify=verify)
     except ValueError as exc:
         raise StopAgent(str(exc)) from exc
 
@@ -284,6 +284,8 @@ def main(argv=None):
     parser.add_argument("--edit", type=Path, help="Engineering design.json to revise")
     parser.add_argument("-o", "--output-dir", type=Path, required=True, help="New directory for reviewed files")
     parser.add_argument("--json-only", action="store_true", help="Allow schema-valid designs outside compiler scope")
+    parser.add_argument("--verify", action="store_true",
+                        help="Recompile and check that Max Layout can open, save and reopen before publishing")
     parser.add_argument("--trace", action="store_true", help="Show live model requests, tool calls and validation feedback")
     for key, value in vars(Limits()).items():
         parser.add_argument("--max-" + key.replace("_", "-"), type=positive, default=value)
@@ -305,6 +307,12 @@ def main(argv=None):
             baseline = read_spec(args.edit) if args.edit else None
         if isinstance(baseline, dict) and baseline.get("format") == "photonic-layout-native":
             raise ValueError("Use --edit with engineering design.json. Open project.json in Max Layout.")
+        verify = None
+        if args.verify:
+            if args.json_only:
+                raise ValueError("--verify needs a compiled export. Remove --json-only.")
+            import PySide6.QtWidgets  # Check the optional dependency before a billable request.
+            from verify_export import verify
         with closing(Piris()) as model:
             print(f"Model {model.model} at {model.host} receives your request, optional input design, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
@@ -322,7 +330,9 @@ def main(argv=None):
                     except (OSError, ValueError, RecursionError) as save_error:
                         print("Could not save draft", save_error, file=sys.stderr)
                 raise
-        save(args.output_dir, artifacts)
+        save(args.output_dir, artifacts, verify=verify)
+        if verify:
+            print("Verified project.json in Max Layout and matched the Python to a fresh compile.")
         for warning in session.export_warnings:
             print("Export notice", display(warning["message"]))
         for name in artifacts:
@@ -330,6 +340,8 @@ def main(argv=None):
         print("Engineering specification for --edit", args.output_dir / "design.json")
         if "project.json" in artifacts:
             print("Open in Max Layout", args.output_dir / "project.json")
+        if "design.py" in artifacts:
+            print("Standalone build-only driver", args.output_dir / "design.py")
         print("No FSP was built or simulation run.")
         return 0
     except EOFError:

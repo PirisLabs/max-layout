@@ -977,6 +977,39 @@ It checks corrections, stale revisions, missing inputs, unsupported operations
 and the generated artifacts. These tests measure orchestration behavior.
 Actual model accuracy still needs evaluation with live responses.
 
+### Verify a saved export before using Lumerical
+
+Add `--verify` to a normal prompt run to check the files after approval and
+before writing the output folder. This requires PySide6 and recompiles locally.
+It does not send another model request or use a solver licence.
+
+```bash
+python3 -m pip install PySide6
+python3 scripts/prompt_to_spec.py --prompt-file examples/tfln_grating_request.txt \
+    --output-dir checked-design --trace --verify
+```
+
+For an existing output folder, run the independent check offline.
+
+```bash
+python3 scripts/verify_export.py checked-design
+```
+
+Open **project.json** in Max Layout. Use **design.json** for edits and
+recompilation. For simulations, **design.py** is the standalone driver.
+Its default action builds the inspection project on a licensed machine.
+A solve requires `--run`. Layout-only designs use **layout.py**.
+Use the separate notebook for sweeps and optimization. The check covers
+the native project and Python driver only. The `--json-only` option skips
+both outputs and cannot be combined with `--verify`.
+
+The verifier recompiles the spec, compares the complete Python source and
+native project with that fresh export, then opens, saves and reopens a
+temporary project in the editor offscreen. It does not execute the supplied
+Python or verify solver results. Changes to the compiler, environment or
+exported files can cause a mismatch. Keep intentional edits and compile
+into a new directory to compare versions.
+
 ### Pre-merge verification
 
 Run the nine compiler fixtures without network access or a solver.
