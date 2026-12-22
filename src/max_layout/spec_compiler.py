@@ -17,5 +17,7 @@ def compile_payload(spec, *, warnings=None):
 
 def compile_spec(spec, *, warnings=None):
     """Return standalone Python for callers that only need source."""
+    if "sweep" in spec or "optimization" in spec:
+        raise ValueError("Use compile_artifacts for sweep or optimization exports")
     outputs = compile_artifacts(spec, warnings=warnings)
     return outputs["design.py"] if "design.py" in outputs else outputs["layout.py"]

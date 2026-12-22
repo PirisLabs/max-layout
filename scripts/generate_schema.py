@@ -357,6 +357,8 @@ def generate():
         "stack": ref("simulation/stack"), "wavelength": ref("simulation/wavelength"),
         "simulation": {"oneOf": [ref("simulation/fdtd"), ref("simulation/rf")]},
         "sweep": ref("simulation/sweep"),
+        "budget": obj({"max_runs": {"type": "integer", "minimum": 1, "maximum": 301},
+                       "gpu_nodes": {"type": "integer", "minimum": 1, "maximum": 64}}, "max_runs"),
         "assumptions": array(obj({"field": TEXT, "reason": TEXT},
                                  "field", "reason")),
         "unresolved": array(TEXT),
@@ -376,7 +378,7 @@ def generate():
         k: {"required": ["simulation"], "properties": {"simulation": ref("simulation/fdtd")}}
         for k in ("stack", "wavelength", "sweep", "optimization")
     }
-    spec["dependentRequired"] = {"report": ["simulation"]}
+    spec["dependentRequired"] = {"report": ["simulation"], "budget": ["sweep"]}
     spec["not"] = {"required": ["sweep", "optimization"]}
     files["spec"] = spec
     output = {p + ".schema.json": {"$schema": DRAFT, **v} for p, v in files.items()}

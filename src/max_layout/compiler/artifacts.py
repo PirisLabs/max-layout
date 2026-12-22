@@ -7,7 +7,9 @@ LAYOUT_FILES = {"design.json", "project.json", "manifest.json", "layout.py", "la
 
 def save_artifacts(directory, artifacts):
     directory = Path(directory)
-    if set(artifacts) not in ({"design.json"}, {"design.json", "project.json", "design.py"}, LAYOUT_FILES):
+    if set(artifacts) == {"design.json", "project.json", "design.py", "workload.json", "experiment.ipynb"}:
+        pass
+    elif set(artifacts) not in ({"design.json"}, {"design.json", "project.json", "design.py"}, LAYOUT_FILES):
         raise ValueError("Unexpected output names")
     with TemporaryDirectory(dir=directory.parent) as temporary:
         for name, value in artifacts.items():

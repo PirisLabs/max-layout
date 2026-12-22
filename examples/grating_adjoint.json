@@ -1,0 +1,53 @@
+{
+  "spec_version": 1,
+  "components": [
+    {
+      "id": "gc",
+      "kind": "Grating coupler",
+      "params": {
+        "wg_width": 1.2,
+        "pitch": 0.8,
+        "N": 25,
+        "fill_factor": 0.5,
+        "angle_theta": 7,
+        "fiber_offset": 5
+      }
+    }
+  ],
+  "stack": {
+    "preset": "TFLN on SiO2",
+    "box_thickness_um": 4.0,
+    "ln_thickness_um": 0.4,
+    "etch_depth_um": 0.2
+  },
+  "wavelength": {
+    "wavelength_start_um": 1.26,
+    "wavelength_stop_um": 1.36,
+    "frequency_points": 101
+  },
+  "simulation": {
+    "domain": "optical",
+    "target": "gc",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "report": [
+    "coupling_efficiency_db",
+    "bandwidth_1db",
+    "bandwidth_3db",
+    "fiber_mode_reflection"
+  ],
+  "optimization": {
+    "objective": "grating_coupling_efficiency",
+    "center_wavelength_um": 1.31,
+    "bandwidth_nm": 20,
+    "max_iterations": 5,
+    "variables": [
+      {
+        "parameter": "pitch",
+        "minimum": 0.78,
+        "maximum": 0.82
+      }
+    ]
+  }
+}

@@ -26,6 +26,8 @@ def main():
     try:
         warnings = []
         spec = read_spec(args.spec)
+        if not args.output_dir and ("sweep" in spec or "optimization" in spec):
+            parser.error("Use --output-dir to keep the experiment notebook and workload")
         if args.project:
             project = native_project(spec, warnings=warnings)
             text = json.dumps(project, allow_nan=False, indent=2)

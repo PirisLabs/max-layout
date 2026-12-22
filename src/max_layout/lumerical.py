@@ -10201,8 +10201,8 @@ def generate_lumerical_sweep_notebook(
         case_configuration["_fixed_origin_um"] = fixed_origin_um
         case_configuration["_sweep_export"] = True
         case_configuration["run_after_build"] = True
-        notebook, warnings = generate_lumerical_notebook(components, case_configuration)
-        payload = _notebook_literal_assignments(notebook)
+        payload = simulation_payload(components, case_configuration)
+        warnings = payload["EXPORT_WARNINGS"]
         # Sweeps collect compact power spectra only. Longitudinal/full-field
         # profile monitors can dominate memory and transfer time and are not
         # needed for CE, splitting, or port/power-monitor objectives.

@@ -2,6 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "dependentRequired": {
+    "budget": [
+      "sweep"
+    ],
     "report": [
       "simulation"
     ]
@@ -76,6 +79,25 @@
       },
       "minItems": 0,
       "type": "array"
+    },
+    "budget": {
+      "additionalProperties": false,
+      "properties": {
+        "gpu_nodes": {
+          "maximum": 64,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_runs": {
+          "maximum": 301,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_runs"
+      ],
+      "type": "object"
     },
     "components": {
       "items": {

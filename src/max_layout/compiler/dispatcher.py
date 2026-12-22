@@ -12,9 +12,8 @@ def resolve_workflow(spec, warnings=None):
     design = import_spec(spec, validator=validator)
     if warnings is not None:
         warnings.extend(design.warnings)
-    for key in ("sweep", "optimization"):
-        if key in spec:
-            raise ValueError(f"{key} is unsupported by the standalone compiler")
+    if "sweep" in spec and "budget" not in spec:
+        raise ValueError("sweep requires budget.max_runs including one winning replay")
     workflow = design.simulation["domain"] if design.simulation else "layout"
     for component in design.components:
         kind = component["kind"]
@@ -36,6 +35,11 @@ def _build(spec, warnings, *, project_only):
             warnings.extend(dict(path="export", message=w) for w in payload["EXPORT_WARNINGS"])
         files = {} if project_only else {"design.py": optical.compile_driver(spec, payload)}
         project = project_payload(spec, design, components, settings)
+        if "sweep" in spec or "optimization" in spec:
+            from .jobs import compile_job
+            if project_only:
+                raise ValueError("Use --output-dir to retain the sweep or optimization notebook")
+            files.update(compile_job(spec, design, components, settings, warnings))
     elif workflow == "rf":
         from .rf import prepare_rf, compile_driver
         components, payload = prepare_rf(design)

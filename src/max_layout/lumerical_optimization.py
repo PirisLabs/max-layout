@@ -779,6 +779,8 @@ OPT_LAYER_BUILDER_ORIGIN_M = [
     float(np.asarray(fdtd.getnamed("Max Layout material stack", "x")).squeeze()),
     float(np.asarray(fdtd.getnamed("Max Layout material stack", "y")).squeeze()),
 ]
+OPT_PORT_LEADS = _with_port_leads([], PORTS, [MODEL_BOUNDS_UM[i] for i in (0, 1, 3, 4)],
+                                  SETTINGS["pml_geometry_overlap_um"])
 for old_name in ("opt_fields", "opt_mesh"):
     try:
         if int(fdtd.getnamednumber(old_name)) > 0:
@@ -1193,8 +1195,8 @@ def _layer_builder_geometry_value(parameters, local_origin_m):
     ))
     local_origin_m = np.asarray(local_origin_m, dtype=float)
     geometry_by_layer = {}
-    for polygon in GEOMETRY:
-        name = str(polygon["name"])
+    for polygon in [*GEOMETRY, *OPT_PORT_LEADS]:
+        name = str(polygon.get("name", ""))
         vertices_um = optimized.get(name, np.asarray(polygon["vertices_um"], dtype=float))
         key = "%d:%d" % (int(polygon["layer"]), int(polygon.get("datatype", 0)))
         local_vertices_m = np.asarray(vertices_um, dtype=float) * UM - local_origin_m

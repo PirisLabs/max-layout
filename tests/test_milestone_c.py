@@ -108,3 +108,32 @@ def test_modal_reference():
                SETTINGS=dict(wavelength_start_um=1.26,wavelength_stop_um=1.36))
     exec(measurements.OPTICAL, env)
     assert env["report"] == pytest.approx(dict(transmission=.8,reflection=.1,sample_nm=1310))
+
+
+def test_workload_and_approval(monkeypatch):
+    s = example("grating_sweep")
+    s["budget"]["max_runs"] = 99
+    with pytest.raises(ValueError, match="winner replay"):
+        compile_artifacts(s)
+    s["budget"]["max_runs"] = 100
+    files = compile_artifacts(s)
+    work = json.loads(files["workload.json"])
+    assert [len(a) for a in work["axes"].values()] == [11, 9]
+    assert work["configurations"] == 99 and work["solves"] == 100
+    notebook = json.loads(files["experiment.ipynb"])
+    first = next(c for c in notebook["cells"] if c["cell_type"] == "code")
+    monkeypatch.setattr("builtins.input", lambda prompt: "no")
+    with pytest.raises(RuntimeError, match="declined"):
+        exec("".join(first["source"]), {})
+
+
+def test_adjoint_and_multigpu():
+    s = example("grating_adjoint")
+    files = compile_artifacts(s)
+    assert json.loads(files["workload.json"])["max_iterations"] == 5
+    assert "OPT_PORT_LEADS" in files["experiment.ipynb"]
+    s = example("grating_sweep")
+    s["sweep"] = [dict(parameter="pitch", values=[.7,.8])]
+    s["budget"] = dict(max_runs=3, gpu_nodes=2)
+    files = compile_artifacts(s)
+    assert "MULTIGPU_SETTINGS" in files["experiment.ipynb"]
