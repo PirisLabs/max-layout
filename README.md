@@ -486,6 +486,49 @@ folder for you to review.
 | `OPENAI_API_KEY` | Key for the optional AI assistant. |
 | `OPENAI_MODEL` | Overrides the assistant's default model. |
 
+## Design specification tools
+
+Use the source checkout to [check an engineering JSON specification](docs/schema-validation.md)
+before creating a layout. These command-line tools run offline. They do not
+submit jobs or turn a specification into a native project.
+
+Every optical simulation needs a wavelength band and an active device film.
+For active lithium niobate, specify the crystal cut and propagation direction.
+Review unit and port-distance warnings before export. Grating notebooks can
+report 1 dB and 3 dB bandwidth and the fraction of power reflected into the
+launched fiber mode. See the [measurement definitions](docs/schema-validation.md).
+
+Generate the schemas from Max Layout definitions, or check for drift without
+writing files. Both commands use the Python standard library.
+
+```bash
+python3 scripts/generate_schema.py
+python3 scripts/generate_schema.py --check
+```
+
+For model prompts, start with visible names, short descriptions and
+simulation status. Request only the relevant component, preset and simulation sections in the next pass.
+
+```bash
+python3 scripts/model_context.py
+python3 scripts/model_context.py --kind "Grating coupler" --stack "TFLN on SiO2" --section fdtd --section wavelength
+python3 scripts/model_context.py --kind "CPW bend" --rf-kind "CPW bend"
+```
+
+Install the validation dependencies in your development environment, then
+check a JSON file such as the [example grating sweep](docs/schema-validation.md#example-input).
+
+```bash
+python3 -m pip install "jsonschema>=4.18" numpy gdstk
+python3 scripts/validate_spec.py design.json
+```
+
+A nonzero exit means the spec is blocked. Review the JSON `issues` and
+`warnings` separately. The validator checks native port names, connection
+cycles, solver compatibility and the crystal direction implied by placement.
+For X-cut LN, an unrotated device follows crystal +Y. Rotating it 90° changes
+that to +Z. The direction field cannot override the exporter's material axes.
+
 ## Building from source
 
 `Max Layout.pyz` is built from the package in `src/`. Rebuild it with:
@@ -526,6 +569,8 @@ src/
     ├── runtime.py               locating the running app for subprocesses
     ├── utils.py                 sweep and parsing helpers
     ├── modules_db.py            persistent user modules
+    ├── parameter_metadata.py    shared units, limits and descriptions
+    ├── simulation_settings.py   export defaults, crystal axes and sweep rules
     ├── params.py                parameter resizing rules
     ├── ports.py                 port positions and attachment solving
     ├── llm.py                   optional OpenAI assistant
@@ -556,3 +601,41 @@ The software is provided without warranty of any kind.
 Do not commit passwords, API keys, or fabrication credentials. Keep generated
 fabrication output such as `.gds` mask files out of version control; the
 repository's `.gitignore` already excludes them.
+
+### Compile one TFLN grating without opening the GUI
+
+With the validation dependencies above, compile the [single-device example](examples/tfln_grating_coupler.json)
+from the repository root. Compilation uses no Lumerical licence.
+
+```bash
+python3 scripts/compile_spec.py examples/tfln_grating_coupler.json --output design.py
+```
+
+Review `INPUT_SPEC` and `SETTINGS` at the top of the generated file. Geometry
+is embedded as finished polygons. Edit the JSON and recompile to change the
+pitch, fill factor or any other geometry. The example uses a 4 µm BOX and
+illustrative parameters for a 1310 nm design. Its pitch and fill factor have
+not been optimized.
+
+On a Lumerical machine with NumPy, importable `lumapi` and a compatible GPU
+for the exporter's resource setup, choose one command. Each invocation makes
+a new `design-*` directory in the working directory. Even building calculates
+port modes and can consume a licence.
+
+```bash
+python3 design.py          # build and save fsp/inspection_design.fsp
+python3 design.py --run    # build again, solve, save fsp/design.fsp and analyze
+```
+
+Build-only execution defers `report`. Solving writes `grating_analysis.npz`
+and, when measurements were requested, `report.json`. The report uses the
+sample nearest the wavelength band midpoint for efficiency and transmission
+(dB) and returned fiber-mode power (fraction). Bandwidths are in nm.
+Unavailable values are JSON null. See [measurement definitions](docs/schema-validation.md).
+
+The compiler accepts one optical `Grating coupler` on the `TFLN on SiO2`
+preset, including thickness and etch overrides, with automatic companions.
+It rejects manual objects, sweeps, optimization, unsupported stacks and
+settings that conflict with the grating exporter. The offline compiler caps
+gratings at 1,000 teeth and checks the estimated polygon work before generation.
+A schema-valid sweep can still be outside this compiler's scope.
