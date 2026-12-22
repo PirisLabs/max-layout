@@ -59,6 +59,12 @@ def describe_kind(kind):
     return DESCRIPTIONS.get(kind, c.component_display_name(kind))
 
 
+def visible_catalog():
+    """Only the library names and descriptions needed for the first model pass."""
+    return {k: describe_kind(k) for k in sorted(c.COMPONENT_SPECS)
+            if k not in c.LEGACY_PHOTONIC_TEST_BLOCK_KINDS and k != "Fiber port"}
+
+
 # The unit code is machine-readable. Descriptions spell it out for readers.
 UNITS = {
     "um": "micrometers", "deg": "degrees", "1": "dimensionless", "count": "count",

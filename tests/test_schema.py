@@ -186,6 +186,25 @@ class SchemaTests(unittest.TestCase):
         self.blocked(spec("Photonic test block", sweep_ranges={"length": {"values": [1, 2]}}),
                      "components[0].params.sweep_ranges")
 
+    def test_context_selection(self):
+        from model_context import context
+        menu = context()
+        self.assertEqual({k: v["description"] for k, v in menu.items()},
+                         {k: v["description"] for k, v in self.checker.entries.items() if v["visible"]})
+        self.assertIn("facet", menu["Linear edge coupler"]["description"])
+        for kind, item in menu.items():
+            expected = ("setup_object" if kind in c.SIMULATION_COMPONENT_KINDS
+                        else self.checker.entries[kind]["capabilities"]["status"])
+            self.assertEqual(item["simulation"], expected, kind)
+        for kind, status in [("Grating coupler", "ready"), ("Ring", "needs_ports"),
+                             ("Cross mark", "unsupported"), ("FDTD port", "setup_object")]:
+            self.assertEqual(menu[kind]["simulation"], status)
+        optical = context(["Grating coupler"], stack="TFLN on SiO2", sections=["fdtd"])
+        self.assertEqual(set(optical), {"parameters", "stack", "fdtd"})
+        self.assertNotIn("Al2O3 on SiO2", json.dumps(optical))
+        self.assertEqual(context(rf_kind="CPW bend")["rf"]["resource_mode"], "GPU")
+        self.assertNotIn("x-defaults-by-kind", json.dumps(context(rf_kind="CPW")))
+
     def test_crystal_frame(self):
         for cut, axes in {"X": "YZ", "Y": "ZX", "Z": "XY"}.items():
             for angle, sign, axis in [(0, "+", axes[0]), (90, "+", axes[1]),

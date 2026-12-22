@@ -74,6 +74,36 @@ the solver tensor. All optical simulations require a wavelength band and a stack
 with an active geometry layer.
 The preset named `Custom / start empty` also accepts the alias `Custom`.
 
+## Model context
+
+Use the narrowest relevant view for each request. Without arguments this
+prints only names, descriptions and simulation status of visible components and objects.
+
+| `simulation` | Meaning |
+| --- | --- |
+| `ready` | Max Layout has built-in simulation setup. |
+| `needs_ports` | Add ports or monitors before simulating. |
+| `unsupported` | No supported simulation. Use for layout only. |
+| `setup_object` | A port, source or monitor used to set up a simulation. |
+
+```sh
+python3 scripts/model_context.py
+python3 scripts/model_context.py --kind "Grating coupler" --stack "TFLN on SiO2" --section fdtd --section wavelength --section sweep
+python3 scripts/model_context.py --kind "CPW bend" --rf-kind "CPW bend"
+```
+
+Keep the full bundle local for validation. Parameter descriptions and unit
+codes are generated from `src/max_layout/parameter_metadata.py`. A value of
+400 nm must be entered as 0.4 when the field uses `um`. Signed displacements
+are marked with `x-signed`. No universal magnitude limit is assumed for them.
+The BEAMER dose control does not specify a physical unit in the editor.
+
+A test block names its source component. Its base parameters must match that
+component. Provide one entry in `sweep_ranges` for each name in
+`sweep_parameters`. Each entry accepts either a nonempty `values` list or
+`start`, `stop` and a positive `step`. The Cartesian product is limited to
+500 devices, separately from the 300-case Lumerical sweep limit.
+
 ## Interpreting the result
 
 The bundle checks structure and individual fields. Use the validator for

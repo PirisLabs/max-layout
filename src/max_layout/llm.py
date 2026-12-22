@@ -10,7 +10,7 @@ import re
 import tempfile
 import urllib.request
 
-from .constants import DEFAULT_COMPONENT_VALUES
+from .parameter_metadata import visible_catalog
 from .runtime import iter_package_sources
 
 
@@ -70,10 +70,10 @@ def _call_openai_native_layout(payload: dict[str, Any]) -> dict[str, Any]:
     model = str(payload.get("model") or os.environ.get("OPENAI_MODEL") or "gpt-5.6").strip()
     prompt = str(payload.get("prompt") or "").strip()
     layout = payload.get("layout", [])
-    kinds = list(DEFAULT_COMPONENT_VALUES)
+    kinds = json.dumps(visible_catalog(), ensure_ascii=False, separators=(",", ":"))
     instructions = f"""You control a native photonic/RF graphical layout editor.
 Return ONLY valid JSON with keys message and actions.
-Allowed component kinds: {kinds}.
+Allowed component names mapped to descriptions: {kinds}.
 Allowed actions:
 add(kind,x,y,orientation_deg,mirrored,params), select_all,
 select_kind(kind), move_selected(x,y), move_selected_by(dx,dy),
