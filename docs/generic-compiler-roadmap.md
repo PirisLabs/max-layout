@@ -6,8 +6,7 @@ work. Branch numbers identify reviewable changes, so a phase can span two branch
 
 **Milestone A implemented** on branches 21–23. See the
 [layout example](../examples/connected_layout.json) and
-[verification notes](schema-validation.md#layout-export). The next planned
-milestone is optical simulation. Licensed builds remain unverified.
+[verification notes](schema-validation.md#layout-export). Milestone B is implemented offline on branches 24–25. Licensed builds remain unverified.
 
 | Milestone | Phases | Deliverable | Estimated engineering days |
 |---|---|---|---:|
@@ -21,7 +20,7 @@ are GUI-dependent settings, port placement and verification on real installation
 
 ## Starting point
 
-The current standalone compiler accepts one Grating coupler on the TFLN on
+At the start of this plan the standalone compiler accepted one Grating coupler on the TFLN on
 SiO2 preset with overrides. The agent can prepare a wider range of JSON designs
 using `--json-only`. The catalog describes application capabilities. Track
 standalone compiler verification separately for each workflow.
@@ -102,6 +101,21 @@ and connections with the app. Include a straight joined to a 90° Euler bend,
 mirrored components, marks and test structures. No solver licence is needed.
 
 ## Milestone B — Optical simulation
+
+**Offline verification** covers all 12 automatic-port kinds at default placement
+and with 90° rotation plus mirroring. Tests compare exported data against the
+Qt editor and execute each standalone build with a simulated lumapi. The
+1x2 MMI and grating analyses use synthetic results. These tests establish
+export parity, not physical accuracy.
+
+**Pending licensed checks** include building and reopening Straight and 1x2 MMI.
+On an authorized workstation with the test dependencies and lumapi available,
+the following opt-in check consumes a licence for CAD and port calculations.
+It opens a fresh session to check the saved region, ports and monitors. It skips solving.
+
+```bash
+MAX_LAYOUT_LICENSED_BUILD=1 PYTHONPATH=src python -m pytest -q tests/test_compile_spec.py -k reopen_licensed_project
+```
 
 ### Phase 24 — Generic optical FDTD compiler
 

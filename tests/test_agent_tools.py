@@ -44,7 +44,7 @@ def test_capability_tool_distinguishes_gui_and_standalone_export():
     discover = design.get_component_capabilities
     straight = discover("Straight")
     assert straight["capabilities"]["automatic_ports"]
-    assert straight["compiler"]["optical"] == "unsupported"
+    assert straight["compiler"]["optical"] == "offline_verified"
     assert not straight["compiler"]["licensed_project_verified"]
     assert discover("Grating coupler")["compiler"]["optical"] == "offline_verified"
     with pytest.raises(ValueError):
@@ -54,8 +54,8 @@ def test_capability_tool_distinguishes_gui_and_standalone_export():
     spec["components"][0].update(kind="Straight", params={})
     assert design.validate_spec(spec)["valid"]
     result = design.check_compiler_support(1)
-    assert not result["supported"] and "Straight" in result["reason"]
-    assert not design.artifacts
+    assert result["supported"] and "design.py" in design.artifacts
+    assert discover("Ring")["compiler"]["optical"] == "unsupported"
 
 
 def test_rf_simulation_never_falls_back_to_layout():

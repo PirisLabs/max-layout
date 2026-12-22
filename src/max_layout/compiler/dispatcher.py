@@ -3,7 +3,6 @@ import json
 
 from . import optical
 from .project import project_payload
-from .capabilities import TFLN
 from .importer import import_spec
 from ..spec_validation import SpecValidator
 
@@ -26,10 +25,6 @@ def resolve_workflow(spec, warnings=None):
     if workflow == "optical":
         if len(design.components) != 1:
             raise ValueError("Standalone optical export requires a single component")
-        stack = spec["stack"]
-        preset = stack.get("preset") if isinstance(stack, dict) else stack
-        if preset != TFLN:
-            raise ValueError(f"Only the {TFLN} preset and its overrides are supported")
     return workflow, design
 
 

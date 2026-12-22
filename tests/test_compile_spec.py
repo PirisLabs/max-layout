@@ -1,4 +1,4 @@
-"""Compare independent GUI inputs and generated driver data without a solver."""
+"""Offline editor parity and driver tests, plus opt-in licensed project checks."""
 import ast
 import json
 import os
@@ -10,6 +10,8 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from max_layout import lumerical as lum
+from max_layout.compiler.capabilities import OPTICAL_KINDS
+from max_layout.simulation_components import optical_export_settings
 from max_layout.spec_compiler import compile_spec
 from max_layout.ui.lumerical_dialog import LumericalExportDialog
 from max_layout.ui.window import NativeLayoutWindow, grating_lumerical_export_settings
@@ -183,11 +185,14 @@ class FDTD:
             for i in range(1, 60):
                 data["E%d" % i] = data["H%d" % i] = field
             return data
+        if name == "E":
+            return dict(x=np.arange(5.) * 1e-6, y=np.arange(4.) * 1e-6,
+                        f=np.array([299792458 / 1.31e-6]), E=np.ones((5, 4, 1, 1, 3)))
         if name == "T":
             return {"lambda": band, "T": np.full(101, -1.) if "input" in path else -coupling}
         if "expansion" in name:
             return {"lambda": band, "T_out": -coupling}
-        return {"neff": np.full((1, 60), 1.82 if "waveguide" in path else 1.44), "lambda": np.array([1.31e-6])}
+        return {"neff": np.full((1, 60), 1.44 if "fiber" in path else 1.82), "lambda": np.array([1.31e-6])}
     def __getattr__(self, name):
         return lambda *args, **kwargs: 1.0
 """
@@ -236,3 +241,141 @@ def test_geometry_error_is_reported():
     spec["components"][0]["params"]["wg_width"] = 12
     with pytest.raises(ValueError, match="taper_L must be larger"):
         compile_spec(spec)
+
+
+def optical_example(kind, rotate=False):
+    spec = json.loads(EXAMPLE.read_text())
+    item = spec["components"][0]
+    item.update(kind=kind, params={})
+    spec.pop("report")
+    spec["stack"] = {"GC-SOI": "SOI grating coupler (Ansys)",
+                     "1x2 MMI": "TFLN MMI (3 um SiO2)",
+                     "Linear Slab Etch": "Linear Slab Etch TFLN"}.get(kind, "TFLN on SiO2")
+    if rotate:
+        item.update(orientation_deg=90, mirrored=True)
+        spec["simulation"]["propagation_direction"] = "+Z"
+    if kind == "Grating coupler":
+        item["params"].update(angle_theta=7, fiber_offset=5)
+    if kind == "GC-SOI":
+        item["params"].update(angle_theta=10, fiber_offset=2.74533)
+        spec["simulation"] = dict(domain="optical", target="gc")
+        spec["wavelength"].update(wavelength_start_um=1.5, wavelength_stop_um=1.6)
+    if kind == "1x2 MMI":
+        spec["report"] = ["output_1_over_input", "output_2_over_input", "total_output_over_input"]
+    return spec
+
+
+@pytest.mark.parametrize("kind", sorted(OPTICAL_KINDS))
+@pytest.mark.parametrize("rotate", [False, True])
+def test_automatic_export_matches_editor(kind, rotate):
+    app = QApplication.instance() or QApplication([])
+    spec = optical_example(kind, rotate)
+    editor = Editor()
+    editor.next_uid = 1
+    editor.components = []
+    parent = editor.make_component(kind, 0, 0)
+    if rotate:
+        parent.update(orientation_deg=90, mirrored=True)
+    editor.components.append(parent)
+    editor.components.extend(editor.automatic_simulation_companions(parent))
+    saved = optical_export_settings(parent)
+    saved.update(spec["wavelength"], project_file="design.fsp", run_after_build=False)
+    scope = [(kind, [c["uid"] for c in editor.components])]
+    dialog = LumericalExportDialog(editor.components, scope, saved)
+    expected = lum.simulation_payload(editor.components, dialog.configuration())
+    dialog.close()
+    driver = ast.parse(compile_spec(spec))
+    actual = {n.targets[0].id: ast.literal_eval(n.value) for n in driver.body if isinstance(n, ast.Assign)}
+    for key in ("SETTINGS", "MATERIAL_STACK", "PORTS", "FIBER_GEOMETRIES", "GAUSSIAN_SOURCES",
+                "MONITORS", "GRATING_ANALYSIS", "MMI_ANALYSIS", "BOUNDING_BOX_UM", "GEOMETRY"):
+        assert actual[key] == expected[key], key
+
+
+@pytest.mark.parametrize("kind", sorted(OPTICAL_KINDS))
+def test_optical_build_only(tmp_path, kind):
+    (tmp_path / "lumapi.py").write_text("RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" + FAKE_LUMAPI)
+    (tmp_path / "design.py").write_text(compile_spec(optical_example(kind)))
+    result = subprocess.run([sys.executable, "design.py"], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    folder, = tmp_path.glob("design-*")
+    assert (folder / "fsp/inspection_design.fsp").exists()
+    assert not list(folder.glob("solved_on_*"))
+    assert not (folder / "report.json").exists()
+
+
+def test_mmi_cpu_report(tmp_path):
+    (tmp_path / "lumapi.py").write_text("RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" + FAKE_LUMAPI)
+    (tmp_path / "design.py").write_text(compile_spec(optical_example("1x2 MMI")))
+    result = subprocess.run([sys.executable, "design.py", "--run", "--cpu"], cwd=tmp_path,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    folder, = tmp_path.glob("design-*")
+    assert (folder / "mmi_analysis.npz").exists()
+    report = json.loads((folder / "report.json").read_text())
+    assert report == pytest.approx(dict(sample_nm=1310, output_1_over_input=.4,
+                                       output_2_over_input=.4, total_output_over_input=.8))
+
+
+def test_optical_rejects_incompatible_stack_and_missing_receiver(monkeypatch):
+    spec = optical_example("GC-SOI")
+    spec["stack"] = "TFLN on SiO2"
+    spec["simulation"].update(tfln_crystal_cut="X", propagation_direction="+Y")
+    with pytest.raises(ValueError, match="SOI grating coupler"):
+        compile_spec(spec)
+    original = lum.simulation_payload
+
+    def missing_receiver(*args):
+        payload = original(*args)
+        payload["PORTS"].pop()
+        return payload
+
+    monkeypatch.setattr(lum, "simulation_payload", missing_receiver)
+    with pytest.raises(ValueError, match="Incomplete Straight"):
+        compile_spec(optical_example("Straight"))
+
+
+@pytest.mark.parametrize("kind", ["Straight", "1x2 MMI"])
+@pytest.mark.skipif(os.environ.get("MAX_LAYOUT_LICENSED_BUILD") != "1",
+                    reason="Explicit opt-in required for licensed port calculations")
+def test_reopen_licensed_project(tmp_path, kind):
+    """Build without solving, then inspect the saved project in a new CAD session."""
+    import lumapi
+    from max_layout.spec_compiler import compile_payload
+
+    filename = "straight_fdtd.json" if kind == "Straight" else "mmi_fdtd.json"
+    spec = json.loads((ROOT / "examples" / filename).read_text())
+    payload = compile_payload(spec)
+    (tmp_path / "design.py").write_text(compile_spec(spec))
+    subprocess.run([sys.executable, "design.py"], cwd=tmp_path, check=True)
+    project, = tmp_path.glob("design-*/fsp/inspection_design.fsp")
+    cad = lumapi.FDTD(hide=True)
+    try:
+        cad.load(str(project))
+        assert cad.getnamednumber("FDTD") == 1
+        for port in payload["PORTS"]:
+            assert cad.getnamednumber("FDTD::ports::" + port["name"]) == 1
+        for monitor in payload["MONITORS"]:
+            assert cad.getnamednumber(monitor["name"]) == 1
+    finally:
+        cad.close()
+
+
+def test_soi_polygon_budget():
+    spec = optical_example("GC-SOI")
+    spec["components"][0]["params"].update(target_length=500, pitch=.3)
+    with pytest.raises(ValueError, match="polygon budget"):
+        compile_spec(spec)
+
+
+def test_mmi_explicit_stack_and_settings():
+    from max_layout.spec_compiler import compile_artifacts
+    spec = optical_example("1x2 MMI")
+    spec["stack"] = "TFLN on SiO2"
+    spec["simulation"].update(simulation_time_fs=8000, pml_profile="Stabilized")
+    files = compile_artifacts(spec)
+    parent = json.loads(files["project.json"])["components"][0]
+    saved = optical_export_settings(parent)
+    assert saved["stack_preset"] == "TFLN on SiO2"
+    assert saved["simulation_time_fs"] == 8000
+    assert saved["pml_profile"] == "Stabilized"
+    assert not saved["run_after_build"]

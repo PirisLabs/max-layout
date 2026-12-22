@@ -1,5 +1,14 @@
 """Standalone export support, independent of the GUI's notebook capabilities."""
 
+from ..constants import LINEAR_SLAB_ETCH_KIND
+
+# Keep newly introduced editor devices opt-in until their parity tests pass.
+OPTICAL_KINDS = frozenset({
+    "Grating coupler", "Straight", "1x2 MMI", "Taper", "Euler bend", "S-bend",
+    "GC-SOI", LINEAR_SLAB_ETCH_KIND, "Cascaded MMI", "MMI + Reference",
+    "MZI + CPW modulator", "MZI + segmented-electrode modulator",
+})
+
 GRATING = "Grating coupler"
 TFLN = "TFLN on SiO2"
 
@@ -7,7 +16,7 @@ TFLN = "TFLN on SiO2"
 def compiler_support(kind, *, gds):
     return {
         "layout": "offline_verified" if gds else "unsupported",
-        "optical": "offline_verified" if kind == GRATING else "unsupported",
+        "optical": "offline_verified" if kind in OPTICAL_KINDS else "unsupported",
         "rf": "unsupported",
         "licensed_project_verified": False,
     }

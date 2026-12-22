@@ -244,12 +244,10 @@ checks. Changes to either file do not synchronize to the other file.
 The importer assigns UIDs and creates automatic companions from the same
 scene used to compile the optical driver. Derived port mode and monitor
 alignment properties belong to those generated records. The model does
-not need to invent them. For TFLN gratings the project retains the requested
+not need to invent them. For optical simulations the project retains the requested
 reports and direction as metadata and defaults the export dialog to build-only.
 The JSON spec remains the authoritative input for recompilation.
 
-Project conversion covers layout-only designs and the supported single TFLN
-grating simulation. A native GC-SOI project is a different device and opens
-through the normal editor loader. Opening it does not imply standalone SOI
-simulation compiler support. The agent's `--json-only` option skips compilation
+Project conversion covers layout-only designs and the 12 single-device optical
+simulations with automatic ports, including GC-SOI. The agent's `--json-only` option skips compilation
 and creates only `design.json`.

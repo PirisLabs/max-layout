@@ -662,7 +662,7 @@ For source alone, use `--output layout.py` with a fresh filename. Omit
 own support checks. See [export limits](docs/schema-validation.md#layout-export)
 and the [compiler roadmap](docs/generic-compiler-roadmap.md).
 
-### Compile one TFLN grating without opening the GUI
+### Compile one optical device without opening the GUI
 
 With the validation dependencies above, compile the [single-device example](examples/tfln_grating_coupler.json)
 from the repository root. Compilation uses no Lumerical licence.
@@ -688,19 +688,41 @@ python3 design.py --run    # build again, solve, save fsp/design.fsp and analyze
 python3 design.py --run --cpu
 ```
 
-Build-only execution defers `report`. Solving writes `grating_analysis.npz`
+Build-only execution defers `report`. Solving a grating writes `grating_analysis.npz`
 and, when measurements were requested, `report.json`. The report uses the
 sample nearest `wavelength.target_wavelength_um` (the band midpoint if omitted)
 for efficiency and transmission
 (dB) and returned fiber-mode power (fraction). Bandwidths are in nm.
 Unavailable values are JSON null. See [measurement definitions](docs/schema-validation.md).
 
-The standalone optical compiler accepts one optical `Grating coupler` on the `TFLN on SiO2`
-preset, including thickness and etch overrides, with automatic companions.
-It rejects manual objects, sweeps, optimization, unsupported stacks and
-settings that conflict with the grating exporter. The offline compiler caps
-gratings at 1,000 teeth and checks the estimated polygon work before generation.
-A schema-valid sweep can still be outside this compiler's scope.
+The standalone compiler supports these 12 single-device FDTD simulations with automatic ports.
+
+| Device | Material preset |
+|---|---|
+| Straight, Taper, Euler bend, S-bend, Grating coupler | TFLN on SiO2 |
+| Cascaded MMI, MMI + Reference, both MZI modulator variants | TFLN on SiO2 |
+| 1x2 MMI | TFLN MMI (3 um SiO2) or TFLN on SiO2 |
+| GC-SOI | SOI grating coupler (Ansys) |
+| Linear Slab Etch | Linear Slab Etch TFLN |
+
+To create the engineering spec, native project and standalone Python together, use a fresh directory.
+
+```bash
+python3 scripts/compile_spec.py examples/straight_fdtd.json --output-dir straight-build
+python3 scripts/compile_spec.py examples/mmi_fdtd.json --output-dir mmi-build
+```
+
+Install Matplotlib on the solver machine for 1x2 MMI analysis. Its solve writes
+`mmi_analysis.npz` and reports requested output powers divided by input power
+as fractions at the nearest wavelength sample. Other non-grating devices save
+the solved project without extracting a report. Check domain size before
+solving, especially for millimeter-scale modulators.
+
+The compiler checks preset overrides, rejects incompatible settings, and
+requires GC-SOI and Linear Slab Etch thicknesses to match their stacks.
+Manual simulation objects, multi-device simulations, sweeps and optimization
+remain outside standalone support. [Verification status](docs/generic-compiler-roadmap.md#milestone-b--optical-simulation)
+distinguishes offline tests from licensed builds.
 
 ### Generate a design from a prompt with Piris
 

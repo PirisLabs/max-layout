@@ -60,7 +60,12 @@ def get_spec_format():
         "grating_reports": REPORTS["Grating coupler"],
         "compiler": {
             "layout": "One or more components without simulation or objects. Outputs project.json, layout.py, layout.gds and manifest.json.",
-            "optical": "One Grating coupler on TFLN on SiO2, automatic ports, no objects, sweeps or optimization.",
+            "optical": (
+                "One optical offline_verified component with automatic ports. "
+                "GC-SOI requires SOI grating coupler (Ansys), Linear Slab Etch requires "
+                "Linear Slab Etch TFLN, others use TFLN on SiO2. 1x2 MMI also accepts "
+                "TFLN MMI (3 um SiO2). No manual objects, sweeps or optimization."
+            ),
             "rf": "JSON only. Do not downgrade a simulation request to layout.",
         },
     }

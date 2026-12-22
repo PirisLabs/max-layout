@@ -1,4 +1,4 @@
-"""Compile a single TFLN grating to a self-contained local lumapi driver."""
+"""Compile one automatic-port optical device to a self-contained local lumapi driver."""
 from __future__ import annotations
 
 import math
@@ -7,32 +7,33 @@ import textwrap
 
 from .. import lumerical as lum
 from ..simulation_components import (
-    ComponentFactory, automatic_waveguide_port_span_um, grating_lumerical_export_settings,
+    ComponentFactory, automatic_waveguide_port_span_um, optical_export_settings,
 )
+from ..constants import LINEAR_SLAB_ETCH_KIND
+from ..optical_domain import domain_state, soi_padding
+from ..simulation_settings import AUTOMATIC_PORTS, DEFAULTS
+from .capabilities import GRATING, TFLN
+from .layout import check_geometry_inputs
 
 
-def prepare_scene(spec, design):
-    sim = design.simulation
-    item = spec["components"][0]
-    factory = ComponentFactory()
-    parent = design.components[0]
-    factory.next_uid = parent["uid"] + 1
-    params = item.get("params", {})
+def _check_grating(parent, params):
     effective = parent["params"]
-    # Bound polygon expansion before invoking the native geometry backend.
-    if effective["N"] > 1000 or effective["tolerance"] < 1e-6:
-        raise ValueError("Compiler limits require N <= 1000 and tolerance >= 0.000001 µm")
-    if effective["alpha_t"] < 1e-6:
-        raise ValueError("alpha_t too small for the grating geometry builder")
-    radius = (effective["taper_L"] + effective["N"] * effective["pitch"] +
-              effective["L_extra"] + effective["wg_width"] /
-              (2 * math.sin(math.radians(effective["alpha_t"] / 2))))
-    if radius > 100000 or effective["N"] * math.sqrt(radius / effective["tolerance"]) > 250000:
-        raise ValueError("Grating exceeds the offline polygon budget")
+    if parent["kind"] == GRATING:
+        _check_polygon_budget(effective)
+    else:
+        # Match the SOI annular sampling bound before allocating polygon arrays.
+        count = math.ceil(effective["target_length"] / effective["pitch"])
+        angle = 2 * math.asin(0.5 * effective["y_span"] / effective["radius"])
+        outer = effective["radius"] + (count + 1) * effective["pitch"] + effective["L_extra"]
+        spacing = max(0.02, math.sqrt(effective["tolerance"]))
+        samples = max(32, min(2048, math.ceil(outer * angle / spacing)))
+        if count > 1000 or (count + 2) * 2 * samples > 250000:
+            raise ValueError("GC-SOI exceeds the offline polygon budget")
     if effective["excitation_type"] == "fiber_mode" and any(k.startswith("gaussian_") for k in params):
         raise ValueError("Gaussian parameters require gaussian_beam excitation")
-    if effective["fill_factors"] and "fill_factor" in params:
-        raise ValueError("Choose fill_factor or fill_factors")
+    factor = "fill_factor" if parent["kind"] == GRATING else "duty_cycle"
+    if effective["fill_factors"] and factor in params:
+        raise ValueError(f"Choose {factor} or fill_factors")
     minima = {
         "waveguide_monitor_span_um": automatic_waveguide_port_span_um(parent),
         "gaussian_input_monitor_span_scale": 1.0,
@@ -43,30 +44,114 @@ def prepare_scene(spec, design):
     for key, floor in minima.items():
         if key in params and params[key] < floor:
             raise ValueError(f"{key} must be at least {floor} for automatic placement")
-    configuration = grating_lumerical_export_settings({})
+
+
+def _check_polygon_budget(effective):
+    # Bound polygon expansion before invoking the native geometry backend.
+    if effective["N"] > 1000 or effective["tolerance"] < 1e-6:
+        raise ValueError("Compiler limits require N <= 1000 and tolerance >= 0.000001 µm")
+    if effective["alpha_t"] < 1e-6:
+        raise ValueError("alpha_t too small for the grating geometry builder")
+    radius = (effective["taper_L"] + effective["N"] * effective["pitch"] +
+              effective["L_extra"] + effective["wg_width"] /
+              (2 * math.sin(math.radians(effective["alpha_t"] / 2))))
+    if radius > 100000 or effective["N"] * math.sqrt(radius / effective["tolerance"]) > 250000:
+        raise ValueError("Grating exceeds the offline polygon budget")
+
+
+def prepare_scene(spec, design):
+    parent, = design.components
+    kind = parent["kind"]
+    effective = parent["params"]
+    check_geometry_inputs([parent])
+    if kind in {GRATING, "GC-SOI"}:
+        _check_grating(parent, spec["components"][0].get("params", {}))
+    configuration = {**DEFAULTS, "dimension": "3D", "resource_mode": "GPU",
+                     "run_after_build": False, **optical_export_settings(parent)}
+    stack = spec["stack"]
+    preset = stack.get("preset") if isinstance(stack, dict) else stack
+    allowed = {configuration.get("stack_preset", TFLN)}
+    if kind == "1x2 MMI":
+        allowed.add(TFLN)
+    if not isinstance(preset, str) or preset not in allowed:
+        raise ValueError(f"{kind} requires a preset from {sorted(allowed)} or its overrides")
     layers = design.material_stack
-    for layer, default in zip(layers, configuration["material_stack"]):
-        layer["mesh_factor"] = default["mesh_factor"]
-    active = {n for row in layers if row["role"] == "geometry" and row["thickness_um"] > 0
-              for n in row["gds_layers"]}
-    if not {effective["layer"], effective["waveguide_layer"]} <= active:
-        raise ValueError("Grating and waveguide layers must map to the active TFLN film")
-    inputs = {k: v for k, v in sim.items() if k not in {"domain", "target", "propagation_direction"}}
+    if kind == GRATING:
+        for layer, default in zip(layers, configuration["material_stack"]):
+            layer["mesh_factor"] = default["mesh_factor"]
+    films = [r for r in layers if r["role"] == "geometry" and r["thickness_um"] > 0]
+    if kind == "GC-SOI":
+        if [effective["slab_layer"], effective["etched_layer"]] != [1, 2]:
+            raise ValueError("GC-SOI requires slab layer 1 and etched layer 2")
+        if (len(films) != 2 or not math.isclose(sum(r["thickness_um"] for r in films), effective["h_total"])
+                or not math.isclose(films[1]["thickness_um"], effective["etch_depth"])):
+            raise ValueError("GC-SOI h_total and etch_depth must match the silicon stack")
+    if kind == LINEAR_SLAB_ETCH_KIND:
+        rib = effective["rib_tfln_thickness"]
+        if (not math.isclose(films[0]["thickness_um"], rib + effective["slab_tfln_thickness"])
+                or not math.isclose(films[0]["etch_depth_um"], rib)):
+            raise ValueError("Linear Slab Etch rib and slab thicknesses must match the stack")
+    inputs = {k: v for k, v in design.simulation.items() if k not in {"domain", "target", "propagation_direction"}}
     inputs.update(spec["wavelength"])
-    configuration.update(inputs, material_stack=layers, project_file="design.fsp")
+    factory = ComponentFactory()
+    factory.next_uid = parent["uid"] + 1
     factory.components.append(parent)
     factory.components.extend(factory.automatic_simulation_companions(parent))
-    return factory.components, configuration, inputs
+    components = factory.components
+    included = lum.available_geometry_layers(components)
+    configuration.update(inputs, stack_preset=preset, material_stack=layers, project_file="design.fsp",
+                         scope_uids=[c["uid"] for c in components], scope_label=kind,
+                         included_layers=[list(pair) for pair in included], include_ports=True)
+    if configuration.get("official_gc_domain"):
+        state = domain_state(components, set(included), layers, {})
+        padding = soi_padding(parent, state, inputs["wavelength_start_um"])
+        configuration.update(domain_padding_um=padding, xy_padding_um=padding["x_min"],
+                             z_padding_um=padding["z_min"])
+    return components, configuration, inputs
 
 
 def checked_payload(components, configuration, inputs):
     payload = lum.simulation_payload(components, configuration)
     for key, value in inputs.items():
         if payload["SETTINGS"].get(key) != value:
-            raise ValueError(f"{key}={value!r} unsupported. Grating exporter uses {payload['SETTINGS'].get(key)!r}")
-    if not payload["GEOMETRY"] or not payload["GRATING_ANALYSIS"]:
+            raise ValueError(f"{key}={value!r} unsupported. Optical exporter uses {payload['SETTINGS'].get(key)!r}")
+    kind = components[0]["kind"]
+    ports = payload["PORTS"]
+    mapped = [p["parent_port_name"] for p in ports if p.get("parent_port_name")]
+    complete = (bool(payload["GEOMETRY"]) and mapped == AUTOMATIC_PORTS[kind]
+                and all(p.get("enabled", True) for p in ports))
+    if kind in {GRATING, "GC-SOI"}:
+        gaussian = components[0]["params"]["excitation_type"] == "gaussian_beam"
+        complete = (complete and payload["GRATING_ANALYSIS"] and len(payload["MONITORS"]) == 2
+                    and len(payload["GAUSSIAN_SOURCES"]) == int(gaussian)
+                    and len(ports) == (1 if gaussian else 2))
+    elif kind == "1x2 MMI":
+        complete = complete and payload["MMI_ANALYSIS"] and len(payload["MONITORS"]) == 2
+    if not complete:
         details = "; ".join(payload["EXPORT_WARNINGS"])
-        raise ValueError("Incomplete grating export" + (f": {details}" if details else ""))
+        device = "grating" if kind == GRATING else kind
+        raise ValueError(f"Incomplete {device} export" + (f": {details}" if details else ""))
+    active = {n for row in payload["MATERIAL_STACK"] if row["role"] == "geometry" and row["thickness_um"] > 0
+              for n in row.get("gds_layers", []) + row.get("slab_gds_layers", [])}
+    exported = {g["layer"] for g in payload["GEOMETRY"]}
+    if not exported & active or (kind in {GRATING, "GC-SOI", LINEAR_SLAB_ETCH_KIND} and exported - active):
+        raise ValueError(f"{kind} layers must map to the active device film")
+    x0, y0, x1, y1 = payload["BOUNDING_BOX_UM"]
+    padding = payload["SETTINGS"]["domain_padding_um"]
+    x0 -= padding["x_min"]
+    x1 += padding["x_max"]
+    y0 -= padding["y_min"]
+    y1 += padding["y_max"]
+    if max(x1 - x0, y1 - y0) >= 1000:
+        payload["EXPORT_WARNINGS"].append(
+            f"Large 3D simulation. Padded geometry spans {x1-x0:g} × {y1-y0:g} µm. "
+            "Review memory and runtime before solving.")
+    for port in ports:
+        if not port.get("parent_port_name"):
+            continue  # An angled fiber axis is referenced to the cladding.
+        x, y = port["center"]
+        if not (x0 - 1e-6 <= x <= x1 + 1e-6 and y0 - 1e-6 <= y <= y1 + 1e-6):
+            raise ValueError(f'{port["name"]} is outside the padded device bounds after placement')
     return payload
 
 
@@ -81,7 +166,7 @@ if __name__ == "__main__":
     from pathlib import Path
 
     parser = argparse.ArgumentParser(allow_abbrev=False, description="Build an FSP, including licensed port-mode calculations.")
-    parser.add_argument("--run", action="store_true", help="Also solve and extract grating measurements")
+    parser.add_argument("--run", action="store_true", help="Also solve and extract supported measurements")
     parser.add_argument("--cpu", action="store_true", help="Solve on CPU instead of GPU")
     options = parser.parse_args()
     SETTINGS["run_after_build"] = options.run
@@ -132,16 +217,34 @@ if INPUT_SPEC.get("report"):
 """
 
 
+_MMI_REPORT = """
+if INPUT_SPEC.get("report"):
+    report = {"sample_nm": float(wavelength_m[target_index]) * 1e9}
+    values = {"output_1_over_input": output_1_over_input,
+              "output_2_over_input": output_2_over_input,
+              "total_output_over_input": total_output_over_input}
+    for name in INPUT_SPEC["report"]:
+        value = float(values[name][target_index])
+        report[name] = value if np.isfinite(value) else None
+    Path(REMOTE_WORK, "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(report)
+"""
+
+
 def compile_driver(spec, payload):
-    source = '''"""Max Layout grating. Edit geometry in the input JSON and recompile.
+    source = '''"""Max Layout optical simulation. Edit geometry in the input JSON and recompile.
 Run without arguments to build and save only. Use --run to solve and measure.
 Requires NumPy and a licensed Lumerical installation with lumapi on sys.path.
+Install Matplotlib for MMI analysis.
 """
 '''
     for key, value in {"INPUT_SPEC": spec, **payload}.items():
         source += f"\n{key} = {pprint.pformat(value, width=112, compact=True, sort_dicts=False)}\n"
-    solve = "\n".join((lum._SWITCH_TO_CPU_ANALYSIS_REMOTE, "save_verified_project()",
-                       lum._GRATING_ANALYSIS_REMOTE, _REPORT))
+    solve = lum._SWITCH_TO_CPU_ANALYSIS_REMOTE + "\nsave_verified_project()\n"
+    if payload["GRATING_ANALYSIS"]:
+        solve += lum._GRATING_ANALYSIS_REMOTE + "\n" + _REPORT
+    elif payload["MMI_ANALYSIS"]:
+        solve += lum._MMI_ANALYSIS_REMOTE + "\n" + _MMI_REPORT
     runtime = "\n".join((lum._BUILD_CELL, lum._REMOTE_RESOURCE_AND_SAVE,
                          _SOLVE, textwrap.indent(solve, "    "), _SAVED))
     source += _DRIVER + textwrap.indent(runtime, "        ") + _CLOSE

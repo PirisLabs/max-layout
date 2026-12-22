@@ -21,7 +21,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "1×2 Multimode Interferometer (MMI)",
@@ -206,7 +206,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Cascaded 1×2 MMI splitter tree",
@@ -417,7 +417,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Waveguide bend with gradually varying curvature.",
@@ -731,7 +731,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "GC-SOI — official Ansys 3D SOI grating coupler",
@@ -866,7 +866,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "TFLN edge coupler with tapered rib and slab.",
@@ -1002,7 +1002,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "MMI device with reference waveguide",
@@ -1135,7 +1135,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Continuous-CPW MZI modulator",
@@ -1190,7 +1190,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Segmented-electrode MZI modulator",
@@ -1609,7 +1609,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Offsets a waveguide laterally between parallel endpoints.",
@@ -1716,7 +1716,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Straight optical waveguide of fixed width.",
@@ -1823,7 +1823,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Transitions between two waveguide widths.",
