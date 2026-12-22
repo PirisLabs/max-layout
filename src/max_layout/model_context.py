@@ -46,6 +46,8 @@ def context(kinds=(), *, stack=None, rf_kind=None, sections=(), directory=ROOT /
         rf = read("simulation/rf.schema.json")
         if rf_kind not in rf["x-defaults-by-kind"]:
             raise ValueError(f"No RF solver for {rf_kind}")
+        result["rf_requirements"] = {key: field["x-evidence"] for key, field in rf["properties"].items()
+                                     if "x-evidence" in field}
         result["rf"] = {"domain": "rf", **rf["x-defaults-by-kind"][rf_kind]}
     for section in sections:
         if section not in ("fdtd", "wavelength", "sweep"):

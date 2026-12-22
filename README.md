@@ -673,16 +673,15 @@ With `--trace`, each `Agent → LLM` line summarizes what goes into that call.
 After the first call, the agent sends the full history and tools again and
 highlights the new results in the trace. Each `LLM → Agent` line explains a
 tool the model chose. Several tools can be requested in a single call. The agent
-sends draft errors back to the model automatically. The example supplies all
-four critical values, so the first question may be a numbered confirmation.
-Use `y` to confirm or `n` to provide a correction. Type `details` at final
+sends draft errors back to the model automatically. A clear request goes directly
+to one consolidated review. Type `details` at final
 review to see the full JSON. At any prompt, Enter repeats the question,
 `pause` saves an unapproved draft and `cancel` exits without saving.
 
 Review the full proposal, material layers, component defaults and warnings
 against your original request. Validation cannot establish that an interpretation
-is correct. Type the exact approval phrase shown on screen to accept that
-revision locally. Enter a correction to continue. Corrections invalidate the old checks. Only a new output directory
+is correct. Use `y` to approve the displayed draft locally, or `n` to send a
+correction. Corrections invalidate the old checks. Only a new output directory
 is accepted. With approval the CLI creates `design.json` and `design.py`.
 Follow the standalone compilation instructions above for licensed execution.
 
@@ -708,13 +707,22 @@ Retries may incur extra cost.
 A terminal is required for review. State critical values explicitly, for
 example `X-cut, propagation +Y, fiber angle 7 degrees, fiber offset -3 um`.
 The agent asks the model for short exact quotes with units, then checks
-them against your request and answers. A matching quote proves only that a
-value was mentioned. The CLI shows the original sentence and asks you to
-confirm each applicable crystal cut, direction, angle and offset separately.
-Type `yes` locally or `no` to send a correction. This repeats on a new revision,
-including for values carried over from a validated `--edit` design.
+them against your request and answers. The generated `x-evidence` rules select fields by solver,
+active material and simulation target. Optical simulations with active lithium
+niobate require crystal cut and propagation direction. Grating targets require
+the beam angle and offset. GC-SOI also requires silicon thickness. RF simulations
+require both frequency endpoints. Layout-only requests skip solver requirements.
 
-Other unmatched or missing quotes appear as local review warnings. Inspect
+Missing evidence and suspected ambiguity or conflicts go back to the model for
+correction or clarification. A newer explicit answer can resolve an earlier
+ambiguity. These language checks are heuristic. Check the sources in the table
+before approving, especially when discussing earlier designs or alternatives.
+Unchanged values may come from an existing input design. Application defaults
+are summarized in the review and listed in `details`.
+
+A single quoted geometry quantity that disagrees with the draft must be
+corrected or clarified. Other unmatched or missing optional quotes appear
+as local review warnings. Inspect
 these before final approval. The model does not receive them as instructions
 to change your design. Physical and schema errors still block export.
 Type `details` for the full JSON and defaults. For an asymmetric wavelength

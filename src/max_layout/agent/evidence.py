@@ -5,7 +5,6 @@ import re
 from ..constants import DEFAULT_COMPONENT_VALUES
 from ..simulation_settings import resolve_stack
 
-CRITICAL = {"tfln_crystal_cut", "propagation_direction", "angle_theta", "fiber_offset"}
 GRATINGS = {"Grating coupler", "GC-SOI"}
 NUMBER = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?"
 LENGTH = r"nm|[uµμ]m|mm|microns?|micromet(?:er|re)s?|nanomet(?:er|re)s?"
@@ -34,6 +33,12 @@ def contains(key, value, unit, quote):
         return bool(re.search(token + r"\b", text))
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return str(value).lower() in text
+    if unit == "GHz":
+        frequencies = re.findall(rf"({NUMBER})\s*ghz\b", text)
+        band = re.search(rf"({NUMBER})\s*(?:ghz)?\s*(?:-|–|to)\s*({NUMBER})\s*ghz\b", text)
+        if band:
+            return same(float(band[1 if key == "frequency_start_ghz" else 2]), value)
+        return len(frequencies) == 1 and same(float(frequencies[0]), value)
     if key in ("wavelength_start_um", "wavelength_stop_um"):
         band = BAND.search(text)
         if band:
@@ -103,9 +108,11 @@ def fields(spec):
         kind = item["kind"]
         params = item.get("params", {})
         keys = list(params)
-        if kind in GRATINGS:
-            keys.extend(k for k in ("angle_theta", "fiber_offset", "wg_width", "N", "pitch", "fill_factor", "alpha_t")
-                        if k not in params and k in DEFAULT_COMPONENT_VALUES[kind])
+        # Show main geometry defaults in the table. Full defaults are in review details.
+        keys.extend(k for k in ("width", "length", "size", "layer", "radius", "coupling_gap",
+                                "signal_width", "ground_width", "gap", "mmi_width", "mmi_length",
+                                "wg_width", "N", "pitch", "fill_factor", "alpha_t")
+                    if k not in params and k in DEFAULT_COMPONENT_VALUES[kind])
         for key in keys:
             value = params[key] if key in params else DEFAULT_COMPONENT_VALUES[kind][key]
             if not isinstance(value, (dict, list)):
@@ -117,13 +124,92 @@ def values(spec):
         yield path.split(".")[-1], value
 
 
+def requirements(spec, validator):
+    """Resolve evidence policies from the same bundle used for validation."""
+    sim = spec.get("simulation", {})
+    domain = sim.get("domain")
+    if not domain:
+        return {}
+    active = {r["material"] for r in resolve_stack(spec.get("stack", [])) if r["thickness_um"] > 0}
+    section = "simulation__rf" if domain == "rf" else "simulation__fdtd"
+    groups = [("simulation", validator.defs[section]["properties"], True)]
+    for index, item in enumerate(spec["components"]):
+        schema = validator.defs["components__" + validator.entries[item["kind"]]["id"]]
+        target = "target" not in sim or sim["target"] == item.get("id")
+        groups.append((f"components[{index}].params", schema["properties"]["params"]["properties"], target))
+    required = {}
+    for prefix, properties, target in groups:
+        for key, definition in properties.items():
+            rule = definition.get("x-evidence")
+            if not rule or rule["domain"] != domain or (rule.get("target") and not target):
+                continue
+            if "active_material" in rule and rule["active_material"] not in active:
+                continue
+            required[f"{prefix}.{key}"] = definition
+    return required
+
+
+# A short quote can omit a qualifier or another value elsewhere in the request.
+# Check the original context as well as the quoted quantity.
+UNCERTAIN = re.compile(
+    r"\b(?:not|never|avoid|don't|don’t|unsure|uncertain|unknown|maybe|perhaps|possibly|"
+    r"either|rather than|instead of|previous(?:ly)?|formerly|old|last|used to|was|might|undecided)\b|"
+    r"\bno\s+(?!rotation|layout rotation|sweep|simulation|solve)\w+|\?", re.I)
+ROLE = {
+    "tfln_crystal_cut": r"\b[xyz][ -]?cut\b|\bcut\s*[:=]?\s*[xyz]\b",
+    "propagation_direction": r"(?<!\w)[+-][xyz]\b|\b[xyz][ -]propagat\w*|\bpropagat\w*\s+(?:along\s+)?[xyz]\b",
+    "angle_theta": rf"\b(?:fiber|fibre|tilt\w*|beam|excitation|angle_theta)\b[^,;.\d]{{0,32}}{NUMBER}\s*(?:°|deg(?:rees?)?)",
+    "fiber_offset": rf"\b(?:offset|shift\w*)\b[^,;.\d+-]{{0,20}}{NUMBER}\s*(?:{LENGTH})\b|{NUMBER}\s*(?:{LENGTH})\s+(?:fiber\s+)?offset\b",
+    "h_total": rf"\b(?:si|silicon)\b[^,;.\d]{{0,20}}{NUMBER}\s*(?:{LENGTH})\b|{NUMBER}\s*(?:{LENGTH})\s+(?:thick\s+)?(?:si|silicon)\b",
+}
+
+
+def uncertainty(key, actual, unit, messages, label, sentence):
+    pattern = ROLE.get(key)
+    # Scope qualifiers to the relevant clause, e.g. "Maybe X-cut, propagation +Y".
+    clauses = []
+    for clause in re.split(r"[,;]|(?<=[.!?])\s+", sentence):
+        # Only split "with" after an actual parameter, never in "do not go with X-cut".
+        first, *rest = re.split(r"\s+with\s+", clause, maxsplit=1, flags=re.I)
+        if rest and any(re.search(role, first, re.I) for role in ROLE.values()):
+            clauses.extend([first, rest[0]])
+        else:
+            clauses.append(clause)
+    relevant = [part for part in clauses if pattern and re.search(pattern, part, re.I)]
+    if any(UNCERTAIN.search(part) for part in relevant or [sentence]):
+        return "The cited context may be negative, historical or uncertain."
+    if not pattern:
+        return ""
+    for origin, text in reversed(messages):
+        mentions = re.findall(pattern, text.replace("−", "-"), re.I)
+        if mentions:
+            if origin != label:
+                return "A later answer mentions this field. Cite that answer or clarify."
+            if any(not contains(key, actual, unit, m) for m in mentions):
+                return "The request or a later answer gives a different value for this field."
+            if any(contains(key, actual, unit, m) for m in re.findall(pattern, sentence, re.I)):
+                return ""
+        if origin == label:
+            # A direct answer may consist solely of the requested quantity.
+            if origin != "request" and not mentions and contains(key, actual, unit, text):
+                return ""
+            break
+    return "The cited value is not clearly associated with this field."
+
+
 def inspect(spec, prompt, answers, baseline, quotes, validator):
     messages = [("request", prompt)] + [
         (f"answer {i}", a.get("answer", a.get("requested_edit", "")))
         for i, a in enumerate(answers, 1)]
     prior = {p: v for p, v, _ in fields(baseline)} if baseline else {}
     rows, issues, warnings = [], [], []
+    required = requirements(spec, validator)
     effective = list(fields(spec))
+    supplied = {path for path, _, implicit in effective if not implicit}
+    for path in sorted(required.keys() - supplied):
+        issues.append(dict(path=path, code="confirmation",
+                           message="Supply this field from the request or ask for clarification."))
+
     kinds = [item["kind"] for item in spec["components"]]
     if re.search(r"\bgrating[ -]coupler\b", prompt, re.I) and not GRATINGS.intersection(kinds):
         warnings.append(dict(path="components", code="verify_value",
@@ -140,23 +226,38 @@ def inspect(spec, prompt, answers, baseline, quotes, validator):
             item = spec["components"][int(component[1])]
             schema = validator.defs["components__" + validator.entries[item["kind"]]["id"]]
             unit = schema["properties"]["params"]["properties"][key].get("x-unit", "")
+        critical = path in required
+        if critical:
+            unit = required[path].get("x-unit", unit)
         quote = quotes.get(path, quotes.get(key, "") if len(spec["components"]) == 1 else "")
-        cited = citation(quote, messages)
-        critical = key in CRITICAL and (not implicit or spec.get("simulation", {}).get("domain") == "optical")
+        cited = next((hit for message in reversed(messages)
+                      if (hit := citation(quote, [message]))), None)
         source = "default" if implicit else "proposal"
         sentence = ""
         if implicit and key == "target_wavelength_um":
             source = "band midpoint"
         if cited and contains(key, actual, unit, quote):
             label, sentence = cited
-            source = f"mention in {label}: {quote}"
-        elif not quote and path in prior and same(prior[path], actual):
+            source = f"{label}: {quote}"
+            if critical:
+                reason = uncertainty(key, actual, unit, messages, label, sentence)
+                if reason:
+                    issues.append(dict(path=path, code="confirmation",
+                                       message=reason + " Ask for an explicit clarification."))
+        elif (not quote and path in prior and same(prior[path], actual)
+              and (not critical or not any(re.search(ROLE.get(key, r"(?!)"), text, re.I)
+                                            for _, text in messages))):
             source = "input design"
             sentence = f"From the supplied input design: {path} = {actual}"
         else:
-            if critical:
+            if critical and path in supplied:
                 issues.append(dict(path=path, code="confirmation",
                                    message="Supply an exact human quote containing this value and units or ask for clarification."))
+            elif (cited and isinstance(actual, (int, float)) and not isinstance(actual, bool)
+                  and not path.startswith("wavelength.") and len(QUANTITY.findall(quote)) == 1):
+                issues.append(dict(path=path, code="confirmation",
+                                   message=f"Proposed {actual} {unit} disagrees with the cited text {quote!r}. "
+                                           "Correct the value or citation. Ask if the intent is unclear."))
             elif quote or not implicit:
                 reason = ("no quote" if not quote else "quote not found in user text" if not cited
                           else f"check value and units against {quote!r}")

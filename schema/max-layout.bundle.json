@@ -3087,6 +3087,10 @@
               "minimum": 0,
               "type": "number",
               "x-confirm-default": true,
+              "x-evidence": {
+                "domain": "optical",
+                "target": true
+              },
               "x-unit": "deg"
             },
             "duty_cycle": {
@@ -3174,6 +3178,10 @@
               "description": "Signed local X distance from the first flare boundary to the fiber bottom center (micrometers).",
               "type": "number",
               "x-confirm-default": true,
+              "x-evidence": {
+                "domain": "optical",
+                "target": true
+              },
               "x-signed": true,
               "x-unit": "um"
             },
@@ -3248,6 +3256,10 @@
               "description": "Total silicon film thickness before etching (micrometers).",
               "exclusiveMinimum": 0,
               "type": "number",
+              "x-evidence": {
+                "domain": "optical",
+                "target": true
+              },
               "x-unit": "um"
             },
             "pitch": {
@@ -3670,6 +3682,10 @@
               "minimum": 0,
               "type": "number",
               "x-confirm-default": true,
+              "x-evidence": {
+                "domain": "optical",
+                "target": true
+              },
               "x-unit": "deg"
             },
             "datatype": {
@@ -3700,6 +3716,10 @@
               "description": "Signed local X distance from the first flare boundary to the fiber bottom center (micrometers).",
               "type": "number",
               "x-confirm-default": true,
+              "x-evidence": {
+                "domain": "optical",
+                "target": true
+              },
               "x-signed": true,
               "x-unit": "um"
             },
@@ -18355,7 +18375,11 @@
             "+Z",
             "-Z"
           ],
-          "x-confirm-default": true
+          "x-confirm-default": true,
+          "x-evidence": {
+            "active_material": "LiNbO3",
+            "domain": "optical"
+          }
         },
         "simulation_time_fs": {
           "default": 10000.0,
@@ -18374,7 +18398,11 @@
             "Y",
             "Z"
           ],
-          "x-confirm-default": true
+          "x-confirm-default": true,
+          "x-evidence": {
+            "active_material": "LiNbO3",
+            "domain": "optical"
+          }
         },
         "tfln_temperature_K": {
           "default": 296.3,
@@ -18422,12 +18450,20 @@
         "frequency_start_ghz": {
           "default": 1.0,
           "exclusiveMinimum": 0,
-          "type": "number"
+          "type": "number",
+          "x-evidence": {
+            "domain": "rf"
+          },
+          "x-unit": "GHz"
         },
         "frequency_stop_ghz": {
           "default": 100.0,
           "exclusiveMinimum": 0,
-          "type": "number"
+          "type": "number",
+          "x-evidence": {
+            "domain": "rf"
+          },
+          "x-unit": "GHz"
         },
         "input_port_inset_um": {
           "default": 0.0,

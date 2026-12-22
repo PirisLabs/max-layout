@@ -40,7 +40,11 @@
         "+Z",
         "-Z"
       ],
-      "x-confirm-default": true
+      "x-confirm-default": true,
+      "x-evidence": {
+        "active_material": "LiNbO3",
+        "domain": "optical"
+      }
     },
     "simulation_time_fs": {
       "default": 10000.0,
@@ -59,7 +63,11 @@
         "Y",
         "Z"
       ],
-      "x-confirm-default": true
+      "x-confirm-default": true,
+      "x-evidence": {
+        "active_material": "LiNbO3",
+        "domain": "optical"
+      }
     },
     "tfln_temperature_K": {
       "default": 296.3,

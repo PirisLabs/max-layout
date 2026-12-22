@@ -26,10 +26,7 @@ def score(case, model):
         observed["frequency_points"] = spec["wavelength"].get("frequency_points", 31)
         return None  # Never approve, even for a perfect match.
 
-    # Observe the proposed spec at the first confirmation and stop without
-    # pretending to be a human who verified any citation.
-    session = Session(model, review=review,
-                      confirm=lambda row: review({"proposed_spec": session.design.spec}))
+    session = Session(model, review=review)
     try:
         session.run(case["prompt"])
     except StopAgent as exc:

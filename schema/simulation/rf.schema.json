@@ -33,12 +33,20 @@
     "frequency_start_ghz": {
       "default": 1.0,
       "exclusiveMinimum": 0,
-      "type": "number"
+      "type": "number",
+      "x-evidence": {
+        "domain": "rf"
+      },
+      "x-unit": "GHz"
     },
     "frequency_stop_ghz": {
       "default": 100.0,
       "exclusiveMinimum": 0,
-      "type": "number"
+      "type": "number",
+      "x-evidence": {
+        "domain": "rf"
+      },
+      "x-unit": "GHz"
     },
     "input_port_inset_um": {
       "default": 0.0,

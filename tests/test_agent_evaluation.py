@@ -54,7 +54,7 @@ def test_reference_discovery_repair_and_artifacts():
          ("get_material_stack", {"preset": "TFLN on SiO2"}),
          ("get_simulation_schema", {"domain": "optical", "kind": "Grating coupler"})],
         validate(bad), validate(EXPECTED), *finish(2))
-    session = Session(model, confirm=lambda row: True, review=accept_reference)
+    session = Session(model, review=accept_reference)
     artifacts = session.run(REQUEST)
     assert session.calls == 6 and session.invalid == 1
     assert json.loads(artifacts["design.json"]) == EXPECTED
@@ -65,7 +65,7 @@ def test_missing_cut_needs_an_answer_before_review():
     incomplete = deepcopy(EXPECTED)
     del incomplete["simulation"]["tfln_crystal_cut"]
     model = Replay(validate(incomplete), [("request_clarification", {"questions": ["What cut?"]})])
-    session = Session(model, confirm=lambda row: True, review=accept_reference)
+    session = Session(model, review=accept_reference)
     with pytest.raises(StopAgent, match="What cut"):
         session.run(REQUEST.replace("X-cut LN", "LN"))
     assert not session.artifacts
@@ -75,7 +75,7 @@ def test_clarification_invalidates_earlier_candidate():
     model = Replay(validate(EXPECTED), [("check_compiler_support", {"revision": 1})],
                    [("request_clarification", {"questions": ["Change the pitch?"]})],
                    [("compile_spec", {"revision": 1})])
-    session = Session(model, limits=Limits(model_calls=4), confirm=lambda row: True, review=accept_reference, ask=lambda q: "Use 820 nm")
+    session = Session(model, limits=Limits(model_calls=4), review=accept_reference, ask=lambda q: "Use 820 nm")
     with pytest.raises(StopAgent, match="budget"):
         session.run(REQUEST)
     assert not session.artifacts
@@ -132,14 +132,14 @@ def test_piris_sdk_to_compiler_offline(monkeypatch):
     monkeypatch.setattr(httpx.Client, "send", serve)
     model = Piris()
     try:
-        results = Session(model, confirm=lambda row: True, review=accept_reference).run(REQUEST)
+        results = Session(model, review=accept_reference).run(REQUEST)
         assert set(results) == {"design.json", "design.py"}
     finally:
         model.close()
 
 
 def test_model_cannot_author_its_own_evidence():
-    session = Session(Replay(validate(EXPECTED), *finish(1)), confirm=lambda row: True, review=accept_reference, limits=Limits(model_calls=3))
+    session = Session(Replay(validate(EXPECTED), *finish(1)), review=accept_reference, limits=Limits(model_calls=3))
     with pytest.raises(StopAgent, match="budget"):
         session.run("A TFLN grating coupler for 1310 nm")
     result = json.loads(session.messages[3]["content"])
@@ -154,7 +154,7 @@ def test_four_confirmation_only_drafts_do_not_use_repairs():
     del spec["simulation"]["tfln_crystal_cut"]
     question = [("request_clarification", {"questions": ["What crystal cut?"]})]
     session = Session(Replay(*([validate(spec)] * 4), question, validate(EXPECTED), *finish(5)),
-                      ask=lambda _: "X-cut", confirm=lambda row: True, review=accept_reference)
+                      ask=lambda _: "X-cut", review=accept_reference)
     session.run(REQUEST.replace("X-cut LN", "LN"))
     assert session.invalid == 0 and session.artifacts
     assert any(r["field"] == "tfln_crystal_cut" and "answer 1" in r["source"]
@@ -163,7 +163,7 @@ def test_four_confirmation_only_drafts_do_not_use_repairs():
 
 @pytest.mark.parametrize("key,value", [("angle_theta", 25), ("fiber_offset", 5000), ("N", 30),
                                        ("wg_width", 1.3), ("etch_depth_um", .35)])
-def test_conflicts_require_confirmation_or_local_warning(key, value):
+def test_quoted_geometry_conflicts_block_review(key, value):
     spec = deepcopy(EXPECTED)
     target = spec["stack"] if key == "etch_depth_um" else spec["components"][0]["params"]
     target[key] = value
@@ -171,12 +171,9 @@ def test_conflicts_require_confirmation_or_local_warning(key, value):
     with pytest.raises(StopAgent, match="budget"):
         session.run(REQUEST)
     result = json.loads(session.messages[-1]["content"])
-    if key in {"angle_theta", "fiber_offset"}:
-        assert not session.design.valid and result["requires_input"]
-    else:
-        assert session.design.valid and not result["issues"] and session.invalid == 0
-        assert not any(w["code"] == "verify_value" for w in result["warnings"])
-        assert any(w["path"].endswith(key) and w["code"] == "verify_value" for w in session.design.warnings)
+    assert not session.design.valid and result["requires_input"]
+    assert any(i["path"].endswith(key) for i in result["issues"])
+    assert session.invalid == 0
 
 
 @pytest.mark.parametrize("key,value", [("wg_width", 12), ("mesh_accuracy", 3)])
@@ -224,35 +221,28 @@ def test_benchmark_reference_values_and_outcomes():
         assert result["passed"], result
 
 
-@pytest.mark.parametrize("sentence", ["Do not use X-cut.", "I am not sure if it is X-cut.",
+@pytest.mark.parametrize("sentence", ["Do not use X-cut.", "Do not go with X-cut.", "I am not sure if it is X-cut.",
                                       "Our last chip was X-cut."])
 def test_a_mention_cannot_authorize_a_cut(sentence):
-    def reject(row):
-        assert row["field"] == "tfln_crystal_cut"
-        assert row["sentence"] == sentence
-        return False
-
-    session = Session(Replay(validate(EXPECTED), *finish(1)), confirm=reject,
+    session = Session(Replay(validate(EXPECTED)), limits=Limits(model_calls=1),
                       review=lambda _: pytest.fail("Final approval must not be offered"))
-    with pytest.raises(StopAgent, match="Cancelled"):
+    with pytest.raises(StopAgent, match="budget"):
         session.run(sentence + " " + REQUEST.replace("X-cut", ""))
-    assert not session.artifacts
+    result = json.loads(session.messages[-1]["content"])
+    assert result["requires_input"] and not session.artifacts
+    assert any(i["path"] == "simulation.tfln_crystal_cut" for i in result["issues"])
 
 
-def test_each_critical_field_needs_local_confirmation():
-    confirmed = []
-
-    def confirm(row):
-        confirmed.append(row["field"])
-        assert row["sentence"] in REQUEST
-        return True
-
-    session = Session(Replay(validate(EXPECTED), *finish(1)), confirm=confirm, review=accept_reference)
+def test_clear_values_receive_one_review():
+    reviews = []
+    session = Session(Replay(validate(EXPECTED), *finish(1)),
+                      review=lambda info: reviews.append(info) or "approve")
     session.run(REQUEST)
-    assert sorted(confirmed) == ["angle_theta", "fiber_offset", "propagation_direction", "tfln_crystal_cut"]
+    assert len(reviews) == 1 and not session.questions
+    assert all(row["source"].startswith("request:") for row in reviews[0]["summary"] if row["critical"])
 
 
-def test_natural_phrasing_and_nonblocking_measurement_warnings():
+def test_natural_phrasing_and_resolution_of_conflicting_measurements():
     prompt = ("A grating coupler for 400 nm thick LN film. X-cut and Y-propagating. "
               "Put the fiber at 7 degrees with fiber offset by 5 um. 400 nm LN 200 nm etch. "
               "The pitch should be 800 nm. Use a taper angle of 28 degrees. "
@@ -265,12 +255,15 @@ def test_natural_phrasing_and_nonblocking_measurement_warnings():
     spec = deepcopy(EXPECTED)
     spec["wavelength"].update(target_wavelength_um=1.31, wavelength_start_um=1.25, wavelength_stop_um=1.35)
     spec["components"][0]["params"].update(pitch=.9, alpha_t=24)
-    session = Session(Replay(validate(spec, quotes), *finish(1)), confirm=lambda _: True,
+    corrected = deepcopy(spec)
+    corrected["components"][0]["params"].update(pitch=.8, alpha_t=28)
+    session = Session(Replay(validate(spec, quotes), validate(corrected, quotes), *finish(2)),
                       review=lambda _: "approve")
     session.run(prompt)
     assert session.invalid == 0
+    issues = json.loads(session.messages[3]["content"])["issues"]
+    assert {i["path"].split(".")[-1] for i in issues} == {"pitch", "alpha_t"}
     warnings = {w["path"].split(".")[-1] for w in session.design.warnings}
-    assert {"pitch", "alpha_t"} <= warnings
     assert not {"ln_thickness_um", "etch_depth_um", "target_wavelength_um", "wavelength_start_um",
                 "wavelength_stop_um", "angle_theta", "fiber_offset"} & warnings
     assert "alpha_t" in [r["field"] for r in session.design.summary]
@@ -287,7 +280,7 @@ def test_forged_quotes_and_clipped_signs_cannot_pass():
 
 
 def test_film_thickness_is_never_an_inferred_wavelength():
-    prompt = "A grating coupler for 400 nm thick LN film. X-cut, propagation +Y, 7 degrees, +5 µm."
+    prompt = "A grating coupler for 400 nm thick LN film. X-cut, propagation +Y, fiber angle 7 degrees, fiber offset +5 µm."
     quotes = dict(QUOTES, ln_thickness_um="400 nm thick LN film")
     for target in (1.31, .4):
         spec = deepcopy(EXPECTED)
@@ -310,3 +303,64 @@ def test_target_outside_the_band_is_a_physical_error():
     spec["wavelength"]["target_wavelength_um"] = 1.55
     assert any(issue["path"] == "wavelength.target_wavelength_um"
                for issue in SpecValidator().issues(spec))
+
+
+@pytest.mark.parametrize("change", [
+    "Use Z-cut instead.", "Use a fiber offset of 6 um.", "Fiber angle 10 degrees.",
+    "Propagation +Z.", "Maybe X-cut.", "Do not use X-cut.",
+])
+def test_conflicting_request_cannot_be_cherry_picked(change):
+    session = Session(Replay(validate(EXPECTED)), limits=Limits(model_calls=1))
+    with pytest.raises(StopAgent, match="budget"):
+        session.run(REQUEST + " " + change)
+    assert not session.design.valid
+    assert json.loads(session.messages[-1]["content"])["requires_input"]
+
+
+def test_clarification_supersedes_uncertain_mention():
+    question = [("request_clarification", {"questions": ["Which cut should I use?"]})]
+    session = Session(Replay(validate(EXPECTED), question, validate(EXPECTED), *finish(2)),
+                      ask=lambda _: "X-cut", review=accept_reference)
+    session.run(REQUEST.replace("Use X-cut", "Maybe X-cut"))
+    assert session.artifacts and session.questions == 1
+    assert session.invalid == 0
+
+
+def test_unlabeled_geometry_cannot_supply_beam_settings():
+    session = Session(Replay(validate(EXPECTED)), limits=Limits(model_calls=1))
+    with pytest.raises(StopAgent, match="budget"):
+        session.run("X-cut, +Y. Taper angle 7 degrees. BOX +5 µm.")
+    assert {issue["path"].split(".")[-1] for issue in
+            json.loads(session.messages[-1]["content"])["issues"]} == {"angle_theta", "fiber_offset"}
+
+
+@pytest.mark.parametrize("kind,domain,preset,keys", [
+    ("Grating coupler", None, None, set()),
+    ("Cross mark", None, None, set()),
+    ("Straight", "optical", "Al2O3 on SiO2", set()),
+    ("1x2 MMI", "optical", "TFLN on SiO2", {"tfln_crystal_cut", "propagation_direction"}),
+    ("GC-SOI", "optical", "SOI", {"angle_theta", "fiber_offset", "h_total"}),
+    ("CPW", "rf", None, {"frequency_start_ghz", "frequency_stop_ghz"}),
+])
+def test_required_fields_follow_target_material_and_domain(kind, domain, preset, keys):
+    from max_layout.agent.evidence import requirements
+    spec = {"components": [{"kind": kind, "id": "target"}, {"kind": "Grating coupler", "id": "other"}]}
+    if domain:
+        spec["simulation"] = {"domain": domain, "target": "target"}
+    if preset:
+        spec["stack"] = preset
+    required = requirements(spec, Session(None).design.validator)
+    assert {path.split(".")[-1] for path in required} == keys
+    assert not any("components[1]" in path for path in required)
+
+
+def test_rf_range_is_required_and_can_be_cited_as_one_band():
+    spec = {"spec_version": 1, "components": [{"kind": "CPW"}], "simulation": {"domain": "rf"}}
+    complete = deepcopy(spec)
+    complete["simulation"].update(frequency_start_ghz=1, frequency_stop_ghz=67)
+    quotes = {key: "1 to 67 GHz" for key in ("frequency_start_ghz", "frequency_stop_ghz")}
+    session = Session(Replay(validate(spec, {}), validate(complete, quotes),
+                             [("save_spec", {"revision": 2})]), json_only=True, review=lambda _: "approve")
+    session.run("CPW from 1 to 67 GHz")
+    assert json.loads(session.messages[3]["content"])["requires_input"]
+    assert session.artifacts

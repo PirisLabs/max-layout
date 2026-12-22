@@ -58,6 +58,10 @@
           "minimum": 0,
           "type": "number",
           "x-confirm-default": true,
+          "x-evidence": {
+            "domain": "optical",
+            "target": true
+          },
           "x-unit": "deg"
         },
         "datatype": {
@@ -88,6 +92,10 @@
           "description": "Signed local X distance from the first flare boundary to the fiber bottom center (micrometers).",
           "type": "number",
           "x-confirm-default": true,
+          "x-evidence": {
+            "domain": "optical",
+            "target": true
+          },
           "x-signed": true,
           "x-unit": "um"
         },

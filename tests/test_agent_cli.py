@@ -31,14 +31,14 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     target = tmp_path / "result"
     args = ["--prompt", "TFLN grating, X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um", "-o", str(target), "--trace"]
-    monkeypatch.setattr("builtins.input", lambda q: "yes" if "yes to confirm" in q else "approve 2")
+    monkeypatch.setattr("builtins.input", lambda q: "approve 2")
     assert cli.main(args) == 2 and not target.exists()
-    replies = iter(["", " ", "y", "yes", "Y", "y", "", "approve 1"])
+    replies = iter(["", " ", "", "y"])
     monkeypatch.setattr("builtins.input", lambda q: next(replies))
     assert cli.main(args) == 0
     output = capsys.readouterr()
     assert output.out.count("No answer received") == 3
-    assert "Confirm 1 of 4" in output.out and "Final review" in output.out
+    assert "Confirm 1 of 4" not in output.out and "Final review" in output.out
     assert "[Call 1]" in output.err and "Python check passed" in output.err
     assert "Agent → LLM   Instructions, your request" in output.err
     assert "LLM → Agent   Check the proposed JSON" in output.err
@@ -81,7 +81,7 @@ def test_failure_checkpoint_revalidates_on_resume(tmp_path, monkeypatch, capsys)
 
     monkeypatch.setattr(cli, "Piris", Model)
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
-    monkeypatch.setattr("builtins.input", lambda q: "yes" if "yes to confirm" in q else "approve 1")
+    monkeypatch.setattr("builtins.input", lambda q: "approve 1")
     target = tmp_path / "result"
     assert cli.main(["--prompt", prompt, "--json-only", "-o", str(target)]) == 2
     assert not target.exists()
@@ -124,3 +124,16 @@ def test_trace_groups_new_results_without_reprinting_replies():
     assert cli.outgoing(session) == "History and tools plus layer definitions, your correction"
     session.messages.append({"role": "user"})
     assert "text-only reply" in cli.outgoing(session)
+
+
+def test_consolidated_review_labels_beam_and_handles_a_correction(monkeypatch, capsys):
+    replies = iter(["details", "n", "Change the tilt to 8 degrees"])
+    monkeypatch.setattr("builtins.input", lambda q: next(replies))
+    info = dict(revision=1, proposed_spec={"components": [
+        {"kind": "Grating coupler", "params": {"excitation_type": "gaussian_beam"}}]},
+        component_defaults=[{"pitch": 0.8}], warnings=[], summary=[
+            dict(path="components[0].params.angle_theta", field="angle_theta",
+                 value=7, unit="deg", source="request: tilt 7 degrees")])
+    assert "Change the tilt" in cli.review(info)
+    output = capsys.readouterr().out
+    assert "Beam angle" in output and "7°" in output and '"pitch": 0.8' in output

@@ -62,6 +62,9 @@ def parameter(kind, name, spec):
     metadata.annotate(kind, name, result)
     if kind in {"Grating coupler", "GC-SOI"} and name in {"angle_theta", "fiber_offset"}:
         result["x-confirm-default"] = True
+        result["x-evidence"] = {"domain": "optical", "target": True}
+    if kind == "GC-SOI" and name == "h_total":
+        result["x-evidence"] = {"domain": "optical", "target": True}
     return result
 
 
@@ -211,6 +214,8 @@ def rf_schema():
             definition["exclusiveMinimum"] = 0
         if key in {"metal_conductivity_s_per_m", "substrate_loss_tangent"}:
             definition["minimum"] = 0
+    for key in ("frequency_start_ghz", "frequency_stop_ghz"):
+        fields[key].update({"x-unit": "GHz", "x-evidence": {"domain": "rf"}})
     fields["frequency_points"].update(minimum=2, maximum=10001)
     for key in ("pml_layers", "build_cpu_threads"):
         fields[key]["minimum"] = 1
@@ -264,7 +269,11 @@ def simulation_schemas():
                                   "dt_stability_factor", "tfln_temperature_K")},
         **{k: {"enum": v, "default": settings.DEFAULTS[k]} for k, v in settings.OPTIONS.items()},
     }, "domain")
-    fdtd["properties"]["tfln_crystal_cut"]["x-confirm-default"] = True
+    for name in ("tfln_crystal_cut", "propagation_direction"):
+        fdtd["properties"][name].update({
+            "x-confirm-default": True,
+            "x-evidence": {"domain": "optical", "active_material": "LiNbO3"},
+        })
     axis = obj({"parameter": TEXT,
                 "values": {**array(NUMBER, 2), "uniqueItems": True,
                            "maxItems": settings.LUMERICAL_SWEEP_MAX_RUNS},

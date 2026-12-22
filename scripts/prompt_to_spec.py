@@ -18,6 +18,9 @@ LABELS = {
     "propagation_direction": "Propagation direction",
     "angle_theta": "Fiber angle",
     "fiber_offset": "Fiber offset",
+    "h_total": "Silicon thickness",
+    "frequency_start_ghz": "Start frequency",
+    "frequency_stop_ghz": "Stop frequency",
     "ln_thickness_um": "LN thickness",
     "box_thickness_um": "BOX thickness",
     "etch_depth_um": "Etch depth",
@@ -45,7 +48,7 @@ def quantity(row):
     if row["field"] == "tfln_crystal_cut" and value in ("X", "Y", "Z"):
         return f"{value}-cut"
     number = f"{value:.9g}" if isinstance(value, (int, float)) else display(value)
-    unit = {"deg": "°", "um": " µm"}.get(row["unit"], "")
+    unit = {"deg": "°", "um": " µm", "GHz": " GHz"}.get(row["unit"], "")
     return number + unit
 
 
@@ -162,28 +165,26 @@ def ask(questions):
     return read_reply("Reply with field names and units > ")
 
 
-def confirm(row):
-    print(f"\nConfirm {row['index']} of {row['total']}  ·  {label(row)}")
-    print(f"  Context  “{display(row['sentence'])}”")
-    print(f"  Use {quantity(row)} for this design?")
-    while True:
-        answer = read_reply("  Type yes to confirm locally or no to correct [y/n] > ").lower()
-        if answer in ("yes", "y"):
-            return True
-        if answer in ("no", "n"):
-            return read_reply(f"  Send the model your correction for {label(row)} > ")
-        print("  Please enter yes, no, pause or cancel.")
-
-
 def review(info):
     print(f"\nFinal review  ·  Draft {info['revision']}")
     spec = info["proposed_spec"]
     print("Components  " + ", ".join(display(item["kind"]) for item in spec["components"]))
-    print("Check the proposed values and their sources before saving.")
+    print("Required inputs resolved. Check the values and sources before saving.")
+    for index, (item, defaults) in enumerate(zip(spec["components"], info["component_defaults"])):
+        if defaults:
+            print(f"  {display(item.get('id', index))} uses {len(defaults)} component defaults. Type details to inspect them.")
     print(f"{'Field':<24} {'Value':<15} Source")
     for row in info["summary"]:
-        source = "confirmed locally" if row["critical"] else row["source"]
-        print(f"{label(row):<24} {quantity(row):<15} {display(source)}")
+        source = row["source"]
+        name = label(row)
+        if row["path"].startswith("components["):
+            index = int(row["path"].split("]")[0].split("[")[1])
+            item = spec["components"][index]
+            if item.get("params", {}).get("excitation_type") == "gaussian_beam":
+                name = name.replace("Fiber angle", "Beam angle").replace("Fiber offset", "Beam offset")
+            if len(spec["components"]) > 1:
+                name = display(item.get("id", index)) + " " + name
+        print(f"{name:<24} {quantity(row):<15} {display(source)}")
     print("Simulation", pretty(spec.get("simulation", {}).get("domain", "layout only")))
     print("Reports", ", ".join(spec.get("report", [])) or "none")
     if not info["summary"]:
@@ -196,12 +197,14 @@ def review(info):
         print("\n".join(info["changes"]))
     while True:
         action = "approve " + str(info["revision"])
-        answer = read_reply(f"Type '{action}' to save, 'details' for JSON, or enter a correction > ")
+        answer = read_reply(f"Approve draft {info['revision']}? [y/n] or details > ")
         if answer != "details":
             break
         print(pretty({k: v for k, v in info.items() if k != "summary"}))
-    if answer == action:
+    if answer == action or answer.lower() in ("yes", "y"):
         return "approve"
+    if answer.lower() in ("n", "no"):
+        return "Correction: " + read_reply("Send the model your correction > ")
     if answer.lower().startswith("approve"):
         raise StopAgent("Approval did not match this revision")
     return answer
@@ -281,7 +284,7 @@ def main(argv=None):
         with closing(Piris()) as model:
             print(f"Model {model.model} at {model.host} receives your request, optional input design, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
-            session = Session(model, ask=ask, review=review, confirm=confirm, json_only=args.json_only, limits=limits)
+            session = Session(model, ask=ask, review=review, json_only=args.json_only, limits=limits)
             session.progress = lambda event, data: progress(args.trace, event, data, session)
             print("You’ll review the design before saving. At any prompt, pause saves a draft "
                   "and cancel exits without saving.", file=sys.stderr)
