@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Changes direction while routing a coplanar waveguide.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "CPW bend"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "R_eff": {
+          "default": 500.0,
+          "description": "Radius of the signal trace centerline through the bend (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "bend_angle_deg": {
+          "default": 90.0,
+          "description": "Signed change in propagation direction across the bend (degrees).",
+          "maximum": 180,
+          "minimum": -180,
+          "not": {
+            "const": 0
+          },
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gap": {
+          "default": 3.0,
+          "description": "Edge-to-edge spacing between signal and ground conductors (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ground_width": {
+          "default": 130.0,
+          "description": "Width of each RF ground trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 4,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "points": {
+          "default": 161,
+          "description": "Number of geometry samples used to approximate a curve or outline (count).",
+          "minimum": 3,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "signal_width": {
+          "default": 130.0,
+          "description": "Width of the RF signal trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "CPW bend",
+  "type": "object"
+}

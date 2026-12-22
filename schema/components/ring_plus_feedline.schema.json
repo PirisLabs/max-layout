@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Circular resonator coupled to a bus waveguide.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Ring + feedline"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "Lc": {
+          "default": 3000.0,
+          "description": "Length of the straight coupling section alongside the resonator (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "N": {
+          "default": 30,
+          "description": "Number of grating periods (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "add_grating_couplers": {
+          "default": true,
+          "description": "Add grating couplers in the layout.",
+          "type": "boolean"
+        },
+        "add_output_s_bend": {
+          "default": false,
+          "description": "Add output S bend in the layout.",
+          "type": "boolean"
+        },
+        "alpha_t": {
+          "default": 25.0,
+          "description": "Full opening angle of the focusing grating taper at its focus (degrees).",
+          "exclusiveMaximum": 180,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "coupling_gap": {
+          "default": 0.3,
+          "description": "Edge-to-edge clearance between the resonator and bus waveguide (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "fill_factor": {
+          "default": 0.57,
+          "description": "Fraction of each grating period occupied by a tooth (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gc_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 2,
+          "description": "GDS layer number for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_tolerance": {
+          "default": 0.0005,
+          "description": "Attached grating — Geometric approximation tolerance for curved polygon boundaries (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_wg_length": {
+          "default": 20.0,
+          "description": "Attached grating — Length of the straight access waveguide before the taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "input_s_bend_direction": {
+          "default": "up",
+          "description": "Direction of the input S bend displacement.",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "input_straight_length": {
+          "default": 50.0,
+          "description": "Straight feedline length before the first S-bend, zero to omit (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "offset": {
+          "default": 50.0,
+          "description": "Signed transverse displacement between the ends of the S-bend (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "output_s_bend_direction": {
+          "default": "down",
+          "description": "Direction of the output S bend displacement.",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "output_straight_length": {
+          "default": 50.0,
+          "description": "Straight feedline length following the coupling region or final S-bend (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch": {
+          "default": 0.75,
+          "description": "Grating period measured between consecutive teeth (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "resonator_count": {
+          "default": 1,
+          "description": "Number of resonators placed along the bus waveguide (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "resonator_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the resonator geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "resonator_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the resonator geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "resonator_side": {
+          "default": "upper",
+          "description": "Side of the feedline on which to place the resonator.",
+          "enum": [
+            "upper",
+            "lower"
+          ],
+          "type": "string"
+        },
+        "resonator_spacing": {
+          "default": 120.0,
+          "description": "Center-to-center distance between resonators along the bus (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ring_radius": {
+          "default": 200.0,
+          "description": "Radius of the ring (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ring_width": {
+          "default": 1.2,
+          "description": "Width of the ring (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "s_bend_length": {
+          "default": 80.0,
+          "description": "Length of the S bend (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_L": {
+          "default": 22.0,
+          "description": "Distance from the grating focus to the outer edge of the input flare (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "tolerance": {
+          "default": 0.001,
+          "description": "Geometric approximation tolerance for curved polygon boundaries (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "wg_width": {
+          "default": 1.2,
+          "description": "Transverse width of the access waveguide (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Ring + feedline",
+  "type": "object"
+}

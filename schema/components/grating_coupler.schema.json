@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Couples light between a fiber and an on-chip waveguide.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Grating coupler"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "L_extra": {
+          "default": 10.0,
+          "description": "Solid extension beyond the final grating period, zero to omit (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "N": {
+          "default": 30,
+          "description": "Number of grating periods (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "alpha_t": {
+          "default": 25.0,
+          "description": "Full opening angle of the focusing grating taper at its focus (degrees).",
+          "exclusiveMaximum": 180,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "angle_theta": {
+          "default": 7.0,
+          "description": "Fiber or beam tilt from the surface normal, shared with the measurement plane (degrees).",
+          "exclusiveMaximum": 90,
+          "minimum": 0,
+          "type": "number",
+          "x-confirm-default": true,
+          "x-unit": "deg"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "excitation_type": {
+          "default": "fiber_mode",
+          "description": "Choose fiber eigenmode injection or a Gaussian beam source.",
+          "enum": [
+            "fiber_mode",
+            "gaussian_beam"
+          ],
+          "type": "string"
+        },
+        "fdtd_port_offset_from_waveguide_end_um": {
+          "default": 2.0,
+          "description": "Inset of the mode port from the waveguide end (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "fiber_offset": {
+          "default": 5.0,
+          "description": "Signed local X distance from the first flare boundary to the fiber bottom center (micrometers).",
+          "type": "number",
+          "x-confirm-default": true,
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "fiber_power_monitor_below_source_um": {
+          "default": 0.1,
+          "description": "Separation between the source and passive fiber power monitor (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "fill_factor": {
+          "default": 0.5,
+          "description": "Fraction of each grating period occupied by a tooth (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "fill_factors": {
+          "default": "",
+          "description": "Per-tooth fractions strictly between 0 and 1. Leave empty for the scalar setting, or supply a comma-separated list in tooth order or linspace(start,stop,N).",
+          "examples": [
+            "",
+            "linspace(0.4,0.6,N)",
+            "0.4,0.5,0.6"
+          ],
+          "type": "string"
+        },
+        "gaussian_distance_from_waist_um": {
+          "default": 0.0,
+          "description": "Signed axial distance between the source and beam waist (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "gaussian_input_monitor_span_scale": {
+          "default": 1.2,
+          "description": "Input power monitor span relative to the Gaussian source span (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gaussian_multifrequency_points": {
+          "default": 5,
+          "description": "Frequencies used to calculate the Gaussian source profile (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "gaussian_source_depth_in_cladding_um": {
+          "default": 0.1,
+          "description": "Depth of the beam source below the cladding surface (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gaussian_source_span_um": {
+          "default": 20.0,
+          "description": "Span of the gaussian source (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gaussian_waist_radius_um": {
+          "default": 4.5,
+          "description": "Radius of the gaussian waist (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 2,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "pitch": {
+          "default": 0.8,
+          "description": "Grating period measured between consecutive teeth (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_L": {
+          "default": 22.0,
+          "description": "Distance from the grating focus to the outer edge of the input flare (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "tolerance": {
+          "default": 0.0005,
+          "description": "Geometric approximation tolerance for curved polygon boundaries (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "tooth_shape": {
+          "default": "curved",
+          "description": "Choose focusing arcs or straight rectangular grating teeth.",
+          "enum": [
+            "curved",
+            "rectangular"
+          ],
+          "type": "string"
+        },
+        "waveguide_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the waveguide geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "waveguide_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the waveguide geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "waveguide_mode_search_count": {
+          "default": 20,
+          "description": "Number of trial eigenmodes the solver searches to identify the guided waveguide mode (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "waveguide_monitor_span_um": {
+          "default": 3.0,
+          "description": "Span of the waveguide monitor (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "waveguide_neff_tolerance": {
+          "default": 0.3,
+          "description": "Effective index tolerance used to select the waveguide mode (dimensionless).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "waveguide_total_power_before_mode_um": {
+          "default": 1.0,
+          "description": "Offset of the total power monitor upstream of the mode plane (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "wg_length": {
+          "default": 5.0,
+          "description": "Length of the straight access waveguide before the taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "wg_width": {
+          "default": 1.2,
+          "description": "Transverse width of the access waveguide (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Grating coupler",
+  "type": "object"
+}

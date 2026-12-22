@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "4-inch (100 mm) wafer outline with primary flat and 3-inch boundary",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "4-inch wafer outline"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "diameter": {
+          "default": 100000.0,
+          "description": "Wafer diameter before cutting the flat (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "filled": {
+          "default": 0,
+          "description": "Draw a solid mark instead of an outline (0 or 1).",
+          "enum": [
+            0,
+            1
+          ],
+          "type": "integer",
+          "x-unit": "flag"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 100,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "line_width": {
+          "default": 100.0,
+          "description": "Width of the line (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "points": {
+          "default": 720,
+          "description": "Number of geometry samples used to approximate a curve or outline (count).",
+          "minimum": 3,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "primary_flat_length": {
+          "default": 32500.0,
+          "description": "Length of the primary flat (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "show_3_inch_boundary": {
+          "default": true,
+          "description": "Display three inch boundary in the layout.",
+          "type": "boolean"
+        },
+        "three_inch_boundary_diameter": {
+          "default": 76200.0,
+          "description": "Diameter of the three inch boundary (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "three_inch_boundary_line_width": {
+          "default": 100.0,
+          "description": "Width of the three inch boundary line (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "4-inch wafer outline",
+  "type": "object"
+}

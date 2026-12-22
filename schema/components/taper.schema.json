@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Transitions between two waveguide widths.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Taper"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "length": {
+          "default": 30.0,
+          "description": "Longitudinal extent along the local propagation axis (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "width_end": {
+          "default": 2.5,
+          "description": "Waveguide width at the taper output (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "width_start": {
+          "default": 1.2,
+          "description": "Waveguide width at the taper input (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Taper",
+  "type": "object"
+}

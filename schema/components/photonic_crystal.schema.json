@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Patterned hole lattice with configurable defects.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Photonic crystal"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "default": 120,
+          "description": "Number of lattice sites along each row (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "defect_rows": {
+          "default": 1,
+          "description": "Number of hole rows removed to form the line defect (count).",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "device_type": {
+          "default": "bulk crystal",
+          "description": "Choose a bulk photonic crystal or a line defect.",
+          "enum": [
+            "bulk crystal",
+            "line-defect waveguide"
+          ],
+          "type": "string"
+        },
+        "hole_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the hole geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "hole_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 3,
+          "description": "GDS layer number for the hole geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "hole_radius_x": {
+          "default": 0.12,
+          "description": "Hole semi-axis along the local X direction (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "hole_radius_y": {
+          "default": 0.12,
+          "description": "Hole semi-axis along the local Y direction (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "hole_shape": {
+          "default": "circular",
+          "description": "Choose circular or elliptical lattice openings.",
+          "enum": [
+            "circular",
+            "elliptical"
+          ],
+          "type": "string"
+        },
+        "lattice": {
+          "default": "triangular",
+          "description": "Arrangement of holes in the photonic crystal.",
+          "enum": [
+            "triangular",
+            "square"
+          ],
+          "type": "string"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "length": {
+          "default": 50.0,
+          "description": "Longitudinal extent of the photonic crystal slab (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "mask_tone": {
+          "default": "negative: slab minus holes",
+          "description": "Choose hole polygons or a slab with the holes subtracted.",
+          "enum": [
+            "positive: holes only",
+            "negative: slab minus holes"
+          ],
+          "type": "string"
+        },
+        "pitch_x": {
+          "default": 0.42,
+          "description": "Horizontal spacing between lattice sites (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch_y": {
+          "default": 0.3637306696,
+          "description": "Vertical spacing between lattice rows (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "points": {
+          "default": 48,
+          "description": "Number of geometry samples used to approximate a curve or outline (count).",
+          "minimum": 3,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "rows": {
+          "default": 24,
+          "description": "Number of lattice rows along the transverse axis (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "slab_shape": {
+          "default": "rectangle",
+          "description": "Boundary shape of the patterned slab.",
+          "enum": [
+            "rectangle",
+            "ellipse",
+            "hexagon"
+          ],
+          "type": "string"
+        },
+        "width": {
+          "default": 20.0,
+          "description": "Transverse extent of the photonic crystal slab (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Photonic crystal",
+  "type": "object"
+}

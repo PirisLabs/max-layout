@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Ansys standard FDTD port — fiber axis",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Fiber-axis FDTD port"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "align to fiber axis": {
+          "default": true,
+          "description": "Rotate the plane with the modeled fiber.",
+          "type": "boolean"
+        },
+        "angle phi": {
+          "default": 0.0,
+          "description": "Azimuth of the excitation about the surface normal (degrees).",
+          "maximum": 360,
+          "minimum": -360,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "angle theta": {
+          "default": 7.0,
+          "description": "Polar tilt of the excitation axis (degrees).",
+          "exclusiveMaximum": 90,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "candidate mode numbers": {
+          "default": [
+            1,
+            2,
+            3
+          ],
+          "description": "List of candidate solver mode indices for fiber polarization selection.",
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "dir": {
+          "default": "Bidirectional",
+          "description": "Wave propagation direction relative to the port plane.",
+          "enum": [
+            "Bidirectional",
+            "Forward",
+            "Backward"
+          ],
+          "type": "string"
+        },
+        "distance_um": {
+          "default": 0.0,
+          "description": "Signed displacement of the sampling plane from its reference (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "loc": {
+          "default": 0.5,
+          "description": "Normalized location along the selected boundary (dimensionless).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "minimum local TE fraction": {
+          "default": 0.8,
+          "description": "Minimum transverse-electric power fraction for mode selection (dimensionless).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "mode": {
+          "default": "user select",
+          "description": "Guided mode selection rule for excitation or measurement.",
+          "type": "string"
+        },
+        "mode degeneracy tolerance": {
+          "default": 0.01,
+          "description": "Effective index difference allowed for a near-degenerate mode pair (dimensionless).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "mode number": {
+          "default": 0,
+          "description": "Solver mode index, with zero selecting automatic mode selection (index).",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "name": {
+          "default": "opt_1",
+          "description": "Object name used to reference it in the solver.",
+          "type": "string"
+        },
+        "order": {
+          "default": 1,
+          "description": "Ordering index of the simulation port or monitor (index).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "plane normal": {
+          "default": "Z",
+          "description": "Coordinate axis perpendicular to the sampling plane.",
+          "enum": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "type": "string"
+        },
+        "polarization": {
+          "default": "local TE",
+          "description": "Polarization of the excitation field.",
+          "type": "string"
+        },
+        "port geometry": {
+          "default": "surface",
+          "description": "Shape of the solver port region.",
+          "enum": [
+            "line",
+            "surface"
+          ],
+          "type": "string"
+        },
+        "pos": {
+          "default": "Top",
+          "description": "Boundary on which to place the port.",
+          "enum": [
+            "Left",
+            "Right",
+            "Top",
+            "Bottom"
+          ],
+          "type": "string"
+        },
+        "rotation offset_um": {
+          "default": 4.420244193,
+          "description": "Offset of the fiber port rotation pivot (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "span_um": {
+          "default": 20.0,
+          "description": "Transverse extent of the port or monitor plane (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "z reference": {
+          "default": "top of stack",
+          "description": "Stack surface used as the vertical placement datum.",
+          "enum": [
+            "top of SiO2 cladding",
+            "top of stack",
+            "device top"
+          ],
+          "type": "string"
+        },
+        "z_span_um": {
+          "default": 0.0,
+          "description": "Span of the Z (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "parent": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Fiber-axis FDTD port",
+  "type": "object"
+}

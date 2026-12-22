@@ -1,0 +1,1604 @@
+{
+  "description": "Ready indicates built-in setup only. Manual ports require verification. RF uses rf_solver. A null sweep capability requires case-specific validation.",
+  "entries": [
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "left_external",
+          "upper_right",
+          "lower_right"
+        ],
+        "optimization": true,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "1×2 Multimode Interferometer (MMI)",
+      "id": "mmi_1x2",
+      "kind": "1x2 MMI",
+      "review_status": "draft",
+      "schema": "components/mmi_1x2.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "4-inch (100 mm) wafer outline with primary flat and 3-inch boundary",
+      "id": "4_inch_wafer_outline",
+      "kind": "4-inch wafer outline",
+      "review_status": "draft",
+      "schema": "components/4_inch_wafer_outline.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Polygon geometry produced by a Boolean operation.",
+      "id": "boolean_geometry",
+      "kind": "Boolean geometry",
+      "review_status": "draft",
+      "schema": "components/boolean_geometry.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": "fde",
+        "status": "ready",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Uniform coplanar waveguide transmission line.",
+      "id": "cpw",
+      "kind": "CPW",
+      "review_status": "draft",
+      "schema": "components/cpw.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": "fdtd",
+        "status": "needs_ports",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Changes direction while routing a coplanar waveguide.",
+      "id": "cpw_bend",
+      "kind": "CPW bend",
+      "review_status": "draft",
+      "schema": "components/cpw_bend.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": "fdtd",
+        "status": "needs_ports",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Open-circuit coplanar waveguide termination.",
+      "id": "cpw_open",
+      "kind": "CPW open",
+      "review_status": "draft",
+      "schema": "components/cpw_open.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": "fdtd",
+        "status": "needs_ports",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Short-circuit coplanar waveguide termination.",
+      "id": "cpw_short",
+      "kind": "CPW short",
+      "review_status": "draft",
+      "schema": "components/cpw_short.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "input",
+          "output"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Cascaded 1×2 MMI splitter tree",
+      "id": "cascaded_mmi",
+      "kind": "Cascaded MMI",
+      "review_status": "draft",
+      "schema": "components/cascaded_mmi.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Groups alignment marks for chip registration.",
+      "id": "chip_marker_block",
+      "kind": "Chip marker block",
+      "review_status": "draft",
+      "schema": "components/chip_marker_block.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Defines the chip boundary.",
+      "id": "chip_outline",
+      "kind": "Chip outline",
+      "review_status": "draft",
+      "schema": "components/chip_outline.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Cross alignment mark surrounded by squares.",
+      "id": "cross_plus_squares_mark",
+      "kind": "Cross + squares mark",
+      "review_status": "draft",
+      "schema": "components/cross_plus_squares_mark.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Cross-shaped alignment fiducial.",
+      "id": "cross_mark",
+      "kind": "Cross mark",
+      "review_status": "draft",
+      "schema": "components/cross_mark.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Dual-ring resonator sweep block",
+      "id": "double_ring_test_block",
+      "kind": "Double-ring test block",
+      "review_status": "draft",
+      "schema": "components/double_ring_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Plans overlapping electron-beam write fields.",
+      "id": "e_beam_multipass",
+      "kind": "E-beam multipass",
+      "review_status": "draft",
+      "schema": "components/e_beam_multipass.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Optical resonator following an elliptical path.",
+      "id": "elliptical_ring",
+      "kind": "Elliptical ring",
+      "review_status": "draft",
+      "schema": "components/elliptical_ring.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "start",
+          "end"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Waveguide bend with gradually varying curvature.",
+      "id": "euler_bend",
+      "kind": "Euler bend",
+      "review_status": "draft",
+      "schema": "components/euler_bend.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Racetrack resonator with Euler bends.",
+      "id": "euler_racetrack",
+      "kind": "Euler racetrack",
+      "review_status": "draft",
+      "schema": "components/euler_racetrack.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Euler racetrack with dual-slot RF electrode",
+      "id": "euler_racetrack_plus_dual_slot_lumped_electrode",
+      "kind": "Euler racetrack + dual-slot lumped electrode",
+      "review_status": "draft",
+      "schema": "components/euler_racetrack_plus_dual_slot_lumped_electrode.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Couples a chip facet to a waveguide using an exponential taper and slab.",
+      "id": "exponential_edge_coupler",
+      "kind": "Exponential edge coupler",
+      "review_status": "draft",
+      "schema": "components/exponential_edge_coupler.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Exponential pair + straight feed",
+      "id": "exponential_edge_coupler_pair_plus_feed",
+      "kind": "Exponential edge coupler pair + feed",
+      "review_status": "draft",
+      "schema": "components/exponential_edge_coupler_pair_plus_feed.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Ansys standard FDTD port — waveguide",
+      "id": "fdtd_port",
+      "kind": "FDTD port",
+      "review_status": "draft",
+      "schema": "objects/fdtd_port.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Access waveguide with a straight coupling region.",
+      "id": "feedline",
+      "kind": "Feedline",
+      "review_status": "draft",
+      "schema": "components/feedline.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Ansys fiber geometry group — core + cladding",
+      "id": "fiber_geometry",
+      "kind": "Fiber geometry",
+      "review_status": "draft",
+      "schema": "objects/fiber_geometry.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Legacy combined fiber object",
+      "id": "fiber_port",
+      "kind": "Fiber port",
+      "review_status": "draft",
+      "schema": "objects/fiber_port.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Ansys standard FDTD port — fiber axis",
+      "id": "fiber_axis_fdtd_port",
+      "kind": "Fiber-axis FDTD port",
+      "review_status": "draft",
+      "schema": "objects/fiber_axis_fdtd_port.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Samples electromagnetic fields across a plane.",
+      "id": "field_profile_monitor",
+      "kind": "Field profile monitor",
+      "review_status": "draft",
+      "schema": "objects/field_profile_monitor.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Four-corner Cross + Squares mark set",
+      "id": "four_corner_cross_plus_squares_marks",
+      "kind": "Four-corner cross + squares marks",
+      "review_status": "draft",
+      "schema": "components/four_corner_cross_plus_squares_marks.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "waveguide_point"
+        ],
+        "optimization": true,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "GC-SOI — official Ansys 3D SOI grating coupler",
+      "id": "gc_soi",
+      "kind": "GC-SOI",
+      "review_status": "draft",
+      "schema": "components/gc_soi.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Gaussian excitation port (Lumerical beam source)",
+      "id": "gaussian_source",
+      "kind": "Gaussian source",
+      "review_status": "draft",
+      "schema": "objects/gaussian_source.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Grating-coupler angle/taper sweep block",
+      "id": "grating_angle_taper_test_block",
+      "kind": "Grating angle-taper test block",
+      "review_status": "draft",
+      "schema": "components/grating_angle_taper_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "waveguide_point"
+        ],
+        "optimization": true,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Couples light between a fiber and an on-chip waveguide.",
+      "id": "grating_coupler",
+      "kind": "Grating coupler",
+      "review_status": "draft",
+      "schema": "components/grating_coupler.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Grating-coupler pitch/fill sweep block",
+      "id": "grating_test_block",
+      "kind": "Grating test block",
+      "review_status": "draft",
+      "schema": "components/grating_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "input_fiber",
+          "waveguide_point"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "TFLN edge coupler with tapered rib and slab.",
+      "id": "linear_slab_etch",
+      "kind": "Linear Slab Etch",
+      "review_status": "draft",
+      "schema": "components/linear_slab_etch.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Couples a chip facet to a waveguide using a linear taper and slab.",
+      "id": "linear_edge_coupler",
+      "kind": "Linear edge coupler",
+      "review_status": "draft",
+      "schema": "components/linear_edge_coupler.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Linear pair + straight feed",
+      "id": "linear_edge_coupler_pair_plus_feed",
+      "kind": "Linear edge coupler pair + feed",
+      "review_status": "draft",
+      "schema": "components/linear_edge_coupler_pair_plus_feed.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Test array of long Mach–Zehnder interferometers.",
+      "id": "long_mzi_test_block",
+      "kind": "Long MZI test block",
+      "review_status": "draft",
+      "schema": "components/long_mzi_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Returns light through a waveguide loop.",
+      "id": "loopback_mirror",
+      "kind": "Loopback mirror",
+      "review_status": "draft",
+      "schema": "components/loopback_mirror.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "left_external",
+          "upper_right",
+          "lower_right",
+          "reference_left_external",
+          "reference_right"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "MMI device with reference waveguide",
+      "id": "mmi_plus_reference",
+      "kind": "MMI + Reference",
+      "review_status": "draft",
+      "schema": "components/mmi_plus_reference.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "MMI/reference sweep test block",
+      "id": "mmi_plus_reference_test_block",
+      "kind": "MMI + Reference test block",
+      "review_status": "draft",
+      "schema": "components/mmi_plus_reference_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "MMI splitter–combiner cascade",
+      "id": "mmi_split_combine_cascade",
+      "kind": "MMI split-combine cascade",
+      "review_status": "draft",
+      "schema": "components/mmi_split_combine_cascade.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "MMI splitter–combiner sweep block",
+      "id": "mmi_split_combine_test_block",
+      "kind": "MMI split-combine test block",
+      "review_status": "draft",
+      "schema": "components/mmi_split_combine_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Mach–Zehnder interferometer with two optical arms.",
+      "id": "mzi",
+      "kind": "MZI",
+      "review_status": "draft",
+      "schema": "components/mzi.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "optical_left",
+          "optical_right"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Continuous-CPW MZI modulator",
+      "id": "mzi_plus_cpw_modulator",
+      "kind": "MZI + CPW modulator",
+      "review_status": "draft",
+      "schema": "components/mzi_plus_cpw_modulator.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "mixed",
+      "description": "Mach–Zehnder interferometer with a coplanar waveguide.",
+      "id": "mzi_plus_cpw_module",
+      "kind": "MZI + CPW module",
+      "review_status": "draft",
+      "schema": "components/mzi_plus_cpw_module.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "optical_left",
+          "optical_right"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Segmented-electrode MZI modulator",
+      "id": "mzi_plus_segmented_electrode_modulator",
+      "kind": "MZI + segmented-electrode modulator",
+      "review_status": "draft",
+      "schema": "components/mzi_plus_segmented_electrode_modulator.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "MZI with vertical grating couplers",
+      "id": "mzi_vertical_gc",
+      "kind": "MZI vertical GC",
+      "review_status": "draft",
+      "schema": "components/mzi_vertical_gc.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Projects optical fields onto selected modes.",
+      "id": "mode_expansion_monitor",
+      "kind": "Mode expansion monitor",
+      "review_status": "draft",
+      "schema": "objects/mode_expansion_monitor.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Patterned hole lattice with configurable defects.",
+      "id": "photonic_crystal",
+      "kind": "Photonic crystal",
+      "review_status": "draft",
+      "schema": "components/photonic_crystal.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Photonic component parameter-scan test block",
+      "id": "photonic_test_block",
+      "kind": "Photonic test block",
+      "review_status": "draft",
+      "schema": "components/photonic_test_block.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Alignment cross with pointed tips.",
+      "id": "pointy_cross_mark",
+      "kind": "Pointy cross mark",
+      "review_status": "draft",
+      "schema": "components/pointy_cross_mark.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "Measures optical power through a plane.",
+      "id": "power_monitor",
+      "kind": "Power monitor",
+      "review_status": "draft",
+      "schema": "objects/power_monitor.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "RF modal source / port — CPW quasi-TEM",
+      "id": "rf_mode_port",
+      "kind": "RF mode port",
+      "review_status": "draft",
+      "schema": "objects/rf_mode_port.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": false,
+        "layout": false,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "simulation",
+      "description": "RF DFT power / mode-expansion plane",
+      "id": "rf_power_monitor",
+      "kind": "RF power monitor",
+      "review_status": "draft",
+      "schema": "objects/rf_power_monitor.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "RF component parameter-scan test block",
+      "id": "rf_test_block",
+      "kind": "RF test block",
+      "review_status": "draft",
+      "schema": "components/rf_test_block.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Closed resonator with straight sections and curved ends.",
+      "id": "racetrack",
+      "kind": "Racetrack",
+      "review_status": "draft",
+      "schema": "components/racetrack.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Racetrack resonator coupled to a bus waveguide.",
+      "id": "racetrack_plus_feedline",
+      "kind": "Racetrack + feedline",
+      "review_status": "draft",
+      "schema": "components/racetrack_plus_feedline.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Euler racetrack with vertical feedline",
+      "id": "racetrack_plus_vertical_feedline",
+      "kind": "Racetrack + vertical feedline",
+      "review_status": "draft",
+      "schema": "components/racetrack_plus_vertical_feedline.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Isolated circular optical resonator without a bus.",
+      "id": "ring",
+      "kind": "Ring",
+      "review_status": "draft",
+      "schema": "components/ring.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Circular resonator coupled to a bus waveguide.",
+      "id": "ring_plus_feedline",
+      "kind": "Ring + feedline",
+      "review_status": "draft",
+      "schema": "components/ring_plus_feedline.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "Circular resonator coupled to two bus waveguides.",
+      "id": "ring_plus_two_feedlines",
+      "kind": "Ring + two feedlines",
+      "review_status": "draft",
+      "schema": "components/ring_plus_two_feedlines.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "left",
+          "right"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Offsets a waveguide laterally between parallel endpoints.",
+      "id": "s_bend",
+      "kind": "S-bend",
+      "review_status": "draft",
+      "schema": "components/s_bend.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "needs_ports",
+        "sweep": null
+      },
+      "category": "photonic",
+      "description": "SLAB taper — exponential edge-coupler slab",
+      "id": "slab_taper",
+      "kind": "SLAB taper",
+      "review_status": "draft",
+      "schema": "components/slab_taper.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": "fdtd",
+        "status": "needs_ports",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Transmission line with repeated electrode segments.",
+      "id": "segmented_electrode",
+      "kind": "Segmented electrode",
+      "review_status": "draft",
+      "schema": "components/segmented_electrode.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Square alignment fiducial.",
+      "id": "square_mark",
+      "kind": "Square mark",
+      "review_status": "draft",
+      "schema": "components/square_mark.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "left",
+          "right"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Straight optical waveguide of fixed width.",
+      "id": "straight",
+      "kind": "Straight",
+      "review_status": "draft",
+      "schema": "components/straight.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Straight-grating MZI with continuous CPW edge bends",
+      "id": "straight_gc_mzi_plus_cpw_rf_bends_test_block",
+      "kind": "Straight-GC MZI + CPW RF bends test block",
+      "review_status": "draft",
+      "schema": "components/straight_gc_mzi_plus_cpw_rf_bends_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Straight-grating MZI with segmented RF edge bends",
+      "id": "straight_gc_mzi_plus_segmented_rf_bends_test_block",
+      "kind": "Straight-GC MZI + segmented RF bends test block",
+      "review_status": "draft",
+      "schema": "components/straight_gc_mzi_plus_segmented_rf_bends_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": "fdtd",
+        "status": "needs_ports",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Symmetric coplanar transmission-line transition.",
+      "id": "symmetric_cpw_taper",
+      "kind": "Symmetric CPW taper",
+      "review_status": "draft",
+      "schema": "components/symmetric_cpw_taper.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": true,
+        "fdtd": true,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [
+          "left",
+          "right"
+        ],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "ready",
+        "sweep": true
+      },
+      "category": "photonic",
+      "description": "Transitions between two waveguide widths.",
+      "id": "taper",
+      "kind": "Taper",
+      "review_status": "draft",
+      "schema": "components/taper.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": "fdtd",
+        "status": "needs_ports",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Coplanar waveguide with varying conductor dimensions.",
+      "id": "tapered_cpw",
+      "kind": "Tapered CPW",
+      "review_status": "draft",
+      "schema": "components/tapered_cpw.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Text or numeric annotation on a layout layer.",
+      "id": "text_number",
+      "kind": "Text / Number",
+      "review_status": "draft",
+      "schema": "components/text_number.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "utility",
+      "description": "Measures relative registration between layers.",
+      "id": "vernier_mark",
+      "kind": "Vernier mark",
+      "review_status": "draft",
+      "schema": "components/vernier_mark.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Vertical grating MZI array with continuous electrodes.",
+      "id": "vertical_gc_mzi_plus_cpw_test_block",
+      "kind": "Vertical-GC MZI + CPW test block",
+      "review_status": "draft",
+      "schema": "components/vertical_gc_mzi_plus_cpw_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Vertical grating MZI array with segmented electrodes.",
+      "id": "vertical_gc_mzi_plus_segmented_electrode_test_block",
+      "kind": "Vertical-GC MZI + segmented electrode test block",
+      "review_status": "draft",
+      "schema": "components/vertical_gc_mzi_plus_segmented_electrode_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "photonic",
+      "description": "Vertical-grating-coupler MZI sweep block",
+      "id": "vertical_gc_mzi_test_block",
+      "kind": "Vertical-GC MZI test block",
+      "review_status": "draft",
+      "schema": "components/vertical_gc_mzi_test_block.schema.json",
+      "visible": false
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Coplanar waveguide with interdigitated capacitor fingers.",
+      "id": "comb_rf_ide",
+      "kind": "comb_RF_IDE",
+      "review_status": "draft",
+      "schema": "components/comb_rf_ide.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Parallel signal and ground conductors.",
+      "id": "modulator_rf2",
+      "kind": "modulator_RF2",
+      "review_status": "draft",
+      "schema": "components/modulator_rf2.schema.json",
+      "visible": true
+    },
+    {
+      "capabilities": {
+        "automatic_ports": false,
+        "fdtd": false,
+        "gds": true,
+        "layout": true,
+        "optical_ports": [],
+        "optimization": false,
+        "rf_solver": null,
+        "status": "unsupported",
+        "sweep": false
+      },
+      "category": "rf",
+      "description": "Two microstrip pairs joined by a narrow bridge.",
+      "id": "modulator_rf2_bridge",
+      "kind": "modulator_RF2_bridge",
+      "review_status": "draft",
+      "schema": "components/modulator_rf2_bridge.schema.json",
+      "visible": true
+    }
+  ],
+  "spec_version": 1
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Coplanar waveguide with interdigitated capacitor fingers.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "comb_RF_IDE"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "IDE_Offset": {
+          "default": 400.0,
+          "description": "Longitudinal position of the interdigitated break in the signal conductor (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "finger_gap": {
+          "default": 2.0,
+          "description": "Transverse clearance between adjacent interdigitated fingers (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "finger_length": {
+          "default": 33.5,
+          "description": "Length of the finger (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "finger_width": {
+          "default": 3.0,
+          "description": "Width of the finger (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gap": {
+          "default": 3.0,
+          "description": "Edge-to-edge spacing between signal and ground conductors (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ground_width": {
+          "default": 130.0,
+          "description": "Width of each RF ground trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 4,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "length": {
+          "default": 500.0,
+          "description": "Longitudinal extent along the local propagation axis (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "signal_width": {
+          "default": 130.0,
+          "description": "Width of the RF signal trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "comb_RF_IDE",
+  "type": "object"
+}

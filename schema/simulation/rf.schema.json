@@ -1,0 +1,1001 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "auto_shutoff": {
+      "default": 1e-06,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "backing_ground": {
+      "default": false,
+      "type": "boolean"
+    },
+    "boundary_type": {
+      "default": "Metal transverse / PML propagation",
+      "type": "string"
+    },
+    "build_cpu_threads": {
+      "default": 30,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "domain": {
+      "const": "rf"
+    },
+    "frequency_points": {
+      "default": 25,
+      "exclusiveMinimum": 0,
+      "maximum": 10001,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "frequency_start_ghz": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "frequency_stop_ghz": {
+      "default": 100.0,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "input_port_inset_um": {
+      "default": 0.0,
+      "type": "number"
+    },
+    "material_stack": {
+      "contains": {
+        "properties": {
+          "role": {
+            "const": "metal"
+          }
+        }
+      },
+      "default": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "items": {
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "role": {
+              "const": "dielectric"
+            }
+          }
+        },
+        "properties": {
+          "anisotropic": {
+            "type": "boolean"
+          },
+          "conductivity_s_per_m": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "gds_layers": {
+            "items": {
+              "$ref": "../common.schema.json#/$defs/layer"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
+          "loss_tangent": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "metal_model": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "relative_permittivity": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "relative_permittivity_x": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "relative_permittivity_y": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "relative_permittivity_z": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "role": {
+            "enum": [
+              "dielectric",
+              "metal"
+            ]
+          },
+          "thickness_um": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "role",
+          "thickness_um"
+        ],
+        "then": {
+          "else": {
+            "required": [
+              "relative_permittivity"
+            ]
+          },
+          "if": {
+            "properties": {
+              "anisotropic": {
+                "const": true
+              }
+            },
+            "required": [
+              "anisotropic"
+            ]
+          },
+          "then": {
+            "required": [
+              "relative_permittivity_x",
+              "relative_permittivity_y",
+              "relative_permittivity_z"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "maxContains": 1,
+      "minContains": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "mesh_bulk_um": {
+      "default": 5.0,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "mesh_edge_um": {
+      "default": 0.25,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "mesh_vertical_um": {
+      "default": 0.1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "metal_conductivity_s_per_m": {
+      "default": 41000000.0,
+      "minimum": 0,
+      "type": "number"
+    },
+    "metal_model": {
+      "default": "Conductive 3D",
+      "type": "string"
+    },
+    "metal_thickness_um": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "multifrequency_mode_injection": {
+      "default": true,
+      "type": "boolean"
+    },
+    "optimize_for_short_pulse": {
+      "default": false,
+      "type": "boolean"
+    },
+    "output_port_inset_um": {
+      "default": 0.0,
+      "type": "number"
+    },
+    "pml_layers": {
+      "default": 28,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "port_clearance_wavelengths": {
+      "default": 0.25,
+      "type": "number"
+    },
+    "port_transverse_span_um": {
+      "default": 450.0,
+      "type": "number"
+    },
+    "port_vertical_span_um": {
+      "default": 650.0,
+      "type": "number"
+    },
+    "resource_mode": {
+      "enum": [
+        "CPU",
+        "GPU"
+      ],
+      "type": "string"
+    },
+    "rf_port_strategy": {
+      "default": "manual_only",
+      "type": "string"
+    },
+    "rf_stack_preset": {
+      "default": "TFLN CPW",
+      "enum": [
+        "Fused-silica CPW",
+        "Official Ansys conductor-backed FR4",
+        "TFLN CPW"
+      ],
+      "type": "string"
+    },
+    "rf_workflow": {
+      "enum": [
+        "fde",
+        "fdtd"
+      ],
+      "type": "string"
+    },
+    "run_after_build": {
+      "default": true,
+      "type": "boolean"
+    },
+    "save_final_fsp": {
+      "default": true,
+      "type": "boolean"
+    },
+    "save_inspection_fsp": {
+      "default": true,
+      "type": "boolean"
+    },
+    "simulation_time_ns": {
+      "default": 40.0,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "snap_pec_to_yee_cell_boundary": {
+      "default": false,
+      "type": "boolean"
+    },
+    "substrate_loss_tangent": {
+      "default": 0.0,
+      "minimum": 0,
+      "type": "number"
+    },
+    "substrate_relative_permittivity": {
+      "default": 3.85,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "substrate_thickness_um": {
+      "default": 500.0,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "target": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target_frequency_ghz": {
+      "default": 30.0,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "use_endpoint_reference_planes": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "domain"
+  ],
+  "type": "object",
+  "x-defaults-by-kind": {
+    "CPW": {
+      "auto_shutoff": 1e-06,
+      "backing_ground": false,
+      "boundary_type": "Metal transverse / PML propagation",
+      "build_cpu_threads": 30,
+      "frequency_points": 25,
+      "frequency_start_ghz": 1.0,
+      "frequency_stop_ghz": 100.0,
+      "input_port_inset_um": 0.0,
+      "material_stack": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "mesh_bulk_um": 5.0,
+      "mesh_edge_um": 0.25,
+      "mesh_vertical_um": 0.1,
+      "metal_conductivity_s_per_m": 41000000.0,
+      "metal_model": "Conductive 3D",
+      "metal_thickness_um": 1.0,
+      "multifrequency_mode_injection": true,
+      "optimize_for_short_pulse": false,
+      "output_port_inset_um": 0.0,
+      "pml_layers": 28,
+      "port_clearance_wavelengths": 0.25,
+      "port_transverse_span_um": 450.0,
+      "port_vertical_span_um": 650.0,
+      "resource_mode": "CPU",
+      "rf_port_strategy": "manual_only",
+      "rf_stack_preset": "TFLN CPW",
+      "rf_workflow": "fde",
+      "run_after_build": true,
+      "save_final_fsp": true,
+      "save_inspection_fsp": true,
+      "simulation_time_ns": 40.0,
+      "snap_pec_to_yee_cell_boundary": false,
+      "substrate_loss_tangent": 0.0,
+      "substrate_relative_permittivity": 3.85,
+      "substrate_thickness_um": 500.0,
+      "target_frequency_ghz": 30.0,
+      "use_endpoint_reference_planes": false
+    },
+    "CPW bend": {
+      "auto_shutoff": 1e-06,
+      "backing_ground": false,
+      "boundary_type": "Metal transverse / PML propagation",
+      "build_cpu_threads": 30,
+      "frequency_points": 25,
+      "frequency_start_ghz": 1.0,
+      "frequency_stop_ghz": 100.0,
+      "input_port_inset_um": 0.0,
+      "material_stack": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "mesh_bulk_um": 5.0,
+      "mesh_edge_um": 0.25,
+      "mesh_vertical_um": 0.1,
+      "metal_conductivity_s_per_m": 41000000.0,
+      "metal_model": "Conductive 3D",
+      "metal_thickness_um": 1.0,
+      "multifrequency_mode_injection": true,
+      "optimize_for_short_pulse": false,
+      "output_port_inset_um": 0.0,
+      "pml_layers": 28,
+      "port_clearance_wavelengths": 0.25,
+      "port_transverse_span_um": 450.0,
+      "port_vertical_span_um": 650.0,
+      "resource_mode": "GPU",
+      "rf_port_strategy": "manual_only",
+      "rf_stack_preset": "TFLN CPW",
+      "rf_workflow": "fdtd",
+      "run_after_build": true,
+      "save_final_fsp": true,
+      "save_inspection_fsp": true,
+      "simulation_time_ns": 40.0,
+      "snap_pec_to_yee_cell_boundary": false,
+      "substrate_loss_tangent": 0.0,
+      "substrate_relative_permittivity": 3.85,
+      "substrate_thickness_um": 500.0,
+      "target_frequency_ghz": 30.0,
+      "use_endpoint_reference_planes": false
+    },
+    "CPW open": {
+      "auto_shutoff": 1e-06,
+      "backing_ground": false,
+      "boundary_type": "Metal transverse / PML propagation",
+      "build_cpu_threads": 30,
+      "frequency_points": 25,
+      "frequency_start_ghz": 1.0,
+      "frequency_stop_ghz": 100.0,
+      "input_port_inset_um": 0.0,
+      "material_stack": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "mesh_bulk_um": 5.0,
+      "mesh_edge_um": 0.25,
+      "mesh_vertical_um": 0.1,
+      "metal_conductivity_s_per_m": 41000000.0,
+      "metal_model": "Conductive 3D",
+      "metal_thickness_um": 1.0,
+      "multifrequency_mode_injection": true,
+      "optimize_for_short_pulse": false,
+      "output_port_inset_um": 0.0,
+      "pml_layers": 28,
+      "port_clearance_wavelengths": 0.25,
+      "port_transverse_span_um": 450.0,
+      "port_vertical_span_um": 650.0,
+      "resource_mode": "GPU",
+      "rf_port_strategy": "manual_only",
+      "rf_stack_preset": "TFLN CPW",
+      "rf_workflow": "fdtd",
+      "run_after_build": true,
+      "save_final_fsp": true,
+      "save_inspection_fsp": true,
+      "simulation_time_ns": 40.0,
+      "snap_pec_to_yee_cell_boundary": false,
+      "substrate_loss_tangent": 0.0,
+      "substrate_relative_permittivity": 3.85,
+      "substrate_thickness_um": 500.0,
+      "target_frequency_ghz": 30.0,
+      "use_endpoint_reference_planes": false
+    },
+    "CPW short": {
+      "auto_shutoff": 1e-06,
+      "backing_ground": false,
+      "boundary_type": "Metal transverse / PML propagation",
+      "build_cpu_threads": 30,
+      "frequency_points": 25,
+      "frequency_start_ghz": 1.0,
+      "frequency_stop_ghz": 100.0,
+      "input_port_inset_um": 0.0,
+      "material_stack": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "mesh_bulk_um": 5.0,
+      "mesh_edge_um": 0.25,
+      "mesh_vertical_um": 0.1,
+      "metal_conductivity_s_per_m": 41000000.0,
+      "metal_model": "Conductive 3D",
+      "metal_thickness_um": 1.0,
+      "multifrequency_mode_injection": true,
+      "optimize_for_short_pulse": false,
+      "output_port_inset_um": 0.0,
+      "pml_layers": 28,
+      "port_clearance_wavelengths": 0.25,
+      "port_transverse_span_um": 450.0,
+      "port_vertical_span_um": 650.0,
+      "resource_mode": "GPU",
+      "rf_port_strategy": "manual_only",
+      "rf_stack_preset": "TFLN CPW",
+      "rf_workflow": "fdtd",
+      "run_after_build": true,
+      "save_final_fsp": true,
+      "save_inspection_fsp": true,
+      "simulation_time_ns": 40.0,
+      "snap_pec_to_yee_cell_boundary": false,
+      "substrate_loss_tangent": 0.0,
+      "substrate_relative_permittivity": 3.85,
+      "substrate_thickness_um": 500.0,
+      "target_frequency_ghz": 30.0,
+      "use_endpoint_reference_planes": false
+    },
+    "Segmented electrode": {
+      "auto_shutoff": 1e-06,
+      "backing_ground": false,
+      "boundary_type": "Metal transverse / PML propagation",
+      "build_cpu_threads": 30,
+      "frequency_points": 25,
+      "frequency_start_ghz": 1.0,
+      "frequency_stop_ghz": 100.0,
+      "input_port_inset_um": 0.0,
+      "material_stack": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "mesh_bulk_um": 5.0,
+      "mesh_edge_um": 0.25,
+      "mesh_vertical_um": 0.1,
+      "metal_conductivity_s_per_m": 41000000.0,
+      "metal_model": "Conductive 3D",
+      "metal_thickness_um": 1.0,
+      "multifrequency_mode_injection": true,
+      "optimize_for_short_pulse": false,
+      "output_port_inset_um": 0.0,
+      "pml_layers": 28,
+      "port_clearance_wavelengths": 0.25,
+      "port_transverse_span_um": 450.0,
+      "port_vertical_span_um": 650.0,
+      "resource_mode": "GPU",
+      "rf_port_strategy": "manual_only",
+      "rf_stack_preset": "TFLN CPW",
+      "rf_workflow": "fdtd",
+      "run_after_build": true,
+      "save_final_fsp": true,
+      "save_inspection_fsp": true,
+      "simulation_time_ns": 40.0,
+      "snap_pec_to_yee_cell_boundary": false,
+      "substrate_loss_tangent": 0.0,
+      "substrate_relative_permittivity": 3.85,
+      "substrate_thickness_um": 500.0,
+      "target_frequency_ghz": 30.0,
+      "use_endpoint_reference_planes": false
+    },
+    "Symmetric CPW taper": {
+      "auto_shutoff": 1e-06,
+      "backing_ground": false,
+      "boundary_type": "Metal transverse / PML propagation",
+      "build_cpu_threads": 30,
+      "frequency_points": 25,
+      "frequency_start_ghz": 1.0,
+      "frequency_stop_ghz": 100.0,
+      "input_port_inset_um": 0.0,
+      "material_stack": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "mesh_bulk_um": 5.0,
+      "mesh_edge_um": 0.25,
+      "mesh_vertical_um": 0.1,
+      "metal_conductivity_s_per_m": 41000000.0,
+      "metal_model": "Conductive 3D",
+      "metal_thickness_um": 1.0,
+      "multifrequency_mode_injection": true,
+      "optimize_for_short_pulse": false,
+      "output_port_inset_um": 0.0,
+      "pml_layers": 28,
+      "port_clearance_wavelengths": 0.25,
+      "port_transverse_span_um": 450.0,
+      "port_vertical_span_um": 650.0,
+      "resource_mode": "GPU",
+      "rf_port_strategy": "manual_only",
+      "rf_stack_preset": "TFLN CPW",
+      "rf_workflow": "fdtd",
+      "run_after_build": true,
+      "save_final_fsp": true,
+      "save_inspection_fsp": true,
+      "simulation_time_ns": 40.0,
+      "snap_pec_to_yee_cell_boundary": false,
+      "substrate_loss_tangent": 0.0,
+      "substrate_relative_permittivity": 3.85,
+      "substrate_thickness_um": 500.0,
+      "target_frequency_ghz": 30.0,
+      "use_endpoint_reference_planes": false
+    },
+    "Tapered CPW": {
+      "auto_shutoff": 1e-06,
+      "backing_ground": false,
+      "boundary_type": "Metal transverse / PML propagation",
+      "build_cpu_threads": 30,
+      "frequency_points": 25,
+      "frequency_start_ghz": 1.0,
+      "frequency_stop_ghz": 100.0,
+      "input_port_inset_um": 0.0,
+      "material_stack": [
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Si handle",
+          "relative_permittivity": 11.7,
+          "role": "dielectric",
+          "thickness_um": 500.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 BOX",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 5.0
+        },
+        {
+          "anisotropic": true,
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "X-cut TFLN",
+          "relative_permittivity_x": 27.9,
+          "relative_permittivity_y": 44.3,
+          "relative_permittivity_z": 44.3,
+          "role": "dielectric",
+          "thickness_um": 0.4
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "SiO2 cladding",
+          "relative_permittivity": 3.85,
+          "role": "dielectric",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 41000000.0,
+          "gds_layers": [
+            4,
+            5
+          ],
+          "metal_model": "Conductive 3D",
+          "name": "RF metal",
+          "role": "metal",
+          "thickness_um": 1.0
+        },
+        {
+          "conductivity_s_per_m": 0.0,
+          "loss_tangent": 0.0,
+          "name": "Top air",
+          "relative_permittivity": 1.0,
+          "role": "dielectric",
+          "thickness_um": 150.0
+        }
+      ],
+      "mesh_bulk_um": 5.0,
+      "mesh_edge_um": 0.25,
+      "mesh_vertical_um": 0.1,
+      "metal_conductivity_s_per_m": 41000000.0,
+      "metal_model": "Conductive 3D",
+      "metal_thickness_um": 1.0,
+      "multifrequency_mode_injection": true,
+      "optimize_for_short_pulse": false,
+      "output_port_inset_um": 0.0,
+      "pml_layers": 28,
+      "port_clearance_wavelengths": 0.25,
+      "port_transverse_span_um": 450.0,
+      "port_vertical_span_um": 650.0,
+      "resource_mode": "GPU",
+      "rf_port_strategy": "manual_only",
+      "rf_stack_preset": "TFLN CPW",
+      "rf_workflow": "fdtd",
+      "run_after_build": true,
+      "save_final_fsp": true,
+      "save_inspection_fsp": true,
+      "simulation_time_ns": 40.0,
+      "snap_pec_to_yee_cell_boundary": false,
+      "substrate_loss_tangent": 0.0,
+      "substrate_relative_permittivity": 3.85,
+      "substrate_thickness_um": 500.0,
+      "target_frequency_ghz": 30.0,
+      "use_endpoint_reference_planes": false
+    }
+  }
+}

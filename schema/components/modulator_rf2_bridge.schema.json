@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Two microstrip pairs joined by a narrow bridge.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "modulator_RF2_bridge"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "center_strip_width": {
+          "default": 10.0,
+          "description": "Width of the center strip (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gap": {
+          "default": 5.0,
+          "description": "Edge-to-edge spacing between signal and ground conductors (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ground_width": {
+          "default": 130.0,
+          "description": "Width of the outer signal traces, stored under the legacy ground field (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 4,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "length": {
+          "default": 2000.0,
+          "description": "Longitudinal extent along the local propagation axis (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "microstrip_separation": {
+          "default": 100.0,
+          "description": "Clearance spanned by the bridge between the two inner conductors (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "outer_gnd_pad_width": {
+          "default": 130.0,
+          "description": "Width of the outer ground pad (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "signal_width": {
+          "default": 130.0,
+          "description": "Width of the inner ground traces, stored under the legacy signal field (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "modulator_RF2_bridge",
+  "type": "object"
+}

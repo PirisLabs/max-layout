@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "frequency_points": {
+      "default": 31,
+      "maximum": 10001,
+      "minimum": 3,
+      "type": "integer"
+    },
+    "wavelength_start_um": {
+      "default": 1.25,
+      "maximum": 1000,
+      "minimum": 0.01,
+      "type": "number"
+    },
+    "wavelength_stop_um": {
+      "default": 1.35,
+      "maximum": 1000,
+      "minimum": 0.01,
+      "type": "number"
+    }
+  },
+  "required": [
+    "wavelength_start_um",
+    "wavelength_stop_um"
+  ],
+  "type": "object"
+}

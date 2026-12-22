@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": true,
+  "description": "Grating-coupler pitch/fill sweep block",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Grating test block"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "N": {
+          "default": 30,
+          "description": "Number of grating periods (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "alpha_t": {
+          "default": 25.0,
+          "description": "Full opening angle of the focusing grating taper at its focus (degrees).",
+          "exclusiveMaximum": 180,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "device_x_spacing": {
+          "default": 600.0,
+          "description": "Horizontal pitch between adjacent test device anchors (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "devices_per_field": {
+          "default": 4,
+          "description": "Maximum test structures in one electron-beam write field (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "ebeam_edge_clearance": {
+          "default": 10.0,
+          "description": "Clearance of the electron-beam edge (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "endpoint_offset": {
+          "default": 100.0,
+          "description": "Shift of the terminal point relative to the nominal endpoint (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "fill_start": {
+          "default": 0.52,
+          "description": "First fill in the test array (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "fill_step": {
+          "default": 0.025,
+          "description": "Increment in fill in the test array (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "fill_stop": {
+          "default": 0.62,
+          "description": "Final fill in the test array (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gc_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 2,
+          "description": "GDS layer number for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_wg_length": {
+          "default": 20.0,
+          "description": "Attached grating — Length of the straight access waveguide before the taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "grating_end_to_end_distance": {
+          "default": 365.0,
+          "description": "Separation between the outer ends of paired grating couplers (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "include_ebeam_fields": {
+          "default": true,
+          "description": "Include electron-beam fields in the layout.",
+          "type": "boolean"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "max_devices": {
+          "default": 36,
+          "description": "Maximum number of devices in the generated test array (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "nominal_fill": {
+          "default": 0.57,
+          "description": "Reference tooth fraction when fill is held fixed (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "nominal_pitch": {
+          "default": 0.75,
+          "description": "Reference grating period when pitch is held fixed (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "packing_pitch": {
+          "default": 100.0,
+          "description": "Center-to-center placement increment between test structures (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "parameter_text_height": {
+          "default": 10.0,
+          "description": "Height of the parameter text (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch_start": {
+          "default": 0.735,
+          "description": "First pitch in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch_step": {
+          "default": 0.005,
+          "description": "Increment in pitch in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch_stop": {
+          "default": 0.765,
+          "description": "Final pitch in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "s_bend_length": {
+          "default": 80.0,
+          "description": "Length of the S bend (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_L": {
+          "default": 22.0,
+          "description": "Distance from the grating focus to the outer edge of the input flare (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "wg_width": {
+          "default": 1.2,
+          "description": "Transverse width of the access waveguide (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "write_field_size": {
+          "default": 520.0,
+          "description": "Size of the write field (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Grating test block",
+  "type": "object"
+}

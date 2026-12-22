@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Ansys fiber geometry group — core + cladding",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Fiber geometry"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "angle phi": {
+          "default": 0.0,
+          "description": "Azimuth of the excitation about the surface normal (degrees).",
+          "maximum": 360,
+          "minimum": -360,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "angle theta": {
+          "default": 7.0,
+          "description": "Polar tilt of the excitation axis (degrees).",
+          "exclusiveMaximum": 90,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "cladding diameter_um": {
+          "default": 50.0,
+          "description": "Diameter of the cladding (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "cladding index": {
+          "default": 1.43482,
+          "description": "Refractive index outside the fiber core (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "core diameter_um": {
+          "default": 9.0,
+          "description": "Diameter of the core (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "core index": {
+          "default": 1.44427,
+          "description": "Refractive index inside the fiber core (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "distance_um": {
+          "default": 0.0,
+          "description": "Signed displacement of the sampling plane from its reference (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "fiber length_um": {
+          "default": 20.0,
+          "description": "Length of the fiber (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "name": {
+          "default": "fiber",
+          "description": "Object name used to reference it in the solver.",
+          "type": "string"
+        },
+        "z reference": {
+          "default": "top of SiO2 cladding",
+          "description": "Stack surface used as the vertical placement datum.",
+          "enum": [
+            "top of SiO2 cladding",
+            "top of stack",
+            "device top"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "parent": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Fiber geometry",
+  "type": "object"
+}

@@ -1,0 +1,760 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "RF component parameter-scan test block",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "RF test block"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "CPW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "cpw.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "CPW bend"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "cpw_bend.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "R_eff",
+                    "bend_angle_deg",
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "points",
+                    "signal_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "R_eff",
+                    "bend_angle_deg",
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "points",
+                    "signal_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "CPW open"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "cpw_open.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_recess",
+                    "signal_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_recess",
+                    "signal_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "CPW short"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "cpw_short.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "bridge_length",
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "bridge_length",
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "Segmented electrode"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "segmented_electrode.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "end_flat_length",
+                    "end_gap",
+                    "gap",
+                    "ground_width",
+                    "include_oxide_masks",
+                    "inner_flat_length",
+                    "layer",
+                    "oxide_datatype",
+                    "oxide_layer",
+                    "segment_count",
+                    "segment_spacing",
+                    "signal_width",
+                    "t_neck_length",
+                    "t_neck_width",
+                    "t_top_length",
+                    "t_top_width",
+                    "transition_length"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "end_flat_length",
+                    "end_gap",
+                    "gap",
+                    "ground_width",
+                    "include_oxide_masks",
+                    "inner_flat_length",
+                    "layer",
+                    "oxide_datatype",
+                    "oxide_layer",
+                    "segment_count",
+                    "segment_spacing",
+                    "signal_width",
+                    "t_neck_length",
+                    "t_neck_width",
+                    "t_top_length",
+                    "t_top_width",
+                    "transition_length"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "Symmetric CPW taper"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "symmetric_cpw_taper.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "end_straight_length",
+                    "exponential_factor",
+                    "ground_width",
+                    "initial_gap",
+                    "layer",
+                    "middle_gap",
+                    "middle_straight_length",
+                    "points",
+                    "profile",
+                    "signal_width",
+                    "taper_length",
+                    "target_s11_db"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "end_straight_length",
+                    "exponential_factor",
+                    "ground_width",
+                    "initial_gap",
+                    "layer",
+                    "middle_gap",
+                    "middle_straight_length",
+                    "points",
+                    "profile",
+                    "signal_width",
+                    "taper_length",
+                    "target_s11_db"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "Tapered CPW"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "tapered_cpw.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "exponential_factor",
+                    "final_gap",
+                    "ground_width",
+                    "initial_gap",
+                    "layer",
+                    "length",
+                    "points",
+                    "profile",
+                    "signal_width",
+                    "target_s11_db"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "exponential_factor",
+                    "final_gap",
+                    "ground_width",
+                    "initial_gap",
+                    "layer",
+                    "length",
+                    "points",
+                    "profile",
+                    "signal_width",
+                    "target_s11_db"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "comb_RF_IDE"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "comb_rf_ide.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "IDE_Offset",
+                    "datatype",
+                    "finger_gap",
+                    "finger_length",
+                    "finger_width",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "IDE_Offset",
+                    "datatype",
+                    "finger_gap",
+                    "finger_length",
+                    "finger_width",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "modulator_RF2"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "modulator_rf2.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "signal_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rf_component_kind": {
+                "const": "modulator_RF2_bridge"
+              }
+            },
+            "required": [
+              "rf_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rf_base_params": {
+                "$ref": "modulator_rf2_bridge.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "center_strip_width",
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "microstrip_separation",
+                    "outer_gnd_pad_width",
+                    "signal_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "center_strip_width",
+                    "datatype",
+                    "gap",
+                    "ground_width",
+                    "layer",
+                    "length",
+                    "microstrip_separation",
+                    "outer_gnd_pad_width",
+                    "signal_width"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "device_label_prefix": {
+          "default": "CPW",
+          "description": "Text prepended to each device identifier.",
+          "type": "string"
+        },
+        "edge_spacing": {
+          "default": 300.0,
+          "description": "Minimum edge-to-edge spacing between test devices (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "input_transition_length": {
+          "default": 0.0,
+          "description": "Length of the input transition (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "label_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the label geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "label_height": {
+          "default": 20.0,
+          "description": "Height of the label (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "label_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 3,
+          "description": "GDS layer number for the label geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "label_offset_x": {
+          "default": 0.0,
+          "description": "Horizontal shift of the device label (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "label_offset_y": {
+          "default": 10.0,
+          "description": "Vertical shift of the device label (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 4,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "output_transition_length": {
+          "default": 0.0,
+          "description": "Length of the output transition (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "probe_cpw_length": {
+          "default": 100.0,
+          "description": "Length of the probe coplanar waveguide (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "rf_base_params": {
+          "default": {
+            "datatype": 0,
+            "gap": 3.0,
+            "ground_width": 130.0,
+            "layer": 4,
+            "length": 500.0,
+            "signal_width": 130.0
+          },
+          "description": "Fixed parameters of the selected RF component before applying the scan.",
+          "type": "object"
+        },
+        "rf_component_kind": {
+          "default": "CPW",
+          "description": "RF component instantiated at every scan point.",
+          "enum": [
+            "CPW",
+            "CPW bend",
+            "CPW open",
+            "CPW short",
+            "Segmented electrode",
+            "Symmetric CPW taper",
+            "Tapered CPW",
+            "comb_RF_IDE",
+            "modulator_RF2",
+            "modulator_RF2_bridge"
+          ],
+          "type": "string"
+        },
+        "sweep_parameters": {
+          "default": [
+            "signal_width",
+            "length"
+          ],
+          "description": "Ordered names of source component parameters varied across the test array.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "sweep_ranges": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "values": {
+                    "items": {
+                      "type": [
+                        "number",
+                        "string",
+                        "boolean"
+                      ]
+                    },
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "values"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "start": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "stop": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "start",
+                  "stop",
+                  "step"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "default": {
+            "length": {
+              "values": [
+                500.0,
+                1000.0,
+                2000.0
+              ]
+            },
+            "signal_width": {
+              "values": [
+                10.0,
+                11.0,
+                12.0,
+                13.0,
+                14.0,
+                15.0
+              ]
+            }
+          },
+          "description": "One explicit value list or start, stop and step object per selected parameter.",
+          "minProperties": 1,
+          "type": "object"
+        },
+        "t_electrode_transition_length": {
+          "default": 0.0,
+          "description": "Length of the T electrode transition (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_test_center": {
+          "default": "CPW",
+          "description": "Conductor structure placed between the two test tapers.",
+          "enum": [
+            "CPW",
+            "T electrode"
+          ],
+          "type": "string"
+        },
+        "taper_test_structure": {
+          "default": false,
+          "description": "Build a paired RF taper test with a center section.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "RF test block",
+  "type": "object"
+}

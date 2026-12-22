@@ -1,0 +1,48 @@
+{
+  "$defs": {
+    "connection": {
+      "additionalProperties": false,
+      "properties": {
+        "port": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "to": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "port",
+        "to"
+      ],
+      "type": "object"
+    },
+    "layer": {
+      "maximum": 65535,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "position": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "units": {
+      "const": "um",
+      "description": "Layout lengths in micrometers, angles in degrees"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

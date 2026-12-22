@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Projects optical fields onto selected modes.",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Mode expansion monitor"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "distance_um": {
+          "default": 0.0,
+          "description": "Signed displacement of the sampling plane from its reference (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "expansion for": {
+          "default": "",
+          "description": "Name of the associated field or power monitor.",
+          "type": "string"
+        },
+        "mode": {
+          "default": "fundamental TE mode",
+          "description": "Guided mode selection rule for excitation or measurement.",
+          "type": "string"
+        },
+        "mode search count": {
+          "default": 20,
+          "description": "Number of trial eigenmodes to consider during mode selection (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "monitor geometry": {
+          "default": "surface",
+          "description": "Shape of the monitor sampling region.",
+          "enum": [
+            "line",
+            "surface"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "default": "mode_expansion",
+          "description": "Object name used to reference it in the solver.",
+          "type": "string"
+        },
+        "neff tolerance": {
+          "default": 0.3,
+          "description": "Allowed deviation from the target effective index (dimensionless).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "plane normal": {
+          "default": "X",
+          "description": "Coordinate axis perpendicular to the sampling plane.",
+          "enum": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "type": "string"
+        },
+        "target neff": {
+          "default": 2.5,
+          "description": "Target effective refractive index for identifying the guided mode (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "x span": {
+          "default": 0.0,
+          "description": "Span of the x (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "y span": {
+          "default": 4.0,
+          "description": "Span of the y (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "z span": {
+          "default": 2.0,
+          "description": "Span of the z (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "parent": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Mode expansion monitor",
+  "type": "object"
+}

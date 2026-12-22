@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "dependentRequired": {
+    "report": [
+      "simulation"
+    ]
+  },
+  "dependentSchemas": {
+    "optimization": {
+      "properties": {
+        "simulation": {
+          "$ref": "simulation/fdtd.schema.json"
+        }
+      },
+      "required": [
+        "simulation"
+      ]
+    },
+    "stack": {
+      "properties": {
+        "simulation": {
+          "$ref": "simulation/fdtd.schema.json"
+        }
+      },
+      "required": [
+        "simulation"
+      ]
+    },
+    "sweep": {
+      "properties": {
+        "simulation": {
+          "$ref": "simulation/fdtd.schema.json"
+        }
+      },
+      "required": [
+        "simulation"
+      ]
+    },
+    "wavelength": {
+      "properties": {
+        "simulation": {
+          "$ref": "simulation/fdtd.schema.json"
+        }
+      },
+      "required": [
+        "simulation"
+      ]
+    }
+  },
+  "not": {
+    "required": [
+      "sweep",
+      "optimization"
+    ]
+  },
+  "properties": {
+    "assumptions": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "minItems": 0,
+      "type": "array"
+    },
+    "components": {
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "components/mmi_1x2.schema.json"
+          },
+          {
+            "$ref": "components/4_inch_wafer_outline.schema.json"
+          },
+          {
+            "$ref": "components/boolean_geometry.schema.json"
+          },
+          {
+            "$ref": "components/cpw.schema.json"
+          },
+          {
+            "$ref": "components/cpw_bend.schema.json"
+          },
+          {
+            "$ref": "components/cpw_open.schema.json"
+          },
+          {
+            "$ref": "components/cpw_short.schema.json"
+          },
+          {
+            "$ref": "components/cascaded_mmi.schema.json"
+          },
+          {
+            "$ref": "components/chip_marker_block.schema.json"
+          },
+          {
+            "$ref": "components/chip_outline.schema.json"
+          },
+          {
+            "$ref": "components/cross_plus_squares_mark.schema.json"
+          },
+          {
+            "$ref": "components/cross_mark.schema.json"
+          },
+          {
+            "$ref": "components/double_ring_test_block.schema.json"
+          },
+          {
+            "$ref": "components/e_beam_multipass.schema.json"
+          },
+          {
+            "$ref": "components/elliptical_ring.schema.json"
+          },
+          {
+            "$ref": "components/euler_bend.schema.json"
+          },
+          {
+            "$ref": "components/euler_racetrack.schema.json"
+          },
+          {
+            "$ref": "components/euler_racetrack_plus_dual_slot_lumped_electrode.schema.json"
+          },
+          {
+            "$ref": "components/exponential_edge_coupler.schema.json"
+          },
+          {
+            "$ref": "components/exponential_edge_coupler_pair_plus_feed.schema.json"
+          },
+          {
+            "$ref": "components/feedline.schema.json"
+          },
+          {
+            "$ref": "components/four_corner_cross_plus_squares_marks.schema.json"
+          },
+          {
+            "$ref": "components/gc_soi.schema.json"
+          },
+          {
+            "$ref": "components/grating_angle_taper_test_block.schema.json"
+          },
+          {
+            "$ref": "components/grating_coupler.schema.json"
+          },
+          {
+            "$ref": "components/grating_test_block.schema.json"
+          },
+          {
+            "$ref": "components/linear_slab_etch.schema.json"
+          },
+          {
+            "$ref": "components/linear_edge_coupler.schema.json"
+          },
+          {
+            "$ref": "components/linear_edge_coupler_pair_plus_feed.schema.json"
+          },
+          {
+            "$ref": "components/long_mzi_test_block.schema.json"
+          },
+          {
+            "$ref": "components/loopback_mirror.schema.json"
+          },
+          {
+            "$ref": "components/mmi_plus_reference.schema.json"
+          },
+          {
+            "$ref": "components/mmi_plus_reference_test_block.schema.json"
+          },
+          {
+            "$ref": "components/mmi_split_combine_cascade.schema.json"
+          },
+          {
+            "$ref": "components/mmi_split_combine_test_block.schema.json"
+          },
+          {
+            "$ref": "components/mzi.schema.json"
+          },
+          {
+            "$ref": "components/mzi_plus_cpw_modulator.schema.json"
+          },
+          {
+            "$ref": "components/mzi_plus_cpw_module.schema.json"
+          },
+          {
+            "$ref": "components/mzi_plus_segmented_electrode_modulator.schema.json"
+          },
+          {
+            "$ref": "components/mzi_vertical_gc.schema.json"
+          },
+          {
+            "$ref": "components/photonic_crystal.schema.json"
+          },
+          {
+            "$ref": "components/photonic_test_block.schema.json"
+          },
+          {
+            "$ref": "components/pointy_cross_mark.schema.json"
+          },
+          {
+            "$ref": "components/rf_test_block.schema.json"
+          },
+          {
+            "$ref": "components/racetrack.schema.json"
+          },
+          {
+            "$ref": "components/racetrack_plus_feedline.schema.json"
+          },
+          {
+            "$ref": "components/racetrack_plus_vertical_feedline.schema.json"
+          },
+          {
+            "$ref": "components/ring.schema.json"
+          },
+          {
+            "$ref": "components/ring_plus_feedline.schema.json"
+          },
+          {
+            "$ref": "components/ring_plus_two_feedlines.schema.json"
+          },
+          {
+            "$ref": "components/s_bend.schema.json"
+          },
+          {
+            "$ref": "components/slab_taper.schema.json"
+          },
+          {
+            "$ref": "components/segmented_electrode.schema.json"
+          },
+          {
+            "$ref": "components/square_mark.schema.json"
+          },
+          {
+            "$ref": "components/straight.schema.json"
+          },
+          {
+            "$ref": "components/straight_gc_mzi_plus_cpw_rf_bends_test_block.schema.json"
+          },
+          {
+            "$ref": "components/straight_gc_mzi_plus_segmented_rf_bends_test_block.schema.json"
+          },
+          {
+            "$ref": "components/symmetric_cpw_taper.schema.json"
+          },
+          {
+            "$ref": "components/taper.schema.json"
+          },
+          {
+            "$ref": "components/tapered_cpw.schema.json"
+          },
+          {
+            "$ref": "components/text_number.schema.json"
+          },
+          {
+            "$ref": "components/vernier_mark.schema.json"
+          },
+          {
+            "$ref": "components/vertical_gc_mzi_plus_cpw_test_block.schema.json"
+          },
+          {
+            "$ref": "components/vertical_gc_mzi_plus_segmented_electrode_test_block.schema.json"
+          },
+          {
+            "$ref": "components/vertical_gc_mzi_test_block.schema.json"
+          },
+          {
+            "$ref": "components/comb_rf_ide.schema.json"
+          },
+          {
+            "$ref": "components/modulator_rf2.schema.json"
+          },
+          {
+            "$ref": "components/modulator_rf2_bridge.schema.json"
+          }
+        ]
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "objects": {
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "objects/fdtd_port.schema.json"
+          },
+          {
+            "$ref": "objects/fiber_geometry.schema.json"
+          },
+          {
+            "$ref": "objects/fiber_port.schema.json"
+          },
+          {
+            "$ref": "objects/fiber_axis_fdtd_port.schema.json"
+          },
+          {
+            "$ref": "objects/field_profile_monitor.schema.json"
+          },
+          {
+            "$ref": "objects/gaussian_source.schema.json"
+          },
+          {
+            "$ref": "objects/mode_expansion_monitor.schema.json"
+          },
+          {
+            "$ref": "objects/power_monitor.schema.json"
+          },
+          {
+            "$ref": "objects/rf_mode_port.schema.json"
+          },
+          {
+            "$ref": "objects/rf_power_monitor.schema.json"
+          }
+        ]
+      },
+      "minItems": 0,
+      "type": "array"
+    },
+    "optimization": {
+      "additionalProperties": false,
+      "properties": {
+        "bandwidth_nm": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "center_wavelength_um": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "max_iterations": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "objective": {
+          "enum": [
+            "grating_coupling_efficiency",
+            "mmi_top_output_over_input"
+          ]
+        },
+        "variables": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum": {
+                "type": "number"
+              },
+              "minimum": {
+                "type": "number"
+              },
+              "parameter": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "parameter",
+              "minimum",
+              "maximum"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "wavelength_points": {
+          "maximum": 1001,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "objective",
+        "variables",
+        "center_wavelength_um",
+        "bandwidth_nm"
+      ],
+      "type": "object"
+    },
+    "report": {
+      "items": {
+        "enum": [
+          "S11",
+          "S11_phase_deg",
+          "S11_power",
+          "S21",
+          "S21_phase_deg",
+          "S21_power",
+          "Z0_ohm",
+          "coupling_efficiency_db",
+          "loss_db_per_cm",
+          "loss_db_per_m",
+          "neff",
+          "ng",
+          "output_1_over_input",
+          "output_2_over_input",
+          "total_output_over_input",
+          "waveguide_total_transmission_db"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "simulation": {
+      "oneOf": [
+        {
+          "$ref": "simulation/fdtd.schema.json"
+        },
+        {
+          "$ref": "simulation/rf.schema.json"
+        }
+      ]
+    },
+    "spec_version": {
+      "const": 1
+    },
+    "stack": {
+      "$ref": "simulation/stack.schema.json"
+    },
+    "sweep": {
+      "$ref": "simulation/sweep.schema.json"
+    },
+    "units": {
+      "$ref": "common.schema.json#/$defs/units"
+    },
+    "unresolved": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 0,
+      "type": "array"
+    },
+    "wavelength": {
+      "$ref": "simulation/wavelength.schema.json"
+    }
+  },
+  "required": [
+    "spec_version",
+    "components"
+  ],
+  "type": "object"
+}

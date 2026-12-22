@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Euler racetrack with dual-slot RF electrode",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Euler racetrack + dual-slot lumped electrode"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "R_eff": {
+          "default": 100.0,
+          "description": "Minimum centerline radius of the full Euler bend (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "center_bus_width": {
+          "default": 70.0,
+          "description": "Width of the center bus (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "center_connection": {
+          "default": "inner join",
+          "description": "How to join the facing electrode segments at the center.",
+          "enum": [
+            "inner join",
+            "none"
+          ],
+          "type": "string"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "electrode_end_clearance": {
+          "default": 100.0,
+          "description": "Clearance of the electrode end (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "electrode_length": {
+          "default": 2000.0,
+          "description": "Length of the electrode (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "electrode_length_mode": {
+          "default": "fit straight",
+          "description": "Fit the electrode to the available straight or specify its length.",
+          "enum": [
+            "fit straight",
+            "manual"
+          ],
+          "type": "string"
+        },
+        "ground_width": {
+          "default": 130.0,
+          "description": "Width of each RF ground trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "interaction_gap": {
+          "default": 5.0,
+          "description": "Electrode gap where the optical and RF fields interact (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "optical_group_index": {
+          "default": 2.21,
+          "description": "Reference optical group index for the resonator (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "points": {
+          "default": 4001,
+          "description": "Number of geometry samples used to approximate a curve or outline (count).",
+          "minimum": 3,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "racetrack_length": {
+          "default": 5652.195663650075,
+          "description": "Round-trip centerline length of the racetrack resonator (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "racetrack_width": {
+          "default": 1.2,
+          "description": "Width of the racetrack (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "rf_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the RF geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "rf_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 4,
+          "description": "GDS layer number for the RF geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "signal_width": {
+          "default": 130.0,
+          "description": "Width of the RF signal trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "target_frequency_ghz": {
+          "default": 30.925,
+          "description": "Reference comb repetition frequency, informational only (gigahertz).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "GHz"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Euler racetrack + dual-slot lumped electrode",
+  "type": "object"
+}

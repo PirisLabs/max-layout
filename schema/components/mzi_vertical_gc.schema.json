@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "MZI with vertical grating couplers",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "MZI vertical GC"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "add_grating_couplers": {
+          "default": true,
+          "description": "Add grating couplers in the layout.",
+          "type": "boolean"
+        },
+        "arm_length": {
+          "default": 9718.0,
+          "description": "Length of the arm (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "arm_separation": {
+          "default": 133.0,
+          "description": "Centerline spacing of the two interferometer arms (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_N": {
+          "default": 30,
+          "description": "Attached grating — Number of grating periods (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "gc_align_gc_to_mzi_center": {
+          "default": true,
+          "description": "Align the grating couplers with the interferometer center.",
+          "type": "boolean"
+        },
+        "gc_alpha_t": {
+          "default": 25.0,
+          "description": "Attached grating — Full opening angle of the focusing grating taper at its focus (degrees).",
+          "exclusiveMaximum": 180,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "gc_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_euler_fraction": {
+          "default": 1.0,
+          "description": "Attached grating — Fraction of the bend assigned to linear curvature transitions (dimensionless).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gc_euler_radius": {
+          "default": 100.0,
+          "description": "Radius of the grating coupler euler (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_euler_tolerance": {
+          "default": 0.001,
+          "description": "Geometric approximation tolerance for the grating routing bends (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_fill_factor": {
+          "default": 0.57,
+          "description": "Attached grating — Fraction of each grating period occupied by a tooth (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gc_horizontal_stagger": {
+          "default": 0.0,
+          "description": "Relative horizontal displacement between vertical grating routes (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "gc_input_route": {
+          "default": "straight",
+          "description": "Routing direction for the grating coupler input path.",
+          "enum": [
+            "straight",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "gc_inward_run": {
+          "default": 300.0,
+          "description": "Straight routing distance toward the interferometer center (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_inward_run_fraction": {
+          "default": 0.25,
+          "description": "Fraction of device length used for the inward grating route (dimensionless).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gc_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 2,
+          "description": "GDS layer number for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_output_route": {
+          "default": "straight",
+          "description": "Routing direction for the grating coupler output path.",
+          "enum": [
+            "straight",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "gc_pitch": {
+          "default": 0.75,
+          "description": "Attached grating — Grating period measured between consecutive teeth (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_prebend_straight": {
+          "default": 10.0,
+          "description": "Straight section before the first grating routing bend (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_taper_L": {
+          "default": 22.0,
+          "description": "Attached grating — Distance from the grating focus to the outer edge of the input flare (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_three_euler_inward": {
+          "default": true,
+          "description": "Use three Euler bends to route the grating toward the center.",
+          "type": "boolean"
+        },
+        "gc_tolerance": {
+          "default": 0.0005,
+          "description": "Attached grating — Geometric approximation tolerance for curved polygon boundaries (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_vertical_run": {
+          "default": 100.0,
+          "description": "Vertical straight section along the grating route (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gc_vertical_side": {
+          "default": "up",
+          "description": "Side of the interferometer for the vertical grating route.",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "gc_wg_length": {
+          "default": 20.0,
+          "description": "Attached grating — Length of the straight access waveguide before the taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "input_length": {
+          "default": 6.0,
+          "description": "Straight access waveguide length before the input taper (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "input_taper_length": {
+          "default": 10.0,
+          "description": "Length of the input taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "mmi_length": {
+          "default": 29.0,
+          "description": "Propagation length of the multimode interference section (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "mmi_width": {
+          "default": 6.0,
+          "description": "Transverse width of the multimode interference section (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "output_length": {
+          "default": 6.0,
+          "description": "Straight access waveguide length beyond the output taper (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "output_taper_length": {
+          "default": 10.0,
+          "description": "Length of the output taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "port_sep": {
+          "default": 3.25,
+          "description": "Center-to-center distance between the two MMI output waveguides (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "s_bend_length": {
+          "default": 80.0,
+          "description": "Length of the S bend (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_points": {
+          "default": 41,
+          "description": "Number of samples along each MMI taper profile (count).",
+          "minimum": 2,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "taper_power": {
+          "default": 1.0,
+          "description": "Exponent of the access taper width profile (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "taper_width": {
+          "default": 2.7,
+          "description": "Access taper width at the multimode section interface (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "wg_width": {
+          "default": 1.2,
+          "description": "Transverse width of the access waveguide (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "MZI vertical GC",
+  "type": "object"
+}

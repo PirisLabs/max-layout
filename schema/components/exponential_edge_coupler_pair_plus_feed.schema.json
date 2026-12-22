@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Exponential pair + straight feed",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Exponential edge coupler pair + feed"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "Feed_length": {
+          "default": 2500.0,
+          "description": "Straight waveguide length between the paired edge couplers (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 7,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "local_alignment_mark_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the local alignment mark geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "local_alignment_mark_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 11,
+          "description": "GDS layer number for the local alignment mark geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "local_alignment_mark_name": {
+          "default": "L1",
+          "description": "Identifier of the local alignment feature.",
+          "type": "string"
+        },
+        "local_alignment_mark_size": {
+          "default": 50.0,
+          "description": "Size of the local alignment mark (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "local_alignment_mark_vertical_offset": {
+          "default": 100.0,
+          "description": "Vertical displacement of the local alignment mark (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "narrow_slab_straight_length": {
+          "default": 100.0,
+          "description": "Length of the narrow slab straight (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "points": {
+          "default": 1001,
+          "description": "Number of geometry samples used to approximate a curve or outline (count).",
+          "minimum": 3,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "slab_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the slab geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "slab_end_width": {
+          "default": 5.0,
+          "description": "Width of the slab end (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "slab_exponential_factor": {
+          "default": 1.3,
+          "description": "Exponential profile coefficient of the slab taper (dimensionless).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "slab_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 12,
+          "description": "GDS layer number for the slab geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "slab_start_width": {
+          "default": 0.5,
+          "description": "Width of the slab start (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "top_end_width": {
+          "default": 1.2,
+          "description": "Width of the top end (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "top_start_offset": {
+          "default": 10.0,
+          "description": "Longitudinal delay of the top taper relative to the slab taper (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "top_taper_length": {
+          "default": 10.0,
+          "description": "Length of the top taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "top_tip_width": {
+          "default": 0.2,
+          "description": "Width of the top tip (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "wide_slab_straight_length": {
+          "default": 10.0,
+          "description": "Length of the wide slab straight (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Exponential edge coupler pair + feed",
+  "type": "object"
+}

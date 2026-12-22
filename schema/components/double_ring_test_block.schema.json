@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": true,
+  "description": "Dual-ring resonator sweep block",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Double-ring test block"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "N": {
+          "default": 30,
+          "description": "Number of grating periods (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "alpha_t": {
+          "default": 25.0,
+          "description": "Full opening angle of the focusing grating taper at its focus (degrees).",
+          "exclusiveMaximum": 180,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "column_spacing": {
+          "default": 600.0,
+          "description": "Horizontal pitch between neighboring columns of test devices (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "ebeam_edge_clearance": {
+          "default": 10.0,
+          "description": "Clearance of the electron-beam edge (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ebeam_field_size": {
+          "default": 520.0,
+          "description": "Size of the electron-beam field (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "feedline_width": {
+          "default": 1.2,
+          "description": "Width of the feedline (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "fill_factor": {
+          "default": 0.57,
+          "description": "Fraction of each grating period occupied by a tooth (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gap_values": {
+          "default": "0.5, 0.6, 0.7, 0.8, 0.9, 1.0",
+          "description": "Comma-separated coupling gaps in micrometers for the device scan.",
+          "examples": [
+            "0.5,0.6,0.7"
+          ],
+          "type": "string"
+        },
+        "gc_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 2,
+          "description": "GDS layer number for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_wg_length": {
+          "default": 20.0,
+          "description": "Attached grating — Length of the straight access waveguide before the taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "grating_end_to_end_distance": {
+          "default": 365.0,
+          "description": "Separation between the outer ends of paired grating couplers (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "include_ebeam_fields": {
+          "default": true,
+          "description": "Include electron-beam fields in the layout.",
+          "type": "boolean"
+        },
+        "input_s_bend_direction": {
+          "default": "up",
+          "description": "Direction of the input S bend displacement.",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "output_s_bend_direction": {
+          "default": "up",
+          "description": "Direction of the output S bend displacement.",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "parameter_text_height": {
+          "default": 10.0,
+          "description": "Height of the parameter text (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch": {
+          "default": 0.75,
+          "description": "Grating period measured between consecutive teeth (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "radius_values": {
+          "default": "20, 50, 100, 200",
+          "description": "Comma-separated ring radii in micrometers for the device scan.",
+          "examples": [
+            "20,50,100"
+          ],
+          "type": "string"
+        },
+        "ring_width": {
+          "default": 1.2,
+          "description": "Width of the ring (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "row_spacing": {
+          "default": 600.0,
+          "description": "Vertical pitch between neighboring rows of test devices (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "s_bend_length": {
+          "default": 80.0,
+          "description": "Length of the S bend (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "s_bend_offset": {
+          "default": 20.0,
+          "description": "Transverse displacement across one S-bend (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "taper_L": {
+          "default": 22.0,
+          "description": "Distance from the grating focus to the outer edge of the input flare (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Double-ring test block",
+  "type": "object"
+}

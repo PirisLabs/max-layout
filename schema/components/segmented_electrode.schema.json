@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Transmission line with repeated electrode segments.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Segmented electrode"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "end_flat_length": {
+          "default": 100.0,
+          "description": "Length of the end flat (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "end_gap": {
+          "default": 3.0,
+          "description": "Signal-to-ground clearance at the unsegmented conductor ends (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "gap": {
+          "default": 3.0,
+          "description": "Residual gap between opposing electrode T-tops (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ground_width": {
+          "default": 130.0,
+          "description": "Width of each RF ground trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "include_oxide_masks": {
+          "default": false,
+          "description": "Include oxide masks in the layout.",
+          "type": "boolean"
+        },
+        "inner_flat_length": {
+          "default": 0.0,
+          "description": "Length of the inner flat (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 4,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "oxide_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the oxide geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "oxide_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 4,
+          "description": "GDS layer number for the oxide geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "segment_count": {
+          "default": 80,
+          "description": "Number of repeated electrode segments along the interaction region (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "segment_spacing": {
+          "default": 3.0,
+          "description": "Longitudinal gap between adjacent electrode T-tops, excluding the T-top length (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "signal_width": {
+          "default": 130.0,
+          "description": "Width of the RF signal trace (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "t_neck_length": {
+          "default": 18.0,
+          "description": "Length of the T neck (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "t_neck_width": {
+          "default": 4.0,
+          "description": "Width of the T neck (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "t_top_length": {
+          "default": 45.0,
+          "description": "Length of the T top (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "t_top_width": {
+          "default": 2.0,
+          "description": "Width of the T top (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "transition_length": {
+          "default": 0.0,
+          "description": "Length of the transition (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Segmented electrode",
+  "type": "object"
+}

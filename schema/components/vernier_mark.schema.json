@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Measures relative registration between layers.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Vernier mark"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "base_thickness": {
+          "default": 8.0,
+          "description": "Thickness of the base (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "finger_count": {
+          "default": 11,
+          "description": "Number of fingers in each vernier scale (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "finger_length": {
+          "default": 40.0,
+          "description": "Length of the finger (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "finger_width": {
+          "default": 2.0,
+          "description": "Width of the finger (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer_a": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 3,
+          "description": "GDS layer for vernier scale A (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "layer_b": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 3,
+          "description": "GDS layer for vernier scale B (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "pitch": {
+          "default": 10.0,
+          "description": "Center-to-center spacing of adjacent vernier fingers (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch_delta": {
+          "default": 0.2,
+          "description": "Pitch difference between the two vernier scales (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "row_gap": {
+          "default": 8.0,
+          "description": "Clearance between the opposing rows of vernier fingers (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Vernier mark",
+  "type": "object"
+}

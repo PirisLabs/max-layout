@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Plans overlapping electron-beam write fields.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "E-beam multipass"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "beamer_gc_dose": {
+          "default": 1.8,
+          "description": "BEAMER exposure setting for the grating coupler layer (BEAMER dose setting).",
+          "maximum": 1000000000.0,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "dose"
+        },
+        "beamer_marker_dose": {
+          "default": 1.8,
+          "description": "BEAMER exposure setting for the marker layer (BEAMER dose setting).",
+          "maximum": 1000000000.0,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "dose"
+        },
+        "beamer_marker_layers": {
+          "default": "3",
+          "description": "Comma-separated GDS layer numbers used for alignment marks.",
+          "examples": [
+            "3,11"
+          ],
+          "type": "string"
+        },
+        "beamer_probe_dose": {
+          "default": 1.8,
+          "description": "BEAMER exposure setting for the probe layer (BEAMER dose setting).",
+          "maximum": 1000000000.0,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "dose"
+        },
+        "beamer_region_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 6,
+          "description": "GDS layer number for the beamer region geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "beamer_rf_dose": {
+          "default": 1.8,
+          "description": "BEAMER exposure setting for the RF layer (BEAMER dose setting).",
+          "maximum": 1000000000.0,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "dose"
+        },
+        "beamer_wg_dose": {
+          "default": 1.8,
+          "description": "BEAMER exposure setting for the waveguide layer (BEAMER dose setting).",
+          "maximum": 1000000000.0,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "dose"
+        },
+        "edge_clearance": {
+          "default": 10.0,
+          "description": "Clearance of the edge (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "field_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the field geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "field_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 6,
+          "description": "GDS layer number for the field geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "field_size": {
+          "default": 520.0,
+          "description": "Size of the field (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "manual_layout_locked": {
+          "default": false,
+          "description": "Prevent automatic repositioning of manually arranged fields.",
+          "type": "boolean"
+        },
+        "outline_width": {
+          "default": 1.0,
+          "description": "Width of the outline (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "overlap_x_enabled": {
+          "default": false,
+          "description": "Enable overlap between horizontally adjacent write fields.",
+          "type": "boolean"
+        },
+        "overlap_x_percent": {
+          "default": 0.0,
+          "description": "Horizontal overlap relative to write-field width (percent).",
+          "maximum": 99.999,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "%"
+        },
+        "overlap_y_enabled": {
+          "default": false,
+          "description": "Enable overlap between vertically adjacent write fields.",
+          "type": "boolean"
+        },
+        "overlap_y_percent": {
+          "default": 0.0,
+          "description": "Vertical overlap relative to write-field height (percent).",
+          "maximum": 99.999,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "%"
+        },
+        "preserve_manual_grid_position": {
+          "default": true,
+          "description": "Keep the manually chosen write-grid origin on regeneration.",
+          "type": "boolean"
+        },
+        "primary_axis": {
+          "default": "x",
+          "description": "Fast traversal axis for write fields.",
+          "enum": [
+            "x",
+            "y"
+          ],
+          "type": "string"
+        },
+        "serpentine": {
+          "default": true,
+          "description": "Reverse traversal direction on alternating rows or columns.",
+          "type": "boolean"
+        },
+        "show_order": {
+          "default": true,
+          "description": "Display order in the layout.",
+          "type": "boolean"
+        },
+        "start_corner": {
+          "default": "top-left",
+          "description": "Corner where write-field traversal begins.",
+          "enum": [
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right"
+          ],
+          "type": "string"
+        },
+        "target_height": {
+          "default": 1000.0,
+          "description": "Height of the target (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "target_width": {
+          "default": 1000.0,
+          "description": "Width of the target (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "E-beam multipass",
+  "type": "object"
+}

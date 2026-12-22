@@ -1,0 +1,2755 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Photonic component parameter-scan test block",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Photonic test block"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "1x2 MMI"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "mmi_1x2.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "datatype",
+                    "fdtd_port_clearance_um",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_lower_output_route",
+                    "gc_output_separation",
+                    "gc_pitch",
+                    "gc_s_bend_length",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_upper_output_route",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_reference_before_taper_um",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "waveguide_mode_search_count",
+                    "waveguide_neff_tolerance",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "datatype",
+                    "fdtd_port_clearance_um",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_lower_output_route",
+                    "gc_output_separation",
+                    "gc_pitch",
+                    "gc_s_bend_length",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_upper_output_route",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_reference_before_taper_um",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "waveguide_mode_search_count",
+                    "waveguide_neff_tolerance",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Cascaded MMI"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "cascaded_mmi.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "N_levels",
+                    "add_input_grating_coupler",
+                    "add_output_grating_coupler",
+                    "datatype",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_layer",
+                    "gc_pitch",
+                    "gc_route",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "minimum_s_bend_radius",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_gc_spacing",
+                    "output_length",
+                    "output_s_bend_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "s_bend_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "N_levels",
+                    "add_input_grating_coupler",
+                    "add_output_grating_coupler",
+                    "datatype",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_layer",
+                    "gc_pitch",
+                    "gc_route",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "minimum_s_bend_radius",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_gc_spacing",
+                    "output_length",
+                    "output_s_bend_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "s_bend_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Elliptical ring"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "elliptical_ring.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "points",
+                    "radius_x",
+                    "radius_y",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "points",
+                    "radius_x",
+                    "radius_y",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Euler bend"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "euler_bend.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "bend_angle_deg",
+                    "datatype",
+                    "euler_fraction",
+                    "layer",
+                    "radius",
+                    "tolerance",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "bend_angle_deg",
+                    "datatype",
+                    "euler_fraction",
+                    "layer",
+                    "radius",
+                    "tolerance",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Euler racetrack"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "euler_racetrack.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "R_eff",
+                    "datatype",
+                    "layer",
+                    "points",
+                    "racetrack_length",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "R_eff",
+                    "datatype",
+                    "layer",
+                    "points",
+                    "racetrack_length",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Euler racetrack + dual-slot lumped electrode"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "euler_racetrack_plus_dual_slot_lumped_electrode.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "R_eff",
+                    "center_bus_width",
+                    "center_connection",
+                    "datatype",
+                    "electrode_end_clearance",
+                    "electrode_length",
+                    "electrode_length_mode",
+                    "ground_width",
+                    "interaction_gap",
+                    "layer",
+                    "optical_group_index",
+                    "points",
+                    "racetrack_length",
+                    "racetrack_width",
+                    "rf_datatype",
+                    "rf_layer",
+                    "signal_width",
+                    "target_frequency_ghz"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "R_eff",
+                    "center_bus_width",
+                    "center_connection",
+                    "datatype",
+                    "electrode_end_clearance",
+                    "electrode_length",
+                    "electrode_length_mode",
+                    "ground_width",
+                    "interaction_gap",
+                    "layer",
+                    "optical_group_index",
+                    "points",
+                    "racetrack_length",
+                    "racetrack_width",
+                    "rf_datatype",
+                    "rf_layer",
+                    "signal_width",
+                    "target_frequency_ghz"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Exponential edge coupler"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "exponential_edge_coupler.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_exponential_factor",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_exponential_factor",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Exponential edge coupler pair + feed"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "exponential_edge_coupler_pair_plus_feed.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "Feed_length",
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_exponential_factor",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "Feed_length",
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_exponential_factor",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Feedline"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "feedline.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "add_grating_couplers",
+                    "add_output_s_bend",
+                    "alpha_t",
+                    "datatype",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_s_bend_direction",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "output_s_bend_direction",
+                    "output_straight_length",
+                    "pitch",
+                    "post_coupling_straight_length",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "add_grating_couplers",
+                    "add_output_s_bend",
+                    "alpha_t",
+                    "datatype",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_s_bend_direction",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "output_s_bend_direction",
+                    "output_straight_length",
+                    "pitch",
+                    "post_coupling_straight_length",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "GC-SOI"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "gc_soi.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "L_extra",
+                    "angle_theta",
+                    "duty_cycle",
+                    "etch_depth",
+                    "etched_datatype",
+                    "etched_layer",
+                    "excitation_type",
+                    "fdtd_port_offset_from_waveguide_end_um",
+                    "fiber_cladding_diameter_um",
+                    "fiber_cladding_index",
+                    "fiber_core_diameter_um",
+                    "fiber_core_index",
+                    "fiber_length_um",
+                    "fiber_offset",
+                    "fiber_power_monitor_below_source_um",
+                    "fiber_tox_offset_um",
+                    "fill_factors",
+                    "gaussian_distance_from_waist_um",
+                    "gaussian_input_monitor_span_scale",
+                    "gaussian_multifrequency_points",
+                    "gaussian_source_depth_in_cladding_um",
+                    "gaussian_source_span_um",
+                    "gaussian_waist_radius_um",
+                    "h_total",
+                    "pitch",
+                    "radius",
+                    "slab_datatype",
+                    "slab_layer",
+                    "taper_exponent",
+                    "target_length",
+                    "tolerance",
+                    "tooth_shape",
+                    "waveguide_mode_search_count",
+                    "waveguide_monitor_span_um",
+                    "waveguide_neff_tolerance",
+                    "waveguide_total_power_before_mode_um",
+                    "wg_length",
+                    "wg_width",
+                    "y_span"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "L_extra",
+                    "angle_theta",
+                    "duty_cycle",
+                    "etch_depth",
+                    "etched_datatype",
+                    "etched_layer",
+                    "excitation_type",
+                    "fdtd_port_offset_from_waveguide_end_um",
+                    "fiber_cladding_diameter_um",
+                    "fiber_cladding_index",
+                    "fiber_core_diameter_um",
+                    "fiber_core_index",
+                    "fiber_length_um",
+                    "fiber_offset",
+                    "fiber_power_monitor_below_source_um",
+                    "fiber_tox_offset_um",
+                    "fill_factors",
+                    "gaussian_distance_from_waist_um",
+                    "gaussian_input_monitor_span_scale",
+                    "gaussian_multifrequency_points",
+                    "gaussian_source_depth_in_cladding_um",
+                    "gaussian_source_span_um",
+                    "gaussian_waist_radius_um",
+                    "h_total",
+                    "pitch",
+                    "radius",
+                    "slab_datatype",
+                    "slab_layer",
+                    "taper_exponent",
+                    "target_length",
+                    "tolerance",
+                    "tooth_shape",
+                    "waveguide_mode_search_count",
+                    "waveguide_monitor_span_um",
+                    "waveguide_neff_tolerance",
+                    "waveguide_total_power_before_mode_um",
+                    "wg_length",
+                    "wg_width",
+                    "y_span"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Grating coupler"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "grating_coupler.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "L_extra",
+                    "N",
+                    "alpha_t",
+                    "angle_theta",
+                    "datatype",
+                    "excitation_type",
+                    "fdtd_port_offset_from_waveguide_end_um",
+                    "fiber_offset",
+                    "fiber_power_monitor_below_source_um",
+                    "fill_factor",
+                    "fill_factors",
+                    "gaussian_distance_from_waist_um",
+                    "gaussian_input_monitor_span_scale",
+                    "gaussian_multifrequency_points",
+                    "gaussian_source_depth_in_cladding_um",
+                    "gaussian_source_span_um",
+                    "gaussian_waist_radius_um",
+                    "layer",
+                    "pitch",
+                    "taper_L",
+                    "tolerance",
+                    "tooth_shape",
+                    "waveguide_datatype",
+                    "waveguide_layer",
+                    "waveguide_mode_search_count",
+                    "waveguide_monitor_span_um",
+                    "waveguide_neff_tolerance",
+                    "waveguide_total_power_before_mode_um",
+                    "wg_length",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "L_extra",
+                    "N",
+                    "alpha_t",
+                    "angle_theta",
+                    "datatype",
+                    "excitation_type",
+                    "fdtd_port_offset_from_waveguide_end_um",
+                    "fiber_offset",
+                    "fiber_power_monitor_below_source_um",
+                    "fill_factor",
+                    "fill_factors",
+                    "gaussian_distance_from_waist_um",
+                    "gaussian_input_monitor_span_scale",
+                    "gaussian_multifrequency_points",
+                    "gaussian_source_depth_in_cladding_um",
+                    "gaussian_source_span_um",
+                    "gaussian_waist_radius_um",
+                    "layer",
+                    "pitch",
+                    "taper_L",
+                    "tolerance",
+                    "tooth_shape",
+                    "waveguide_datatype",
+                    "waveguide_layer",
+                    "waveguide_mode_search_count",
+                    "waveguide_monitor_span_um",
+                    "waveguide_neff_tolerance",
+                    "waveguide_total_power_before_mode_um",
+                    "wg_length",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Linear Slab Etch"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "linear_slab_etch.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "input_port_offset",
+                    "layer",
+                    "rib_taper_length",
+                    "rib_tfln_thickness",
+                    "rib_tip_width",
+                    "rib_wg_length",
+                    "rib_wg_width",
+                    "slab_datatype",
+                    "slab_layer",
+                    "slab_tfln_thickness",
+                    "slab_tip_length",
+                    "slab_tip_taper_length",
+                    "slab_tip_width",
+                    "slab_wg_length",
+                    "slab_wg_width",
+                    "waveguide_mode_search_count",
+                    "waveguide_neff_tolerance",
+                    "waveguide_port_span_um"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "input_port_offset",
+                    "layer",
+                    "rib_taper_length",
+                    "rib_tfln_thickness",
+                    "rib_tip_width",
+                    "rib_wg_length",
+                    "rib_wg_width",
+                    "slab_datatype",
+                    "slab_layer",
+                    "slab_tfln_thickness",
+                    "slab_tip_length",
+                    "slab_tip_taper_length",
+                    "slab_tip_width",
+                    "slab_wg_length",
+                    "slab_wg_width",
+                    "waveguide_mode_search_count",
+                    "waveguide_neff_tolerance",
+                    "waveguide_port_span_um"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Linear edge coupler"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "linear_edge_coupler.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Linear edge coupler pair + feed"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "linear_edge_coupler_pair_plus_feed.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "Feed_length",
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "Feed_length",
+                    "datatype",
+                    "layer",
+                    "local_alignment_mark_datatype",
+                    "local_alignment_mark_layer",
+                    "local_alignment_mark_name",
+                    "local_alignment_mark_size",
+                    "local_alignment_mark_vertical_offset",
+                    "narrow_slab_straight_length",
+                    "points",
+                    "slab_datatype",
+                    "slab_end_width",
+                    "slab_layer",
+                    "slab_start_width",
+                    "top_end_width",
+                    "top_start_offset",
+                    "top_taper_length",
+                    "top_tip_width",
+                    "wide_slab_straight_length"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Loopback mirror"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "loopback_mirror.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "Lc",
+                    "arc_radius",
+                    "datatype",
+                    "gap",
+                    "layer",
+                    "s_bend_length",
+                    "tolerance",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "Lc",
+                    "arc_radius",
+                    "datatype",
+                    "gap",
+                    "layer",
+                    "s_bend_length",
+                    "tolerance",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "MMI + Reference"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "mmi_plus_reference.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "datatype",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_lower_output_route",
+                    "gc_output_separation",
+                    "gc_pitch",
+                    "gc_s_bend_length",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_upper_output_route",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "reference_branch",
+                    "reference_dy",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "datatype",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_lower_output_route",
+                    "gc_output_separation",
+                    "gc_pitch",
+                    "gc_s_bend_length",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_upper_output_route",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "reference_branch",
+                    "reference_dy",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "MMI split-combine cascade"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "mmi_split_combine_cascade.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "add_input_grating_coupler",
+                    "add_opposed_output_s_bends",
+                    "add_output_grating_coupler",
+                    "add_reference_waveguide",
+                    "cascade_count",
+                    "datatype",
+                    "fdtd_port_clearance_um",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_lower_output_route",
+                    "gc_output_separation",
+                    "gc_pitch",
+                    "gc_s_bend_length",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_upper_output_route",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_reference_before_taper_um",
+                    "input_taper_length",
+                    "interconnect_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_s_bend_length",
+                    "output_s_bend_offset",
+                    "output_taper_length",
+                    "port_sep",
+                    "reference_vertical_offset",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "waveguide_mode_search_count",
+                    "waveguide_neff_tolerance",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "add_input_grating_coupler",
+                    "add_opposed_output_s_bends",
+                    "add_output_grating_coupler",
+                    "add_reference_waveguide",
+                    "cascade_count",
+                    "datatype",
+                    "fdtd_port_clearance_um",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_lower_output_route",
+                    "gc_output_separation",
+                    "gc_pitch",
+                    "gc_s_bend_length",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_upper_output_route",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_reference_before_taper_um",
+                    "input_taper_length",
+                    "interconnect_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_s_bend_length",
+                    "output_s_bend_offset",
+                    "output_taper_length",
+                    "port_sep",
+                    "reference_vertical_offset",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "waveguide_mode_search_count",
+                    "waveguide_neff_tolerance",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "MZI"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "mzi.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "arm_length",
+                    "arm_separation",
+                    "datatype",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "s_bend_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "arm_length",
+                    "arm_separation",
+                    "datatype",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "s_bend_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "MZI + CPW modulator"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "mzi_plus_cpw_modulator.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "add_edge_coupler_tapers",
+                    "add_grating_couplers",
+                    "bend_angle_deg",
+                    "bend_points",
+                    "bend_radius",
+                    "datatype",
+                    "edge_coupler_exponential_factor",
+                    "edge_coupler_local_marker_size",
+                    "edge_coupler_local_marker_vertical_offset",
+                    "edge_coupler_narrow_slab_straight_length",
+                    "edge_coupler_profile",
+                    "edge_coupler_slab_end_width",
+                    "edge_coupler_slab_start_width",
+                    "edge_coupler_tip_width",
+                    "edge_coupler_top_start_offset",
+                    "edge_coupler_wide_slab_straight_length",
+                    "electrode_bend_overlap",
+                    "electrode_length",
+                    "exponential_factor",
+                    "final_gap",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "ground_width",
+                    "initial_gap",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "left_edge_coupler_taper_length",
+                    "mmi_length",
+                    "mmi_width",
+                    "mzi_length",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "profile",
+                    "rf_bends_datatype",
+                    "rf_bends_layer",
+                    "rf_datatype",
+                    "rf_layer",
+                    "right_edge_coupler_taper_length",
+                    "s_bend_length",
+                    "signal_width",
+                    "taper_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "target_s11_db",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "add_edge_coupler_tapers",
+                    "add_grating_couplers",
+                    "bend_angle_deg",
+                    "bend_points",
+                    "bend_radius",
+                    "datatype",
+                    "edge_coupler_exponential_factor",
+                    "edge_coupler_local_marker_size",
+                    "edge_coupler_local_marker_vertical_offset",
+                    "edge_coupler_narrow_slab_straight_length",
+                    "edge_coupler_profile",
+                    "edge_coupler_slab_end_width",
+                    "edge_coupler_slab_start_width",
+                    "edge_coupler_tip_width",
+                    "edge_coupler_top_start_offset",
+                    "edge_coupler_wide_slab_straight_length",
+                    "electrode_bend_overlap",
+                    "electrode_length",
+                    "exponential_factor",
+                    "final_gap",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "ground_width",
+                    "initial_gap",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "left_edge_coupler_taper_length",
+                    "mmi_length",
+                    "mmi_width",
+                    "mzi_length",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "profile",
+                    "rf_bends_datatype",
+                    "rf_bends_layer",
+                    "rf_datatype",
+                    "rf_layer",
+                    "right_edge_coupler_taper_length",
+                    "s_bend_length",
+                    "signal_width",
+                    "taper_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "target_s11_db",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "MZI + segmented-electrode modulator"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "mzi_plus_segmented_electrode_modulator.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "add_edge_coupler_tapers",
+                    "add_grating_couplers",
+                    "bend_angle_deg",
+                    "bend_points",
+                    "bend_radius",
+                    "datatype",
+                    "edge_coupler_exponential_factor",
+                    "edge_coupler_local_marker_size",
+                    "edge_coupler_local_marker_vertical_offset",
+                    "edge_coupler_narrow_slab_straight_length",
+                    "edge_coupler_profile",
+                    "edge_coupler_slab_end_width",
+                    "edge_coupler_slab_start_width",
+                    "edge_coupler_tip_width",
+                    "edge_coupler_top_start_offset",
+                    "edge_coupler_wide_slab_straight_length",
+                    "electrode_bend_overlap",
+                    "end_flat_length",
+                    "exponential_factor",
+                    "final_gap",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "ground_width",
+                    "include_oxide_masks",
+                    "initial_gap",
+                    "inner_flat_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "left_edge_coupler_taper_length",
+                    "mmi_length",
+                    "mmi_width",
+                    "mzi_length",
+                    "output_length",
+                    "output_taper_length",
+                    "oxide_datatype",
+                    "oxide_layer",
+                    "port_sep",
+                    "profile",
+                    "rf_bends_datatype",
+                    "rf_bends_layer",
+                    "rf_datatype",
+                    "rf_layer",
+                    "right_edge_coupler_taper_length",
+                    "s_bend_length",
+                    "segment_count",
+                    "segment_spacing",
+                    "signal_width",
+                    "t_neck_length",
+                    "t_neck_width",
+                    "t_top_length",
+                    "t_top_width",
+                    "taper_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "target_s11_db",
+                    "transition_length",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "add_edge_coupler_tapers",
+                    "add_grating_couplers",
+                    "bend_angle_deg",
+                    "bend_points",
+                    "bend_radius",
+                    "datatype",
+                    "edge_coupler_exponential_factor",
+                    "edge_coupler_local_marker_size",
+                    "edge_coupler_local_marker_vertical_offset",
+                    "edge_coupler_narrow_slab_straight_length",
+                    "edge_coupler_profile",
+                    "edge_coupler_slab_end_width",
+                    "edge_coupler_slab_start_width",
+                    "edge_coupler_tip_width",
+                    "edge_coupler_top_start_offset",
+                    "edge_coupler_wide_slab_straight_length",
+                    "electrode_bend_overlap",
+                    "end_flat_length",
+                    "exponential_factor",
+                    "final_gap",
+                    "gc_N",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_input_route",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_taper_L",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "ground_width",
+                    "include_oxide_masks",
+                    "initial_gap",
+                    "inner_flat_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "left_edge_coupler_taper_length",
+                    "mmi_length",
+                    "mmi_width",
+                    "mzi_length",
+                    "output_length",
+                    "output_taper_length",
+                    "oxide_datatype",
+                    "oxide_layer",
+                    "port_sep",
+                    "profile",
+                    "rf_bends_datatype",
+                    "rf_bends_layer",
+                    "rf_datatype",
+                    "rf_layer",
+                    "right_edge_coupler_taper_length",
+                    "s_bend_length",
+                    "segment_count",
+                    "segment_spacing",
+                    "signal_width",
+                    "t_neck_length",
+                    "t_neck_width",
+                    "t_top_length",
+                    "t_top_width",
+                    "taper_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "target_s11_db",
+                    "transition_length",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "MZI vertical GC"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "mzi_vertical_gc.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "arm_length",
+                    "arm_separation",
+                    "datatype",
+                    "gc_N",
+                    "gc_align_gc_to_mzi_center",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_horizontal_stagger",
+                    "gc_input_route",
+                    "gc_inward_run",
+                    "gc_inward_run_fraction",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_prebend_straight",
+                    "gc_taper_L",
+                    "gc_three_euler_inward",
+                    "gc_tolerance",
+                    "gc_vertical_run",
+                    "gc_vertical_side",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "s_bend_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "add_grating_couplers",
+                    "arm_length",
+                    "arm_separation",
+                    "datatype",
+                    "gc_N",
+                    "gc_align_gc_to_mzi_center",
+                    "gc_alpha_t",
+                    "gc_datatype",
+                    "gc_euler_fraction",
+                    "gc_euler_radius",
+                    "gc_euler_tolerance",
+                    "gc_fill_factor",
+                    "gc_horizontal_stagger",
+                    "gc_input_route",
+                    "gc_inward_run",
+                    "gc_inward_run_fraction",
+                    "gc_layer",
+                    "gc_output_route",
+                    "gc_pitch",
+                    "gc_prebend_straight",
+                    "gc_taper_L",
+                    "gc_three_euler_inward",
+                    "gc_tolerance",
+                    "gc_vertical_run",
+                    "gc_vertical_side",
+                    "gc_wg_length",
+                    "input_length",
+                    "input_taper_length",
+                    "layer",
+                    "mmi_length",
+                    "mmi_width",
+                    "output_length",
+                    "output_taper_length",
+                    "port_sep",
+                    "s_bend_length",
+                    "taper_points",
+                    "taper_power",
+                    "taper_width",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Photonic crystal"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "photonic_crystal.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "columns",
+                    "datatype",
+                    "defect_rows",
+                    "device_type",
+                    "hole_datatype",
+                    "hole_layer",
+                    "hole_radius_x",
+                    "hole_radius_y",
+                    "hole_shape",
+                    "lattice",
+                    "layer",
+                    "length",
+                    "mask_tone",
+                    "pitch_x",
+                    "pitch_y",
+                    "points",
+                    "rows",
+                    "slab_shape",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "columns",
+                    "datatype",
+                    "defect_rows",
+                    "device_type",
+                    "hole_datatype",
+                    "hole_layer",
+                    "hole_radius_x",
+                    "hole_radius_y",
+                    "hole_shape",
+                    "lattice",
+                    "layer",
+                    "length",
+                    "mask_tone",
+                    "pitch_x",
+                    "pitch_y",
+                    "points",
+                    "rows",
+                    "slab_shape",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Racetrack"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "racetrack.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "coupling_length",
+                    "datatype",
+                    "layer",
+                    "points",
+                    "radius",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "coupling_length",
+                    "datatype",
+                    "layer",
+                    "points",
+                    "radius",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Racetrack + feedline"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "racetrack_plus_feedline.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "add_grating_couplers",
+                    "add_output_s_bend",
+                    "alpha_t",
+                    "coupling_gap",
+                    "datatype",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_s_bend_direction",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "output_s_bend_direction",
+                    "output_straight_length",
+                    "pitch",
+                    "racetrack_length",
+                    "racetrack_radius",
+                    "racetrack_width",
+                    "resonator_count",
+                    "resonator_datatype",
+                    "resonator_layer",
+                    "resonator_side",
+                    "resonator_spacing",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "add_grating_couplers",
+                    "add_output_s_bend",
+                    "alpha_t",
+                    "coupling_gap",
+                    "datatype",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_s_bend_direction",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "output_s_bend_direction",
+                    "output_straight_length",
+                    "pitch",
+                    "racetrack_length",
+                    "racetrack_radius",
+                    "racetrack_width",
+                    "resonator_count",
+                    "resonator_datatype",
+                    "resonator_layer",
+                    "resonator_side",
+                    "resonator_spacing",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Racetrack + vertical feedline"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "racetrack_plus_vertical_feedline.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "R_eff",
+                    "add_grating_couplers",
+                    "alpha_t",
+                    "coupling_gap",
+                    "coupling_side",
+                    "datatype",
+                    "feedline_length",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "pitch",
+                    "points",
+                    "racetrack_length",
+                    "racetrack_width",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "R_eff",
+                    "add_grating_couplers",
+                    "alpha_t",
+                    "coupling_gap",
+                    "coupling_side",
+                    "datatype",
+                    "feedline_length",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "pitch",
+                    "points",
+                    "racetrack_length",
+                    "racetrack_width",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Ring"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "ring.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "points",
+                    "radius",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "points",
+                    "radius",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Ring + feedline"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "ring_plus_feedline.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "add_grating_couplers",
+                    "add_output_s_bend",
+                    "alpha_t",
+                    "coupling_gap",
+                    "datatype",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_s_bend_direction",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "output_s_bend_direction",
+                    "output_straight_length",
+                    "pitch",
+                    "resonator_count",
+                    "resonator_datatype",
+                    "resonator_layer",
+                    "resonator_side",
+                    "resonator_spacing",
+                    "ring_radius",
+                    "ring_width",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "Lc",
+                    "N",
+                    "add_grating_couplers",
+                    "add_output_s_bend",
+                    "alpha_t",
+                    "coupling_gap",
+                    "datatype",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "input_s_bend_direction",
+                    "input_straight_length",
+                    "layer",
+                    "offset",
+                    "output_s_bend_direction",
+                    "output_straight_length",
+                    "pitch",
+                    "resonator_count",
+                    "resonator_datatype",
+                    "resonator_layer",
+                    "resonator_side",
+                    "resonator_spacing",
+                    "ring_radius",
+                    "ring_width",
+                    "s_bend_length",
+                    "taper_L",
+                    "tolerance",
+                    "wg_width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Ring + two feedlines"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "ring_plus_two_feedlines.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "N",
+                    "alpha_t",
+                    "coupling_gap",
+                    "datatype",
+                    "feedline_length",
+                    "feedline_width",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "grating_coupler_separation",
+                    "input_s_bend_direction",
+                    "layer",
+                    "output_s_bend_direction",
+                    "pitch",
+                    "points",
+                    "ring_radius",
+                    "ring_width",
+                    "s_bend_length",
+                    "s_bend_offset",
+                    "taper_L",
+                    "tolerance"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "N",
+                    "alpha_t",
+                    "coupling_gap",
+                    "datatype",
+                    "feedline_length",
+                    "feedline_width",
+                    "fill_factor",
+                    "gc_datatype",
+                    "gc_layer",
+                    "gc_tolerance",
+                    "gc_wg_length",
+                    "grating_coupler_separation",
+                    "input_s_bend_direction",
+                    "layer",
+                    "output_s_bend_direction",
+                    "pitch",
+                    "points",
+                    "ring_radius",
+                    "ring_width",
+                    "s_bend_length",
+                    "s_bend_offset",
+                    "taper_L",
+                    "tolerance"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "S-bend"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "s_bend.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "length",
+                    "offset",
+                    "tolerance",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "length",
+                    "offset",
+                    "tolerance",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "SLAB taper"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "slab_taper.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "exponential_factor",
+                    "final_width",
+                    "initial_width",
+                    "layer",
+                    "length",
+                    "points"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "exponential_factor",
+                    "final_width",
+                    "initial_width",
+                    "layer",
+                    "length",
+                    "points"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Straight"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "straight.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "length",
+                    "width"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "length",
+                    "width"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photonic_component_kind": {
+                "const": "Taper"
+              }
+            },
+            "required": [
+              "photonic_component_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "photonic_base_params": {
+                "$ref": "taper.schema.json#/properties/params"
+              },
+              "sweep_parameters": {
+                "items": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "length",
+                    "width_end",
+                    "width_start"
+                  ]
+                }
+              },
+              "sweep_ranges": {
+                "propertyNames": {
+                  "enum": [
+                    "datatype",
+                    "layer",
+                    "length",
+                    "width_end",
+                    "width_start"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "device_label_prefix": {
+          "default": "Straight",
+          "description": "Text prepended to each device identifier.",
+          "type": "string"
+        },
+        "device_x_spacing": {
+          "default": 300.0,
+          "description": "Horizontal pitch between adjacent test device anchors (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "device_y_spacing": {
+          "default": 300.0,
+          "description": "Vertical pitch between adjacent test device anchors (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ebeam_edge_clearance": {
+          "default": 10.0,
+          "description": "Clearance of the electron-beam edge (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ebeam_field_size": {
+          "default": 520.0,
+          "description": "Size of the electron-beam field (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "edge_spacing": {
+          "default": 300.0,
+          "description": "Minimum edge-to-edge spacing between test devices (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "include_ebeam_fields": {
+          "default": false,
+          "description": "Include electron-beam fields in the layout.",
+          "type": "boolean"
+        },
+        "label_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the label geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "label_height": {
+          "default": 20.0,
+          "description": "Height of the label (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "label_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 3,
+          "description": "GDS layer number for the label geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "label_offset_x": {
+          "default": 0.0,
+          "description": "Horizontal shift of the device label (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "label_offset_y": {
+          "default": 10.0,
+          "description": "Vertical shift of the device label (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "parameter_text_height": {
+          "default": 12.0,
+          "description": "Height of the parameter text (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "photonic_base_params": {
+          "default": {
+            "datatype": 0,
+            "layer": 1,
+            "length": 50.0,
+            "width": 1.2
+          },
+          "description": "Fixed parameters of the selected optical component before applying the scan.",
+          "type": "object"
+        },
+        "photonic_component_kind": {
+          "default": "Straight",
+          "description": "Optical component instantiated at every scan point.",
+          "enum": [
+            "1x2 MMI",
+            "Cascaded MMI",
+            "Elliptical ring",
+            "Euler bend",
+            "Euler racetrack",
+            "Euler racetrack + dual-slot lumped electrode",
+            "Exponential edge coupler",
+            "Exponential edge coupler pair + feed",
+            "Feedline",
+            "GC-SOI",
+            "Grating coupler",
+            "Linear Slab Etch",
+            "Linear edge coupler",
+            "Linear edge coupler pair + feed",
+            "Loopback mirror",
+            "MMI + Reference",
+            "MMI split-combine cascade",
+            "MZI",
+            "MZI + CPW modulator",
+            "MZI + segmented-electrode modulator",
+            "MZI vertical GC",
+            "Photonic crystal",
+            "Racetrack",
+            "Racetrack + feedline",
+            "Racetrack + vertical feedline",
+            "Ring",
+            "Ring + feedline",
+            "Ring + two feedlines",
+            "S-bend",
+            "SLAB taper",
+            "Straight",
+            "Taper"
+          ],
+          "type": "string"
+        },
+        "primary_sweep_axis": {
+          "default": "x",
+          "description": "Axis along which the primary scan variable changes.",
+          "enum": [
+            "x",
+            "y"
+          ],
+          "type": "string"
+        },
+        "primary_sweep_parameter": {
+          "default": "length",
+          "description": "Selected parameter varied along the primary array axis.",
+          "type": "string"
+        },
+        "sweep_parameters": {
+          "default": [
+            "length",
+            "width"
+          ],
+          "description": "Ordered names of source component parameters varied across the test array.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "sweep_ranges": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "values": {
+                    "items": {
+                      "type": [
+                        "number",
+                        "string",
+                        "boolean"
+                      ]
+                    },
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "values"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "start": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "stop": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "start",
+                  "stop",
+                  "step"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "default": {
+            "length": {
+              "start": 25.0,
+              "step": 25.0,
+              "stop": 100.0
+            },
+            "width": {
+              "start": 0.8,
+              "step": 0.2,
+              "stop": 1.6
+            }
+          },
+          "description": "One explicit value list or start, stop and step object per selected parameter.",
+          "minProperties": 1,
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Photonic test block",
+  "type": "object"
+}

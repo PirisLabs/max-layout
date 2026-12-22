@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Waveguide bend with gradually varying curvature.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Euler bend"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "bend_angle_deg": {
+          "default": 90.0,
+          "description": "Signed change in propagation direction across the bend (degrees).",
+          "maximum": 180,
+          "minimum": -180,
+          "not": {
+            "const": 0
+          },
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "euler_fraction": {
+          "default": 1.0,
+          "description": "Fraction of the bend assigned to linear curvature transitions (dimensionless).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "radius": {
+          "default": 200.0,
+          "description": "Bend or ring radius measured to the waveguide centerline (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "tolerance": {
+          "default": 0.001,
+          "description": "Geometric approximation tolerance for curved polygon boundaries (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "width": {
+          "default": 1.2,
+          "description": "Transverse width of the waveguide core (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Euler bend",
+  "type": "object"
+}

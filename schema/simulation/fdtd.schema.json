@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "auto_shutoff_min": {
+      "default": 1e-06,
+      "maximum": 1.0,
+      "minimum": 1e-12,
+      "type": "number"
+    },
+    "domain": {
+      "const": "optical"
+    },
+    "dt_stability_factor": {
+      "default": 0.99,
+      "maximum": 0.99,
+      "minimum": 0.1,
+      "type": "number"
+    },
+    "mesh_accuracy": {
+      "default": 2,
+      "maximum": 8,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "pml_profile": {
+      "default": "Standard",
+      "enum": [
+        "Standard",
+        "Stabilized"
+      ]
+    },
+    "propagation_direction": {
+      "description": "Signed crystal axis along the device local +X. Must match the cut and resolved layout orientation. This field does not rotate the material tensor.",
+      "enum": [
+        "+X",
+        "-X",
+        "+Y",
+        "-Y",
+        "+Z",
+        "-Z"
+      ],
+      "x-confirm-default": true
+    },
+    "simulation_time_fs": {
+      "default": 10000.0,
+      "maximum": 1000000000.0,
+      "minimum": 1,
+      "type": "number"
+    },
+    "target": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "tfln_crystal_cut": {
+      "default": "X",
+      "enum": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "x-confirm-default": true
+    },
+    "tfln_temperature_K": {
+      "default": 296.3,
+      "maximum": 2000.0,
+      "minimum": 1.0,
+      "type": "number"
+    }
+  },
+  "required": [
+    "domain"
+  ],
+  "type": "object"
+}

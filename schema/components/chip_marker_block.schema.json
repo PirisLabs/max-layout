@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Groups alignment marks for chip registration.",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Chip marker block"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "bottom_vernier_label_height": {
+          "default": 18.0,
+          "description": "Height of the bottom vernier label (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "chip_height": {
+          "default": 12000.0,
+          "description": "Height of the chip (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "chip_width": {
+          "default": 14000.0,
+          "description": "Width of the chip (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "corner_label_height": {
+          "default": 14.0,
+          "description": "Height of the corner label (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "corner_square_size": {
+          "default": 50.0,
+          "description": "Size of the corner square (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "edge_clearance": {
+          "default": 0.0,
+          "description": "Clearance of the edge (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "include_center_vernier": {
+          "default": true,
+          "description": "Include center vernier in the layout.",
+          "type": "boolean"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 3,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "side_mark_bar_width": {
+          "default": 8.0,
+          "description": "Width of the side mark bar (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "side_mark_count": {
+          "default": 3,
+          "description": "Number of alignment crosses placed along each chip edge (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "side_mark_size": {
+          "default": 100.0,
+          "description": "Size of the side mark (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "side_mark_square_gap": {
+          "default": 5.0,
+          "description": "Clearance between a side cross and its four surrounding squares (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "side_mark_square_size": {
+          "default": 18.0,
+          "description": "Size of the side mark square (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "side_solid_square_count": {
+          "default": 2,
+          "description": "Number of solid squares following each side cross, zero to omit (count).",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "side_solid_square_interval": {
+          "default": 50.0,
+          "description": "Spacing of successive solid squares on a chip side (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "side_solid_square_size": {
+          "default": 50.0,
+          "description": "Size of the side solid square (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "vernier_base_thickness": {
+          "default": 8.0,
+          "description": "Thickness of the vernier base (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "vernier_finger_count": {
+          "default": 11,
+          "description": "Vernier scale — Number of fingers in each vernier scale (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "vernier_finger_length": {
+          "default": 40.0,
+          "description": "Length of the vernier finger (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "vernier_finger_width": {
+          "default": 2.0,
+          "description": "Width of the vernier finger (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "vernier_pitch": {
+          "default": 10.0,
+          "description": "Vernier scale — Grating period measured between consecutive teeth (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "vernier_pitch_delta": {
+          "default": 0.2,
+          "description": "Vernier scale — Pitch difference between the two vernier scales (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "vernier_row_gap": {
+          "default": 8.0,
+          "description": "Vernier scale — Clearance between the opposing rows of vernier fingers (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Chip marker block",
+  "type": "object"
+}

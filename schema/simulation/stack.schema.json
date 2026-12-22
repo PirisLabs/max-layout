@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "examples": [
+    {
+      "box_thickness_um": 4.0,
+      "preset": "TFLN on SiO2"
+    }
+  ],
+  "oneOf": [
+    {
+      "enum": [
+        "Al2O3 on SiO2",
+        "Custom",
+        "Custom / start empty",
+        "Linear Slab Etch TFLN",
+        "SOI",
+        "SOI grating coupler (Ansys)",
+        "TFLN MMI (3 um SiO2)",
+        "TFLN on SiO2"
+      ]
+    },
+    {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "conformal": {
+            "type": "boolean"
+          },
+          "etch_depth_um": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "gds_layer": {
+            "$ref": "../common.schema.json#/$defs/layer"
+          },
+          "gds_layers": {
+            "items": {
+              "$ref": "../common.schema.json#/$defs/layer"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
+          "material": {
+            "examples": [
+              "Air",
+              "Si (Silicon) - Palik",
+              "SiO2 (Glass) - Palik",
+              "LiNbO3",
+              "Al2O3",
+              "Au (Gold) - CRC",
+              "Al (Aluminium) - Palik",
+              "Ag (Silver) - Palik"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "mesh_factor": {
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "mesh_order": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "background",
+              "geometry"
+            ]
+          },
+          "sidewall_angle_deg": {
+            "maximum": 179.999,
+            "minimum": 0.001,
+            "type": "number"
+          },
+          "slab_extent": {
+            "enum": [
+              "geometry",
+              "full"
+            ]
+          },
+          "slab_gds_layers": {
+            "items": {
+              "$ref": "../common.schema.json#/$defs/layer"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
+          "thickness_um": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "material",
+          "thickness_um",
+          "role"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "box_thickness_um": {
+          "maximum": 1000000.0,
+          "minimum": 0.0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "etch_depth_um": {
+          "maximum": 1000000.0,
+          "minimum": 0.0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ln_thickness_um": {
+          "maximum": 1000000.0,
+          "minimum": 0.0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "preset": {
+          "enum": [
+            "Al2O3 on SiO2",
+            "Custom",
+            "Custom / start empty",
+            "Linear Slab Etch TFLN",
+            "SOI",
+            "SOI grating coupler (Ansys)",
+            "TFLN MMI (3 um SiO2)",
+            "TFLN on SiO2"
+          ]
+        }
+      },
+      "required": [
+        "preset"
+      ],
+      "type": "object"
+    }
+  ],
+  "x-presets": {
+    "Al2O3 on SiO2": [
+      {
+        "gds_layer": 0,
+        "material": "Si (Silicon) - Palik",
+        "name": "Si substrate",
+        "role": "background",
+        "thickness_um": 2.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2",
+        "role": "background",
+        "thickness_um": 2.0
+      },
+      {
+        "gds_layers": [
+          1,
+          2
+        ],
+        "material": "Al2O3",
+        "name": "Exported cross-section",
+        "role": "geometry",
+        "sidewall_angle_deg": 90.0,
+        "thickness_um": 0.4
+      },
+      {
+        "conformal": true,
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "Top cladding",
+        "role": "background",
+        "thickness_um": 1.0
+      },
+      {
+        "gds_layer": 1,
+        "material": "LiNbO3",
+        "name": "TFLN",
+        "role": "geometry",
+        "thickness_um": 0.0
+      },
+      {
+        "gds_layers": [
+          4,
+          5
+        ],
+        "material": "Au (Gold) - CRC",
+        "name": "Metal",
+        "role": "geometry",
+        "thickness_um": 0.0
+      }
+    ],
+    "Custom / start empty": [
+      {
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "Layer 1",
+        "role": "background",
+        "thickness_um": 0.0
+      },
+      {
+        "gds_layers": [
+          1,
+          2
+        ],
+        "material": "Si (Silicon) - Palik",
+        "name": "Exported cross-section",
+        "role": "geometry",
+        "sidewall_angle_deg": 90.0,
+        "thickness_um": 0.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "LiNbO3",
+        "name": "Layer 3",
+        "role": "background",
+        "thickness_um": 0.0
+      },
+      {
+        "gds_layers": [
+          4,
+          5
+        ],
+        "material": "Au (Gold) - CRC",
+        "name": "Metal",
+        "role": "geometry",
+        "thickness_um": 0.0
+      }
+    ],
+    "Linear Slab Etch TFLN": [
+      {
+        "gds_layer": 0,
+        "material": "Si (Silicon) - Palik",
+        "name": "Si substrate",
+        "role": "background",
+        "thickness_um": 2.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2 BOX",
+        "role": "background",
+        "thickness_um": 12.0
+      },
+      {
+        "etch_depth_um": 0.2,
+        "gds_layers": [
+          1
+        ],
+        "material": "LiNbO3",
+        "name": "Exported TFLN cross-section",
+        "role": "geometry",
+        "sidewall_angle_deg": 90.0,
+        "slab_extent": "geometry",
+        "slab_gds_layers": [
+          8
+        ],
+        "thickness_um": 0.4
+      },
+      {
+        "conformal": true,
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2 cladding",
+        "role": "background",
+        "thickness_um": 5.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "Air",
+        "name": "Top air",
+        "role": "background",
+        "thickness_um": 1.0
+      }
+    ],
+    "SOI": [
+      {
+        "gds_layer": 0,
+        "material": "Si (Silicon) - Palik",
+        "name": "Si substrate",
+        "role": "background",
+        "thickness_um": 2.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2 BOX",
+        "role": "background",
+        "thickness_um": 2.0
+      },
+      {
+        "gds_layers": [
+          1,
+          2
+        ],
+        "material": "Si (Silicon) - Palik",
+        "name": "Exported cross-section",
+        "role": "geometry",
+        "sidewall_angle_deg": 90.0,
+        "thickness_um": 0.22
+      },
+      {
+        "conformal": true,
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2 top cladding",
+        "role": "background",
+        "thickness_um": 1.0
+      },
+      {
+        "gds_layer": 1,
+        "material": "Al2O3",
+        "name": "Al2O3",
+        "role": "geometry",
+        "thickness_um": 0.0
+      },
+      {
+        "gds_layers": [
+          4,
+          5
+        ],
+        "material": "Al (Aluminium) - Palik",
+        "name": "Metal",
+        "role": "geometry",
+        "thickness_um": 0.0
+      }
+    ],
+    "SOI grating coupler (Ansys)": [
+      {
+        "gds_layer": 0,
+        "material": "Si (Silicon) - Palik",
+        "mesh_factor": 0.0,
+        "mesh_order": 2,
+        "name": "Si substrate",
+        "role": "background",
+        "thickness_um": 3.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "mesh_factor": 0.0,
+        "mesh_order": 2,
+        "name": "SiO2 BOX",
+        "role": "background",
+        "thickness_um": 1.0
+      },
+      {
+        "etch_depth_um": 0.12,
+        "gds_layers": [
+          1
+        ],
+        "material": "Si (Silicon) - Palik",
+        "mesh_factor": 0.0,
+        "mesh_order": 2,
+        "name": "GC-SOI residual slab",
+        "role": "geometry",
+        "sidewall_angle_deg": 90.0,
+        "slab_extent": "geometry",
+        "thickness_um": 0.12
+      },
+      {
+        "etch_depth_um": 0.1,
+        "gds_layers": [
+          2
+        ],
+        "material": "Si (Silicon) - Palik",
+        "mesh_factor": 0.0,
+        "mesh_order": 2,
+        "name": "GC-SOI upper silicon",
+        "role": "geometry",
+        "sidewall_angle_deg": 90.0,
+        "slab_extent": "geometry",
+        "thickness_um": 0.1
+      },
+      {
+        "conformal": true,
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "mesh_factor": 0.0,
+        "mesh_order": 3,
+        "name": "SiO2 TOX",
+        "role": "background",
+        "thickness_um": 0.7
+      },
+      {
+        "gds_layer": 0,
+        "material": "Air",
+        "mesh_factor": 0.0,
+        "mesh_order": 1,
+        "name": "Top air",
+        "role": "background",
+        "thickness_um": 0.7
+      }
+    ],
+    "TFLN MMI (3 um SiO2)": [
+      {
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "Bottom SiO2",
+        "role": "background",
+        "thickness_um": 3.0
+      },
+      {
+        "etch_depth_um": 0.2,
+        "gds_layers": [
+          1,
+          2
+        ],
+        "material": "LiNbO3",
+        "name": "Exported TFLN cross-section",
+        "role": "geometry",
+        "sidewall_angle_deg": 79.0,
+        "thickness_um": 0.4
+      },
+      {
+        "conformal": true,
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2 cladding",
+        "role": "background",
+        "thickness_um": 1.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "Air",
+        "name": "Top air",
+        "role": "background",
+        "thickness_um": 1.0
+      },
+      {
+        "gds_layer": 1,
+        "material": "Al2O3",
+        "name": "Al2O3",
+        "role": "geometry",
+        "thickness_um": 0.0
+      },
+      {
+        "gds_layers": [
+          4,
+          5
+        ],
+        "material": "Au (Gold) - CRC",
+        "name": "Metal",
+        "role": "geometry",
+        "thickness_um": 0.0
+      }
+    ],
+    "TFLN on SiO2": [
+      {
+        "gds_layer": 0,
+        "material": "Si (Silicon) - Palik",
+        "name": "Si substrate",
+        "role": "background",
+        "thickness_um": 2.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2 BOX",
+        "role": "background",
+        "thickness_um": 5.0
+      },
+      {
+        "etch_depth_um": 0.2,
+        "gds_layers": [
+          1,
+          2
+        ],
+        "material": "LiNbO3",
+        "name": "Exported TFLN cross-section",
+        "role": "geometry",
+        "sidewall_angle_deg": 79.0,
+        "thickness_um": 0.4
+      },
+      {
+        "conformal": true,
+        "gds_layer": 0,
+        "material": "SiO2 (Glass) - Palik",
+        "name": "SiO2 cladding",
+        "role": "background",
+        "thickness_um": 1.0
+      },
+      {
+        "gds_layer": 0,
+        "material": "Air",
+        "name": "Top air",
+        "role": "background",
+        "thickness_um": 1.0
+      },
+      {
+        "gds_layer": 1,
+        "material": "Al2O3",
+        "name": "Al2O3",
+        "role": "geometry",
+        "thickness_um": 0.0
+      },
+      {
+        "gds_layers": [
+          4,
+          5
+        ],
+        "material": "Au (Gold) - CRC",
+        "name": "Metal",
+        "role": "geometry",
+        "thickness_um": 0.0
+      }
+    ]
+  }
+}

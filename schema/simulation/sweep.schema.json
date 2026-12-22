@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "maxProperties": 2,
+        "required": [
+          "values"
+        ]
+      },
+      {
+        "maxProperties": 4,
+        "required": [
+          "start",
+          "stop",
+          "step"
+        ]
+      }
+    ],
+    "properties": {
+      "parameter": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "start": {
+        "type": "number"
+      },
+      "step": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
+      "stop": {
+        "type": "number"
+      },
+      "values": {
+        "items": {
+          "type": "number"
+        },
+        "maxItems": 300,
+        "minItems": 2,
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "parameter"
+    ],
+    "type": "object"
+  },
+  "minItems": 1,
+  "type": "array",
+  "x-maxRuns": 300
+}

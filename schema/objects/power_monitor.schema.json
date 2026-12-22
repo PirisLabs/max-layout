@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "Measures optical power through a plane.",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "Power monitor"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "distance_um": {
+          "default": 0.0,
+          "description": "Signed displacement of the sampling plane from its reference (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "monitor geometry": {
+          "default": "surface",
+          "description": "Shape of the monitor sampling region.",
+          "enum": [
+            "line",
+            "surface"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "default": "power_monitor",
+          "description": "Object name used to reference it in the solver.",
+          "type": "string"
+        },
+        "plane normal": {
+          "default": "X",
+          "description": "Coordinate axis perpendicular to the sampling plane.",
+          "enum": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "type": "string"
+        },
+        "x span": {
+          "default": 0.0,
+          "description": "Span of the x (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "y span": {
+          "default": 4.0,
+          "description": "Span of the y (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "z span": {
+          "default": 2.0,
+          "description": "Span of the z (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "parent": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Power monitor",
+  "type": "object"
+}

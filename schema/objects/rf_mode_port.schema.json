@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": false,
+  "description": "RF modal source / port — CPW quasi-TEM",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "RF mode port"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "deembed_um": {
+          "default": 0.0,
+          "description": "Signed reference plane shift for removing propagation phase (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "distance_um": {
+          "default": 0.0,
+          "description": "Signed displacement of the sampling plane from its reference (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "mode": {
+          "default": "fundamental quasi-TEM mode",
+          "description": "Guided mode selection rule for excitation or measurement.",
+          "type": "string"
+        },
+        "multifrequency mode injection": {
+          "default": true,
+          "description": "Recalculate the injected mode across the frequency band.",
+          "type": "boolean"
+        },
+        "name": {
+          "default": "rf_port_1",
+          "description": "Object name used to reference it in the solver.",
+          "type": "string"
+        },
+        "order": {
+          "default": 1,
+          "description": "Ordering index of the simulation port or monitor (index).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "plane normal": {
+          "default": "X",
+          "description": "Coordinate axis perpendicular to the sampling plane.",
+          "enum": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "type": "string"
+        },
+        "port geometry": {
+          "default": "surface",
+          "description": "Shape of the solver port region.",
+          "enum": [
+            "line",
+            "surface"
+          ],
+          "type": "string"
+        },
+        "reference impedance_ohm": {
+          "default": 50.0,
+          "description": "Impedance used to normalize the RF reference plane (ohms).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "ohm"
+        },
+        "rf role": {
+          "default": "Source",
+          "description": "Reference plane function for RF excitation or measurement.",
+          "enum": [
+            "Source",
+            "Input reference",
+            "Output"
+          ],
+          "type": "string"
+        },
+        "span_um": {
+          "default": 450.0,
+          "description": "Transverse extent of the port or monitor plane (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "z_span_um": {
+          "default": 650.0,
+          "description": "Span of the Z (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "parent": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "RF mode port",
+  "type": "object"
+}

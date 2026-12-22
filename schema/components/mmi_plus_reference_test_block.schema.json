@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "deprecated": true,
+  "description": "MMI/reference sweep test block",
+  "not": {
+    "required": [
+      "position",
+      "connect"
+    ]
+  },
+  "properties": {
+    "connect": {
+      "$ref": "../common.schema.json#/$defs/connection"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "MMI + Reference test block"
+    },
+    "mirrored": {
+      "type": "boolean"
+    },
+    "orientation_deg": {
+      "type": "number"
+    },
+    "params": {
+      "additionalProperties": false,
+      "properties": {
+        "N": {
+          "default": 30,
+          "description": "Number of grating periods (count).",
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "alpha_t": {
+          "default": 25.0,
+          "description": "Full opening angle of the focusing grating taper at its focus (degrees).",
+          "exclusiveMaximum": 180,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "device_x_spacing": {
+          "default": 600.0,
+          "description": "Horizontal pitch between adjacent test device anchors (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "device_y_spacing": {
+          "default": 600.0,
+          "description": "Vertical pitch between adjacent test device anchors (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ebeam_edge_clearance": {
+          "default": 10.0,
+          "description": "Clearance of the electron-beam edge (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "ebeam_field_size": {
+          "default": 520.0,
+          "description": "Size of the electron-beam field (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "fill_factor": {
+          "default": 0.57,
+          "description": "Fraction of each grating period occupied by a tooth (dimensionless).",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "1"
+        },
+        "gc_datatype": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 0,
+          "description": "GDS datatype for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 2,
+          "description": "GDS layer number for the grating coupler geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "gc_wg_length": {
+          "default": 20.0,
+          "description": "Attached grating — Length of the straight access waveguide before the taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "include_ebeam_fields": {
+          "default": true,
+          "description": "Include electron-beam fields in the layout.",
+          "type": "boolean"
+        },
+        "input_length": {
+          "default": 6.0,
+          "description": "Straight access waveguide length before the input taper (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "input_taper_length": {
+          "default": 10.0,
+          "description": "Length of the input taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "layer": {
+          "$ref": "../common.schema.json#/$defs/layer",
+          "default": 1,
+          "description": "GDS layer number for the main component geometry (index).",
+          "type": "integer",
+          "x-unit": "index"
+        },
+        "mmi_length_start": {
+          "default": 26.0,
+          "description": "First MMI length in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "mmi_length_step": {
+          "default": 1.0,
+          "description": "Increment in MMI length in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "mmi_length_stop": {
+          "default": 33.0,
+          "description": "Final MMI length in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "mmi_width": {
+          "default": 7.0,
+          "description": "Transverse width of the multimode interference section (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "nominal_taper_width": {
+          "default": 2.7,
+          "description": "Width of the nominal taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "output_length": {
+          "default": 6.0,
+          "description": "Straight access waveguide length beyond the output taper (micrometers).",
+          "minimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "output_taper_length": {
+          "default": 10.0,
+          "description": "Length of the output taper (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "parameter_text_height": {
+          "default": 10.0,
+          "description": "Height of the parameter text (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "pitch": {
+          "default": 0.75,
+          "description": "Grating period measured between consecutive teeth (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "port_sep": {
+          "default": 3.25,
+          "description": "Center-to-center distance between the two MMI output waveguides (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "reference_branch": {
+          "default": "upper",
+          "description": "Output branch used as the reference path.",
+          "enum": [
+            "upper",
+            "lower"
+          ],
+          "type": "string"
+        },
+        "reference_dy": {
+          "default": 150.0,
+          "description": "Vertical displacement of the reference waveguide (micrometers).",
+          "type": "number",
+          "x-signed": true,
+          "x-unit": "um"
+        },
+        "taper_L": {
+          "default": 22.0,
+          "description": "Distance from the grating focus to the outer edge of the input flare (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_width_start": {
+          "default": 2.5,
+          "description": "First taper width in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_width_step": {
+          "default": 0.1,
+          "description": "Increment in taper width in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "taper_width_stop": {
+          "default": 3.1,
+          "description": "Final taper width in the test array (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        },
+        "wg_width": {
+          "default": 1.2,
+          "description": "Transverse width of the access waveguide (micrometers).",
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-unit": "um"
+        }
+      },
+      "type": "object"
+    },
+    "position": {
+      "$ref": "../common.schema.json#/$defs/position"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "MMI + Reference test block",
+  "type": "object"
+}
