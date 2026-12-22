@@ -1749,10 +1749,10 @@ def _derive_waveguide_neff_from_stack(fdtd, z_ranges):
         raise RuntimeError(
             "Automatic waveguide mode selection needs one active geometry material"
         )
-    wavelength_center_um = 0.5 * (
+    wavelength_center_um = float(SETTINGS.get("target_wavelength_um", 0.5 * (
         float(SETTINGS.get("wavelength_start_um", 1.25))
         + float(SETTINGS.get("wavelength_stop_um", 1.35))
-    )
+    )))
     frequency_hz = 299792458.0 / (wavelength_center_um * UM)
     core_rows = [z_ranges[index][0] for index in geometry_indices]
     core_index = max(
@@ -4103,10 +4103,10 @@ else:
             waist_distance_um = float(
                 profile_object.get("distance from waist_um", 0.0)
             )
-            wavelength_um = 0.5 * (
+            wavelength_um = float(SETTINGS.get("target_wavelength_um", 0.5 * (
                 float(SETTINGS.get("wavelength_start_um", 1.25))
                 + float(SETTINGS.get("wavelength_stop_um", 1.35))
-            )
+            )))
             rayleigh_um = np.pi * waist_um ** 2 / max(wavelength_um, 1e-9)
             plane_waist_um = waist_um * np.sqrt(
                 1.0 + (waist_distance_um / max(rayleigh_um, 1e-12)) ** 2
@@ -5413,10 +5413,10 @@ else:
         "Reported traces: selected-TE receiver power / measured Pin and nearby total waveguide power / measured Pin."
     )
 
-    wavelength_target_m = 0.5 * (
+    wavelength_target_m = float(SETTINGS.get("target_wavelength_um", 0.5 * (
         float(SETTINGS.get("wavelength_start_um", 1.25))
         + float(SETTINGS.get("wavelength_stop_um", 1.35))
-    ) * 1e-6
+    ))) * 1e-6
     analysis_arrays = {
         "wavelength_m": wavelengths_m,
         "input_power_signed_raw": fiber_input_signed_raw,
@@ -5532,10 +5532,10 @@ else:
     output_1_over_input = output_1_power / safe_input
     output_2_over_input = output_2_power / safe_input
     total_output_over_input = total_output_power / safe_input
-    target_wavelength_m = 0.5 * (
+    target_wavelength_m = float(SETTINGS.get("target_wavelength_um", 0.5 * (
         float(SETTINGS.get("wavelength_start_um", 1.25))
         + float(SETTINGS.get("wavelength_stop_um", 1.35))
-    ) * 1e-6
+    ))) * 1e-6
     target_index = int(np.argmin(np.abs(wavelength_m - target_wavelength_m)))
     symmetry_error_percent = abs(output_1_ratio[target_index] - 0.5) * 100.0
     print(
@@ -7389,10 +7389,10 @@ def _finalize_sweep_results(failures):
         float(np.nanmax(row)) if np.any(np.isfinite(row)) else np.nan
         for row in response_matrix
     ])
-    target_wavelength_m = 0.5 * (
+    target_wavelength_m = float(SETTINGS.get("target_wavelength_um", 0.5 * (
         float(SETTINGS.get("wavelength_start_um", 1.25))
         + float(SETTINGS.get("wavelength_stop_um", 1.35))
-    ) * 1e-6
+    ))) * 1e-6
     target_index = int(np.argmin(np.abs(reference_wavelength_m - target_wavelength_m)))
     target_response = response_matrix[:, target_index]
     best_index = int(np.nanargmax(maximum_response))
@@ -9456,6 +9456,8 @@ def simulation_payload(components: list[dict[str, Any]], configuration: dict[str
                 "frequency_points": int(configuration.get("frequency_points", 31)),
             }
         )
+    if "target_wavelength_um" in configuration:
+        settings["target_wavelength_um"] = float(configuration["target_wavelength_um"])
     if settings["wavelength_stop_um"] <= settings["wavelength_start_um"]:
         warnings.append("Wavelength stop is not above start; edit SETTINGS before running.")
 

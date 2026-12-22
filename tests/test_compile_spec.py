@@ -203,6 +203,8 @@ def test_real_driver_without_gpu(tmp_path, devices):
     spec = json.loads(EXAMPLE.read_text())
     spec["components"][0]["params"]["excitation_type"] = "gaussian_beam"
     spec["report"] = ["coupling_efficiency_db", "bandwidth_1db"]
+    spec["wavelength"].update(wavelength_start_um=1.25, wavelength_stop_um=1.35,
+                              target_wavelength_um=1.31)
     (tmp_path / "design.py").write_text(compile_spec(spec))
 
     def run(*args):
@@ -223,6 +225,7 @@ def test_real_driver_without_gpu(tmp_path, devices):
     assert "CPU post-processing resource switch warning" not in solved.stdout
     assert json.loads((folder / "fsp/design.fsp").read_text()) == expected
     report = json.loads((folder / "report.json").read_text())
+    assert report["sample_nm"] == pytest.approx(1310)
     assert abs(report["bandwidth_1db"] - 23.99) < .1
     failed, _ = run("--run")
     assert failed.returncode and "GPU" in failed.stderr

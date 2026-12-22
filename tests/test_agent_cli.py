@@ -16,7 +16,10 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch):
 
         def complete(self, messages, tools, max_tokens):
             i = len(messages) // 2
-            name, args = [("validate_spec", {"spec": spec}), ("check_compiler_support", {"revision": 1}),
+            name, args = [("validate_spec", {"spec": spec, "quotes": {
+                "tfln_crystal_cut": "X-cut", "propagation_direction": "+Y", "angle_theta": "7 degrees",
+                "fiber_offset": "+5 µm" if "+5 µm" in messages[1]["content"] else "5 um",
+                "etch_depth_um": "200 nm etch"}}), ("check_compiler_support", {"revision": 1}),
                           ("compile_spec", {"revision": 1})][i - 1]
             return dict(role="assistant", tool_calls=[dict(id=str(i), type="function",
                         function=dict(name=name, arguments=json.dumps(args)))])
@@ -28,9 +31,9 @@ def test_cli_with_scripted_tool_calls(tmp_path, monkeypatch):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     target = tmp_path / "result"
     args = ["--prompt", "TFLN grating, X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um", "-o", str(target), "--trace"]
-    monkeypatch.setattr("builtins.input", lambda _: "approve 2")
+    monkeypatch.setattr("builtins.input", lambda q: "yes" if "yes to confirm" in q else "approve 2")
     assert cli.main(args) == 2 and not target.exists()
-    monkeypatch.setattr("builtins.input", lambda _: "approve 1")
+    monkeypatch.setattr("builtins.input", lambda q: "yes" if "yes to confirm" in q else "approve 1")
     assert cli.main(args) == 0
     assert json.loads((target / "design.json").read_text()) == spec
     assert (target / "design.py").is_file()
@@ -56,7 +59,10 @@ def test_failure_checkpoint_revalidates_on_resume(tmp_path, monkeypatch, capsys)
             i = len(messages) // 2
             if i == 2 and self.fail:
                 raise cli.StopAgent("Rate limit")
-            name, args = [("validate_spec", {"spec": spec}), ("save_spec", {"revision": 1})][i - 1]
+            name, args = [("validate_spec", {"spec": spec, "quotes": {
+                "tfln_crystal_cut": "X-cut", "propagation_direction": "+Y", "angle_theta": "7 degrees",
+                "fiber_offset": "+5 µm" if "+5 µm" in messages[1]["content"] else "5 um",
+                "etch_depth_um": "200 nm etch"}}), ("save_spec", {"revision": 1})][i - 1]
             return dict(role="assistant", tool_calls=[dict(id=str(i), type="function",
                         function=dict(name=name, arguments=json.dumps(args)))])
 
@@ -65,7 +71,7 @@ def test_failure_checkpoint_revalidates_on_resume(tmp_path, monkeypatch, capsys)
 
     monkeypatch.setattr(cli, "Piris", Model)
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
-    monkeypatch.setattr("builtins.input", lambda _: "approve 1")
+    monkeypatch.setattr("builtins.input", lambda q: "yes" if "yes to confirm" in q else "approve 1")
     target = tmp_path / "result"
     assert cli.main(["--prompt", prompt, "--json-only", "-o", str(target)]) == 2
     assert not target.exists()

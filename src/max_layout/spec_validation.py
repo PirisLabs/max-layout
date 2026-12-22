@@ -344,6 +344,10 @@ class SpecValidator:
         band = spec.get("wavelength")
         if band and band["wavelength_start_um"] >= band["wavelength_stop_um"]:
             fail("wavelength.wavelength_stop_um", "Must exceed the start wavelength")
+        elif band and "target_wavelength_um" in band and not (
+            band["wavelength_start_um"] <= band["target_wavelength_um"] <= band["wavelength_stop_um"]
+        ):
+            fail("wavelength.target_wavelength_um", "Target wavelength must lie inside the simulation band")
         try:
             stack = settings.resolve_stack(spec.get("stack", []))
         except ValueError as exc:

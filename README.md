@@ -630,7 +630,8 @@ python3 design.py --run --cpu
 
 Build-only execution defers `report`. Solving writes `grating_analysis.npz`
 and, when measurements were requested, `report.json`. The report uses the
-sample nearest the wavelength band midpoint for efficiency and transmission
+sample nearest `wavelength.target_wavelength_um` (the band midpoint if omitted)
+for efficiency and transmission
 (dB) and returned fiber-mode power (fraction). Bandwidths are in nm.
 Unavailable values are JSON null. See [measurement definitions](docs/schema-validation.md).
 
@@ -691,17 +692,25 @@ repairs and three clarification or edit rounds. A draft missing only confirmatio
 does not spend a repair. Input is capped at 128,000 serialized UTF-8 bytes per
 call, each tool response at 20,000 bytes and model output at 12,000 tokens per
 call. See `--help` for overrides. Set `PIRIS_REASONING_EFFORT` to an effort
-your endpoint supports, for example `medium`. Leaving it unset uses the
+your endpoint supports, for example `high`. Leaving it unset uses the
 provider default. The SDK can retry transient failures twice per model call.
 Retries may incur extra cost.
 
 A terminal is required for review. State critical values explicitly, for
 example `X-cut, propagation +Y, fiber angle 7 degrees, fiber offset -3 um`.
-The agent checks recognized field names, signs and units in the request and
-replies. Unchanged values from a validated `--edit` input can also be reused.
-Unsupported critical values and recognized contradictions block export. This
-parser covers common English grating instructions. Rephrase ambiguous inputs
-and verify the proposed values. Type `details` for the full JSON and defaults.
+The agent asks the model for short exact quotes with units, then checks
+them against your request and answers. A matching quote proves only that a
+value was mentioned. The CLI shows the original sentence and asks you to
+confirm each applicable crystal cut, direction, angle and offset separately.
+Type `yes` locally or `no` to send a correction. This repeats on a new revision,
+including for values carried over from a validated `--edit` design.
+
+Other unmatched or missing quotes appear as local review warnings. Inspect
+these before final approval. The model does not receive them as instructions
+to change your design. Physical and schema errors still block export.
+Type `details` for the full JSON and defaults. For an asymmetric wavelength
+band, set the target separately, for example `target_wavelength_um: 1.31` for
+a 1.25–1.35 µm band. The target must lie within the band.
 The compiler runs offline before review and retains the checked Python in
 memory until approval.
 
@@ -733,7 +742,7 @@ Actual model accuracy still needs evaluation with live responses.
 
 ### Pre-merge verification
 
-The opt-in benchmark sends 24 example requests to the configured model.
+The opt-in benchmark sends 30 example requests to the configured model.
 It stops before approval, records one JSON line per case and compares the
 proposal with expected physical values or a requested clarification or
 unsupported outcome. Each session can make multiple billable requests.

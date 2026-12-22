@@ -250,6 +250,10 @@ def simulation_schemas():
              "examples": [{"preset": "TFLN on SiO2", "box_thickness_um": 4.0}]}
     wavelength = obj({k: setting(k) for k in ("wavelength_start_um", "wavelength_stop_um", "frequency_points")},
                      "wavelength_start_um", "wavelength_stop_um")
+    wavelength["properties"]["target_wavelength_um"] = {
+        **bounded("wavelength_start_um"), "x-unit": "um",
+        "description": "Optional in-band design and reporting wavelength. Defaults to the band midpoint."
+    }
     fdtd = obj({
         "domain": {"const": "optical"}, "target": TEXT,
         "propagation_direction": {

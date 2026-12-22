@@ -20,6 +20,21 @@ def ask(questions):
     return input("Reply to the model (blank cancels)> ").strip()
 
 
+def confirm(row):
+    print("\nCheck the full context. A mention can be negative, uncertain or historical.")
+    print(pretty(row["sentence"]))
+    unit = {"deg": "°", "um": "µm"}.get(row["unit"], row["unit"])
+    print(f"Use {row['path']} = {row['value']} {unit} for this design?")
+    while True:
+        answer = input("Type yes to confirm locally, no to correct, or leave blank to cancel> ").strip().lower()
+        if answer == "yes":
+            return True
+        if answer == "no":
+            return input("Correction to send to the model (blank cancels)> ").strip()
+        if not answer:
+            return False
+
+
 def review(info):
     print("\nReview the proposed design. All values are proposals until you approve.")
     spec = info["proposed_spec"]
@@ -29,7 +44,8 @@ def review(info):
     for row in info["summary"]:
         value = row["value"]
         display = f"{value:.9g}" if isinstance(value, (int, float)) else pretty(value)
-        print(f"{row['field']:<24} {display:<15} {row['source']}")
+        source = "confirmed locally" if row["critical"] else row["source"]
+        print(f"{row['field']:<24} {display:<15} {source}")
     print("Simulation", pretty(spec.get("simulation", {}).get("domain", "layout only")))
     print("Reports", ", ".join(spec.get("report", [])) or "none")
     if not info["summary"]:
@@ -126,7 +142,7 @@ def main(argv=None):
         with closing(Piris()) as model:
             print(f"Model {model.model} at {model.host} receives your request, optional input design, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
-            session = Session(model, ask=ask, review=review, json_only=args.json_only, limits=limits)
+            session = Session(model, ask=ask, review=review, confirm=confirm, json_only=args.json_only, limits=limits)
             session.design.on_issue = lambda issue: print(
                 "Draft blocked", pretty(issue["path"]), pretty(issue["message"][:300]), file=sys.stderr)
             try:

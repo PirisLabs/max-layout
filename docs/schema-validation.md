@@ -74,6 +74,11 @@ the solver tensor. All optical simulations require a wavelength band and a stack
 with an active geometry layer.
 The preset named `Custom / start empty` also accepts the alias `Custom`.
 
+The optional `wavelength.target_wavelength_um` selects the wavelength for
+index estimates and the nearest reporting sample. It may be anywhere in the
+closed interval from `wavelength_start_um` to `wavelength_stop_um`. Omitting
+it preserves the midpoint default. The source band remains unchanged.
+
 ## Model context
 
 Use the narrowest relevant view for each request. Without arguments this

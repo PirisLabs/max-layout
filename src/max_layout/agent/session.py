@@ -16,8 +16,14 @@ Convert lengths to micrometers and preserve signed offsets. Preserve every reque
 Never substitute another device, silently omit an unsupported request or invent engineering results.
 Ask for missing critical values and material assumptions with request_clarification. Group questions.
 For active LN confirm cut and propagation direction. For gratings confirm angle_theta and fiber_offset.
-Request labeled values such as X-cut, propagation +Y, fiber angle 7 degrees, fiber offset 5 um.
-Only human words count. Never suggest those example values. requires_input means ask, not retry.
+Every validate_spec call takes spec and quotes. Put evidence outside the spec in quotes.
+Map each field path (e.g. components[0].params.angle_theta, stack.etch_depth_um,
+simulation.tfln_crystal_cut) to a short EXACT substring of a user message or answer.
+Include the label, number, sign and units. Use one quantity per quote except wavelength ranges.
+Do not cite model messages, examples, defaults, negations, old designs or uncertain suggestions.
+Never propose a critical value without user evidence. If missing, ask. Never claim approval.
+Preserve target wavelength separately from the simulation band in wavelength.target_wavelength_um.
+Never interpret film thickness as wavelength. A target need not be the midpoint.
 Confirm any inferred wavelength band, fiber specification or initial design choices. Do not guess.
 Use validate_spec with the complete draft, then correct its issues. Keep previously supplied answers.
 Only the human can approve the final revision. Approval is local. Never ask the user for secrets.
@@ -31,10 +37,11 @@ def pretty(value):
 
 
 class Session(Orchestrator):
-    def __init__(self, model, *, ask=None, review=None, json_only=False, limits=Limits()):
+    def __init__(self, model, *, ask=None, review=None, confirm=None, json_only=False, limits=Limits()):
         self.design = Design()
         super().__init__(model, self.design.registry, limits)
         self.ask = ask
+        self.confirm = confirm
         self.review = review
         self.json_only = json_only
         self.questions = 0
@@ -58,7 +65,8 @@ class Session(Orchestrator):
             raise ValueError("Empty design request")
         self.prompt = prompt
         self.baseline = baseline
-        self.design.audit = lambda spec: inspect(spec, self.prompt, self.answers, self.baseline)
+        self.design.audit = lambda spec, quotes: inspect(
+            spec, self.prompt, self.answers, self.baseline, quotes, self.design.validator)
         if recovery:
             self.answers = deepcopy(recovery["answers"])
             self.design.spec = deepcopy(recovery["draft"])
@@ -115,16 +123,24 @@ class Session(Orchestrator):
              if k not in item.get("params", {})} for item in spec["components"]]
         if "stack" in spec:
             info["resolved_stack"] = resolve_stack(spec["stack"])
+        # Only the local human interface can confirm intent. Never take a model
+        # argument, prior revision or restored checkpoint as authorization.
+        for row in self.design.summary:
+            if not row["critical"]:
+                continue
+            if not self.confirm:
+                raise StopAgent("Separate human confirmation required for " + row["path"])
+            answer = self.confirm(deepcopy(row))
+            if answer is not True:
+                if not isinstance(answer, str) or not answer.strip():
+                    raise StopAgent("Cancelled")
+                return self._edit(snapshot, answer)
         decision = self.review(info)
         self.design.require_valid(revision)
         if not decision:
             raise StopAgent("Cancelled")
         if decision != "approve":
-            self._round()
-            self.previous = snapshot
-            self.design.valid = self.design.supported = False
-            self.answers.append({"requested_edit": decision})
-            return {"status": "changes_requested", "user_edit": decision}
+            return self._edit(snapshot, decision)
         artifacts = {"design.json": snapshot + "\n"}
         if not self.json_only:
             if self.design.compiled_spec != spec:
@@ -134,6 +150,13 @@ class Session(Orchestrator):
         self.export_warnings = [] if self.json_only else self.design.export_warnings
         self.finished = True
         return {"artifacts": list(artifacts), "revision": revision, "simulation_executed": False}
+
+    def _edit(self, snapshot, decision):
+        self._round()
+        self.previous = snapshot
+        self.design.valid = self.design.supported = False
+        self.answers.append({"requested_edit": decision})
+        return {"status": "changes_requested", "user_edit": decision}
 
     def compile_spec(self, revision):
         self.design.require_valid(revision)

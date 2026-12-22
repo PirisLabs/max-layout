@@ -45,7 +45,7 @@ def get_spec_format():
         "optional": {
             "units": "um", "stack": {"preset": "exact name", "overrides": "put fields directly beside preset"},
             "simulation": {"domain": "optical or rf", "target": "component id"},
-            "wavelength": {"wavelength_start_um": "number", "wavelength_stop_um": "number"},
+            "wavelength": {"wavelength_start_um": "number", "wavelength_stop_um": "number", "target_wavelength_um": "optional in-band target"},
             "report": ["supported metric names"], "objects": "array of kind, params and parent",
             "sweep": "array of sweep axes", "optimization": "optimization settings",
         },
@@ -75,10 +75,13 @@ class Design:
             {"domain": {"enum": ["optical", "rf"]}, "kind": TEXT}, ["domain"])
         add(get_spec_format, "Discover the specification structure and compiler scope.")
         add(self.validate_spec, "Replace the draft with a complete spec. Return revision, errors and warnings.",
-            {"spec": {"type": "object"}}, ["spec"])
+            {"spec": {"type": "object"}, "quotes": {
+                "type": "object", "maxProperties": 150,
+                "description": "Map each field path to the exact human phrase naming that value, including units.",
+                "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 500}}}, ["spec"])
         add(self.check_compiler_support, "Check if a validated revision can be compiled offline.", REF, REF)
 
-    def validate_spec(self, spec):
+    def validate_spec(self, spec, quotes=None):
         self.revision += 1
         self.valid = self.supported = False
         self.source = None
@@ -87,7 +90,8 @@ class Design:
         self.warnings = []
         issues = self.validator.issues(self.spec, warnings=self.warnings)
         if not issues and self.audit:
-            self.summary, conflicts = self.audit(self.spec)
+            self.summary, conflicts, notices = self.audit(self.spec, quotes or {})
+            self.warnings.extend(notices)
             issues.extend(conflicts)
         if self.on_issue:
             for issue in issues[:12]:
@@ -98,7 +102,7 @@ class Design:
                         i["code"] == "confirmation" or
                         (i["path"] in {"stack", "wavelength"} and i["path"] not in spec)
                         for i in issues),
-                    warnings=self.warnings[:12])
+                    warnings=[w for w in self.warnings if w["code"] != "verify_value"][:12])
 
     def require_valid(self, revision):
         if revision != self.revision or not self.valid:

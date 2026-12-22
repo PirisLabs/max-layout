@@ -42,7 +42,9 @@ def test_clarify_edit_and_compile():
     changed["stack"]["etch_depth_um"] = .18
     steps = [("request_clarification", {"questions": ["Which cut?"]})]
     for i, spec in enumerate([SPEC, changed], 1):
-        steps.extend([("validate_spec", {"spec": spec}), ("check_compiler_support", {"revision": i}),
+        steps.extend([("validate_spec", {"spec": spec, "quotes": {
+            "tfln_crystal_cut": "X-cut", "propagation_direction": "+Y",
+            "angle_theta": "7 degrees", "fiber_offset": "5 um"}}), ("check_compiler_support", {"revision": i}),
                       ("compile_spec", {"revision": i})])
     reviews = []
 
@@ -50,7 +52,7 @@ def test_clarify_edit_and_compile():
         reviews.append(info)
         return "change etch to 180 nm" if len(reviews) == 1 else "approve"
 
-    agent = Session(Script(*steps), ask=lambda questions: "X-cut", review=review)
+    agent = Session(Script(*steps), ask=lambda questions: "X-cut", review=review, confirm=lambda row: True)
     outputs = agent.run("Build a TFLN grating, propagation +Y, fiber angle 7 degrees, fiber offset 5 um")
     assert json.loads(outputs["design.json"]) == changed
     assert reviews[1]["changes"] and reviews[0]["answers"][0]["answer"] == "X-cut"
@@ -60,7 +62,7 @@ def test_clarify_edit_and_compile():
 
 def test_json_only_with_baseline_and_cancel():
     steps = [("validate_spec", {"spec": SPEC}), ("save_spec", {"revision": 1})]
-    agent = Session(Script(*steps), json_only=True, review=lambda info: None)
+    agent = Session(Script(*steps), json_only=True, confirm=lambda row: True, review=lambda info: None)
     with pytest.raises(StopAgent, match="Cancelled"):
         agent.run("edit", baseline=SPEC)
     assert not agent.artifacts

@@ -19970,6 +19970,13 @@
           "minimum": 3,
           "type": "integer"
         },
+        "target_wavelength_um": {
+          "description": "Optional in-band design and reporting wavelength. Defaults to the band midpoint.",
+          "maximum": 1000,
+          "minimum": 0.01,
+          "type": "number",
+          "x-unit": "um"
+        },
         "wavelength_start_um": {
           "default": 1.25,
           "maximum": 1000,
