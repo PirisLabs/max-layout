@@ -339,6 +339,8 @@ kinds and modes return `unsupported` even if an underlying exporter exists.
 
 ### Phase 5 — Expand coverage
 
+See the [generic compiler roadmap](generic-compiler-roadmap.md) for phases 21–29, branch order and acceptance criteria.
+
 For each family add schema rules, placement, metrics, GUI parity, prompt tests
 and a reviewed solver case before enabling it. Edge couplers and rings need
 new port rules. Start rings with a bus. Keep full-length MZIs behind size checks.
