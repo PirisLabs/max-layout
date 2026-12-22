@@ -35,4 +35,7 @@ def compile_artifacts(spec, *, warnings=None):
     if workflow == "optical":
         payload = optical.compile_payload(spec, design)
         return {"design.py": optical.compile_driver(spec, payload, warnings=warnings)}
+    if workflow == "layout":
+        from .layout import compile_layout
+        return compile_layout(design)
     raise ValueError(f"No standalone {workflow} adapter")

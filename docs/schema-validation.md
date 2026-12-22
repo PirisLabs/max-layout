@@ -168,3 +168,32 @@ Each catalog entry separates application `capabilities` from standalone
 An `offline_verified` adapter still checks the full revision, including parameter
 overrides and material compatibility, before approval. Licensed project checks
 are tracked separately. Unsupported simulations never fall back to layout export.
+
+## Layout export
+
+A validated specification without a simulation selects layout export.
+The dispatcher rejects explicit simulation objects, optimization and sweeps.
+Layout-only designs may combine components and attach named ports using
+`connect.port` and `connect.to`. For example, the Euler bend uses `start`
+and `end` while Straight uses `left` and `right`. See the
+[connected example](../examples/connected_layout.json).
+
+The compiler checks the native build in a temporary worker before approval.
+It reads back the GDS, checks bounds to one grid step and compares the set of
+layer/datatype pairs. The manifest describes the exported polygons after GDS
+fracturing. The standalone script embeds the Max Layout Python sources and
+uses installed NumPy and gdstk. The agent sends only artifact names back to
+the model on a successful preflight.
+
+Offline limits include a 90-second worker timeout, a 64 MiB GDS cap and,
+on Linux, a 2 GiB worker address-space cap. Input checks also constrain sampled
+dimensions, counts, tolerances and photonic crystal grids. Boolean geometry
+requires explicit polygon boundaries. The CLI refuses to overwrite an existing
+destination. Running the standalone script again replaces its own
+`generated_layout.gds` file.
+
+The catalog test builds and reads back all 68 GDS kinds, using an explicit
+triangle for Boolean geometry. A connected, rotated and mirrored layout is
+also compared polygon by polygon against the native editor assembly and
+the standalone script. These checks do not establish foundry design-rule
+compliance, fabrication readiness or simulation accuracy.

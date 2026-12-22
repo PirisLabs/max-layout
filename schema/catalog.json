@@ -19,7 +19,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -45,7 +45,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -71,7 +71,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -97,7 +97,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -123,7 +123,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -149,7 +149,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -175,7 +175,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -204,7 +204,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -230,7 +230,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -256,7 +256,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -282,7 +282,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -308,7 +308,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -334,7 +334,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -360,7 +360,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -386,7 +386,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -415,7 +415,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -441,7 +441,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -467,7 +467,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -493,7 +493,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -519,7 +519,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -571,7 +571,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -701,7 +701,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -729,7 +729,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -781,7 +781,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -809,7 +809,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "offline_verified",
         "rf": "unsupported"
@@ -835,7 +835,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -864,7 +864,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -890,7 +890,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -916,7 +916,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -942,7 +942,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -968,7 +968,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1000,7 +1000,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1026,7 +1026,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1052,7 +1052,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1078,7 +1078,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1104,7 +1104,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1133,7 +1133,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1159,7 +1159,7 @@
       },
       "category": "mixed",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1188,7 +1188,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1214,7 +1214,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1266,7 +1266,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1292,7 +1292,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1318,7 +1318,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1422,7 +1422,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1448,7 +1448,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1474,7 +1474,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1500,7 +1500,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1526,7 +1526,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1552,7 +1552,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1578,7 +1578,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1607,7 +1607,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1633,7 +1633,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1659,7 +1659,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1685,7 +1685,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1714,7 +1714,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1740,7 +1740,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1766,7 +1766,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1792,7 +1792,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1821,7 +1821,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1847,7 +1847,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1873,7 +1873,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1899,7 +1899,7 @@
       },
       "category": "utility",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1925,7 +1925,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1951,7 +1951,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -1977,7 +1977,7 @@
       },
       "category": "photonic",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -2003,7 +2003,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -2029,7 +2029,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"
@@ -2055,7 +2055,7 @@
       },
       "category": "rf",
       "compiler": {
-        "layout": "pending",
+        "layout": "offline_verified",
         "licensed_project_verified": false,
         "optical": "unsupported",
         "rf": "unsupported"

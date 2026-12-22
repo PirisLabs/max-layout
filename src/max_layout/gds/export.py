@@ -13,8 +13,11 @@ from ..gds.build import library_bbox_and_center, resolve_and_build
 from ..runtime import package_archive_b64
 
 
-def generate_python_export(components: list[dict[str, Any]]) -> str:
-    library = resolve_and_build(components)
+def generate_python_export(components: list[dict[str, Any]], *, library=None, bootstrap=True) -> str:
+    if library is None:
+        library = resolve_and_build(components)
+    setup = ("from max_layout.bootstrap import _ensure_runtime_dependencies\n_ensure_runtime_dependencies()"
+             if bootstrap else "")
     bbox, center = library_bbox_and_center(library)
     version = __version__
     component_literal = pprint.pformat(components, width=120, sort_dicts=False)
@@ -41,14 +44,13 @@ LAYER_NAME_MAP = {exported_layer_name_map!r}
 COMPONENTS = {component_literal}
 
 EMBEDDED_EDITOR_PYZ_B64 = {embedded_archive_b64!r}
-_archive = Path(tempfile.gettempdir()) / "max_layout_embedded_{version}.pyz"
-if not _archive.exists():
-    _archive.write_bytes(base64.b64decode(EMBEDDED_EDITOR_PYZ_B64))
+_workspace = tempfile.TemporaryDirectory(prefix="max-layout-")
+_archive = Path(_workspace.name) / "max_layout_embedded_{version}.pyz"
+_archive.write_bytes(base64.b64decode(EMBEDDED_EDITOR_PYZ_B64))
 if str(_archive) not in sys.path:
     sys.path.insert(0, str(_archive))
 
-from max_layout.bootstrap import _ensure_runtime_dependencies
-_ensure_runtime_dependencies()
+{setup}
 from max_layout.gds.build import library_bbox_and_center, resolve_and_build
 
 

@@ -602,6 +602,31 @@ Do not commit passwords, API keys, or fabrication credentials. Keep generated
 fabrication output such as `.gds` mask files out of version control; the
 repository's `.gitignore` already excludes them.
 
+### Compile a connected layout to GDS
+
+From a source checkout with NumPy, gdstk and jsonschema installed, try the
+[connected layout](examples/connected_layout.json). No API key, GUI or
+Lumerical installation is needed.
+
+```bash
+python3 scripts/compile_spec.py examples/connected_layout.json --output-dir bend-layout
+```
+
+Use a new directory for each export. The example connects a 200 µm straight
+waveguide to the start of a 90° Euler bend. Both have a width of 1.2 µm.
+
+| Output | Use |
+|---|---|
+| `design.json` | Edit dimensions, placements and connections here, then recompile |
+| `layout.gds` | Open the flat TOP cell in a GDS viewer |
+| `layout.py` | Rebuild as `generated_layout.gds` beside the script with NumPy and gdstk |
+| `manifest.json` | Inspect resolved components, UIDs, bounding box, layers, polygon count and warnings |
+
+For source alone, use `--output layout.py` with a fresh filename. Omit
+`simulation` for a layout. A simulation request always goes through its
+own support checks. See [export limits](docs/schema-validation.md#layout-export)
+and the [compiler roadmap](docs/generic-compiler-roadmap.md).
+
 ### Compile one TFLN grating without opening the GUI
 
 With the validation dependencies above, compile the [single-device example](examples/tfln_grating_coupler.json)
@@ -635,7 +660,7 @@ for efficiency and transmission
 (dB) and returned fiber-mode power (fraction). Bandwidths are in nm.
 Unavailable values are JSON null. See [measurement definitions](docs/schema-validation.md).
 
-The compiler accepts one optical `Grating coupler` on the `TFLN on SiO2`
+The standalone optical compiler accepts one optical `Grating coupler` on the `TFLN on SiO2`
 preset, including thickness and etch overrides, with automatic companions.
 It rejects manual objects, sweeps, optimization, unsupported stacks and
 settings that conflict with the grating exporter. The offline compiler caps
@@ -682,19 +707,20 @@ Review the full proposal, material layers, component defaults and warnings
 against your original request. Validation cannot establish that an interpretation
 is correct. Use `y` to approve the displayed draft locally, or `n` to send a
 correction. Corrections invalidate the old checks. Only a new output directory
-is accepted. With approval the CLI creates `design.json` and `design.py`.
+is accepted. With approval, layout requests create the four layout files
+above. Supported optical simulations create `design.json` and `design.py`.
 Follow the standalone compilation instructions above for licensed execution.
 
 ```bash
 python3 scripts/prompt_to_spec.py --edit first-design/design.json \
     --prompt "Change etch depth to 180 nm. Keep everything else unchanged." \
     -o revised-design
-python3 scripts/prompt_to_spec.py --json-only \
-    --prompt "Create a layout with a straight waveguide 100 um long and 1.2 um wide." \
+python3 scripts/prompt_to_spec.py --prompt-file prompts/11-waveguide-bend.txt \
     -o straight-layout
 ```
 
-Use `--json-only` for schema-valid designs beyond the single-grating compiler.
+Use `--json-only` to save just the reviewed spec, including for simulation
+workflows outside standalone compiler coverage.
 The default session permits 18 model calls, 25 tool calls, three validation
 repairs and three clarification or edit rounds. A draft missing only confirmations
 does not spend a repair. Input is capped at 128,000 serialized UTF-8 bytes per
@@ -728,7 +754,7 @@ to change your design. Physical and schema errors still block export.
 Type `details` for the full JSON and defaults. For an asymmetric wavelength
 band, set the target separately, for example `target_wavelength_um: 1.31` for
 a 1.25–1.35 µm band. The target must lie within the band.
-The compiler runs offline before review and retains the checked Python in
+The compiler runs offline before review and retains the checked files in
 memory until approval.
 
 If an API error or budget limit stops the session, the CLI prints a path to

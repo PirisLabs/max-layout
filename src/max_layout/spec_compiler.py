@@ -17,4 +17,5 @@ def compile_payload(spec, *, warnings=None):
 
 def compile_spec(spec, *, warnings=None):
     """Return standalone Python for callers that only need source."""
-    return compile_artifacts(spec, warnings=warnings)["design.py"]
+    outputs = compile_artifacts(spec, warnings=warnings)
+    return outputs["design.py"] if "design.py" in outputs else outputs["layout.py"]

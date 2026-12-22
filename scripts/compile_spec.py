@@ -1,29 +1,41 @@
 #!/usr/bin/env python3
-"""Compile one optical grating JSON to standalone Python without starting Lumerical."""
+"""Compile a layout or supported optical design offline without starting Lumerical."""
 import argparse
+import json
 from pathlib import Path
 import sys
 
 from validate_spec import read_spec
-from max_layout.spec_compiler import compile_spec
+from max_layout.compiler.artifacts import save_artifacts
+from max_layout.spec_compiler import compile_artifacts
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path)
-    parser.add_argument("-o", "--output", required=True, type=Path)
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument("-o", "--output", type=Path, help="Standalone Python file (.py)")
+    destination.add_argument("--output-dir", type=Path, help="New directory for all compiled files")
     args = parser.parse_args()
-    if args.output.suffix != ".py":
+    if args.output and args.output.suffix != ".py":
         parser.error("Output must be a .py file")
     try:
         warnings = []
-        source = compile_spec(read_spec(args.spec), warnings=warnings)
+        spec = read_spec(args.spec)
+        files = compile_artifacts(spec, warnings=warnings)
         for warning in warnings:
             print(warning["path"], warning["message"], file=sys.stderr)
-        args.output.write_text(source, encoding="utf-8")
-    except (ValueError, OSError, RecursionError, OverflowError) as exc:
+        if args.output_dir:
+            files["design.json"] = json.dumps(spec, allow_nan=False, indent=2) + "\n"
+            save_artifacts(args.output_dir, files)
+            print("Wrote", ", ".join(sorted(files)), "in", args.output_dir)
+        else:
+            source = files["design.py"] if "design.py" in files else files["layout.py"]
+            with args.output.open("x", encoding="utf-8") as stream:
+                stream.write(source)
+            print("Wrote", args.output)
+    except (ValueError, OSError, RecursionError, ArithmeticError, RuntimeError, SyntaxError) as exc:
         parser.error(str(exc))
-    print("Wrote", args.output, "with build-only default. Reports require --run.")
 
 
 if __name__ == "__main__":

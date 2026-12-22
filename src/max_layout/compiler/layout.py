@@ -1,0 +1,63 @@
+"""Run native layout construction in a bounded worker, before human approval."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+from ..runtime import source_root
+
+TIMEOUT_SECONDS = 90
+MAX_BYTES = 64 * 1024 * 1024
+
+
+def check_geometry_inputs(components):
+    for i, component in enumerate(components):
+        p = component["params"]
+        kind = component["kind"]
+        path = f"components[{i}]"
+        if kind == "Boolean geometry":
+            if not p["polygons"] or any(
+                not isinstance(poly, list) or len(poly) < 3 or any(
+                    not isinstance(pt, list) or len(pt) != 2 or
+                    not all(type(v) in (float, int) and abs(v) <= 1e6 for v in pt)
+                    for pt in poly) for poly in p["polygons"]
+            ):
+                raise ValueError(f"{path}.params.polygons requires polygons of at least three XY pairs")
+        if kind == "Photonic crystal" and p["columns"] * p["rows"] > 100_000:
+            raise ValueError(f"{path} exceeds the 100000-hole geometry budget")
+        if kind == "GC-SOI" and p["target_length"] / p["pitch"] > 10000:
+            raise ValueError(f"{path} exceeds the grating tooth budget")
+        for key, value in p.items():
+            if key.endswith("tolerance") and isinstance(value, (float, int)) and 0 < value < 1e-6:
+                raise ValueError(f"{path}.params.{key} is below the offline tolerance limit")
+
+
+def compile_layout(design):
+    check_geometry_inputs(design.components)
+    with TemporaryDirectory(prefix="max-layout-gds-") as work:
+        folder = Path(work)
+        try:
+            result = subprocess.run(
+                [sys.executable, "-m", "max_layout.compiler.layout_worker", work],
+                cwd=source_root(), env=dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1"),
+                input=json.dumps(design.components, allow_nan=False).encode(),
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                timeout=TIMEOUT_SECONDS, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError(f"Layout exceeded {TIMEOUT_SECONDS}s. Reduce geometry complexity.") from exc
+        if result.returncode:
+            reason = result.stderr.decode(errors="replace").strip().splitlines()
+            detail = reason[-1][:500] if reason else f"worker exit {result.returncode}"
+            raise ValueError(f"Layout construction failed: {detail}")
+        gds = folder / "layout.gds"
+        if gds.stat().st_size > MAX_BYTES:
+            raise ValueError("Layout exceeds the 64 MiB GDS export limit")
+        manifest = json.loads((folder / "geometry.json").read_text())
+        manifest.update(workflow="layout", units="um", components=design.components,
+                        uids=design.uids, warnings=design.warnings)
+        return {"layout.gds": gds.read_bytes(), "layout.py": (folder / "layout.py").read_text(encoding="utf-8"),
+                "manifest.json": json.dumps(manifest, indent=2, allow_nan=False) + "\n"}

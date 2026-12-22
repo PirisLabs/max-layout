@@ -5,9 +5,10 @@ import json
 from contextlib import closing
 from pathlib import Path
 import sys
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import NamedTemporaryFile
 
 from validate_spec import read_spec
+from max_layout.compiler.artifacts import save_artifacts
 from max_layout.agent.orchestrator import Limits, StopAgent
 from max_layout.agent.provider import Piris
 from max_layout.agent.session import Session, pretty
@@ -76,7 +77,7 @@ TOOL_PURPOSE = {
     "validate_spec": "Check the proposed JSON and its sources",
     "check_compiler_support": "Test the draft with the local compiler",
     "request_clarification": "Ask you for missing information",
-    "compile_spec": "Request your review before saving JSON and Python",
+    "compile_spec": "Request your review before saving checked files",
     "save_spec": "Request your review before saving JSON",
     "report_unsupported": "Explain an unsupported request",
 }
@@ -139,7 +140,7 @@ def progress(trace, event, data, session):
             purpose = TOOL_PURPOSE.get(data, "Unknown tool")
             status(f"         LLM → Agent   {purpose} ({display(data)[:80]})")
         if data == "check_compiler_support":
-            status("Checking geometry and generating Python locally. No simulation will run.")
+            status("Checking geometry and preparing files locally. No simulation will run.")
     elif event == "validate_spec":
         revision = data["revision"]
         if data["valid"]:
@@ -154,7 +155,7 @@ def progress(trace, event, data, session):
                     message = message.split(" is not one of ")[0][:105] + " …"
                 status(f"    {display(issue['path'])}  {message}")
     elif event == "check_compiler_support":
-        status("Python check passed." if data["supported"] else
+        status("Python check passed. Prepared " + ", ".join(data["outputs"]) if data["supported"] else
                "Compiler returned feedback to the model. " + display(data["reason"])[:180])
     elif event == "tool_error":
         status(f"Returning a tool error to the model ({display(data)}).")
@@ -170,7 +171,20 @@ def ask(questions):
 def review(info):
     print(f"\nFinal review  ·  Draft {info['revision']}")
     spec = info["proposed_spec"]
+    print("Files on approval  " + ", ".join(info.get("outputs", ["design.json"])))
     print("Components  " + ", ".join(display(item["kind"]) for item in spec["components"]))
+    if "layout" in info:
+        layout = info["layout"]
+        print(f"GDS  {layout['polygon_count']} polygons · bounds {layout['bounding_box_um']} µm")
+        for item in layout["components"]:
+            link = item["attachment"]
+            placement = f"({item['x']:.6g}, {item['y']:.6g}) µm · {item['orientation_deg']:g}°"
+            if item["mirrored"]:
+                placement += " · mirrored"
+            if link:
+                placement += (f" · {display(link['own_port'])} → "
+                              f"#{link['target_uid']}.{display(link['target_port'])}")
+            print(f"  #{item['uid']} {display(item['kind'])}  {placement}")
     print("Required inputs resolved. Check the values and sources before saving.")
     for index, (item, defaults) in enumerate(zip(spec["components"], info["component_defaults"])):
         if defaults:
@@ -220,15 +234,10 @@ def positive(text):
 
 
 def save(directory, artifacts):
-    # Only the CLI chooses destinations. Never execute generated source.
-    if set(artifacts) not in ({"design.json"}, {"design.json", "design.py"}):
-        raise StopAgent("Unexpected output names")
-    with TemporaryDirectory(dir=directory.parent) as temporary:
-        for name, text in artifacts.items():
-            (Path(temporary) / name).write_text(text, encoding="utf-8")
-        directory.mkdir()
-        for name in artifacts:
-            (Path(temporary) / name).rename(directory / name)
+    try:
+        save_artifacts(directory, artifacts)
+    except ValueError as exc:
+        raise StopAgent(str(exc)) from exc
 
 
 def checkpoint(session, parent):

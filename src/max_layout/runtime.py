@@ -45,7 +45,8 @@ def package_archive_bytes() -> bytes:
     if target.is_file():
         return target.read_bytes()
     buffer = io.BytesIO()
-    zipapp.create_archive(target, buffer, compressed=True)
+    zipapp.create_archive(target, buffer, compressed=True,
+                          filter=lambda path: path.suffix == ".py" and not (target / path).is_symlink())
     return buffer.getvalue()
 
 

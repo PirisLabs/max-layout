@@ -4,8 +4,10 @@ This plan expands [Phase 5 of the simulation specification](simulation-spec-requ
 It starts from `prompt-fsp/20-dynamic-clarification`. The phases describe planned
 work. Branch numbers identify reviewable changes, so a phase can span two branches.
 
-**Start with Milestone A.** Build a shared JSON importer, expose verified
-capabilities and test layout export before expanding licensed simulation workflows.
+**Milestone A implemented** on branches 21–23. See the
+[layout example](../examples/connected_layout.json) and
+[verification notes](schema-validation.md#layout-export). The next planned
+milestone is optical simulation. Licensed builds remain unverified.
 
 | Milestone | Phases | Deliverable | Estimated engineering days |
 |---|---|---|---:|

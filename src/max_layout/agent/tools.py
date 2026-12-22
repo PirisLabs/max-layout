@@ -58,7 +58,11 @@ def get_spec_format():
             "Grating reports must use the exact names below. Fiber reflection is a power fraction.",
         ],
         "grating_reports": REPORTS["Grating coupler"],
-        "compiler": "One optical Grating coupler on TFLN on SiO2, automatic ports, no objects, sweeps or optimization.",
+        "compiler": {
+            "layout": "One or more components without simulation or objects. Outputs layout.py, layout.gds and manifest.json.",
+            "optical": "One Grating coupler on TFLN on SiO2, automatic ports, no objects, sweeps or optimization.",
+            "rf": "JSON only. Do not downgrade a simulation request to layout.",
+        },
     }
 
 
@@ -128,7 +132,7 @@ class Design:
             self.export_warnings = []
             self.artifacts = compile_artifacts(self.spec, warnings=self.export_warnings)
             self.compiled_spec = deepcopy(self.spec)
-        except (ValueError, ArithmeticError, RuntimeError, SyntaxError) as exc:
+        except (ValueError, ArithmeticError, RuntimeError, SyntaxError, OSError) as exc:
             return dict(supported=False, reason=str(exc))
         self.supported = True
         return dict(supported=True, revision=revision, outputs=list(self.artifacts))

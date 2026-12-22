@@ -67,3 +67,27 @@ def test_json_only_with_baseline_and_cancel():
         agent.run("edit", baseline=SPEC)
     assert not agent.artifacts
     assert "compile_spec" not in [d["function"]["name"] for d in agent.registry.definitions()]
+
+
+def test_layout_preflight_reuses_checked_artifacts(tmp_path):
+    from max_layout.compiler.artifacts import save_artifacts
+    spec = json.loads((Path(__file__).resolve().parents[1] / "examples/connected_layout.json").read_text())
+    steps = [("validate_spec", {"spec": spec}), ("check_compiler_support", {"revision": 1}),
+             ("compile_spec", {"revision": 1})]
+    target = tmp_path / "layout"
+
+    def approve(info):
+        assert set(info["outputs"]) == {"design.json", "layout.gds", "layout.py", "manifest.json"}
+        assert info["layout"]["components"][1]["attachment"]["target_uid"] == 1
+        assert info["layout"]["polygon_count"] > 0
+        assert not target.exists()
+        return "approve"
+
+    agent = Session(Script(*steps), review=approve)
+    files = agent.run("Make a straight connected to an Euler bend. Layout only.")
+    assert files["layout.gds"] is agent.design.artifacts["layout.gds"]
+    assert "EMBEDDED_EDITOR_PYZ" not in json.dumps(agent.messages)
+    save_artifacts(target, files)
+    assert (target / "layout.gds").read_bytes() == files["layout.gds"]
+    with pytest.raises(FileExistsError):
+        save_artifacts(target, files)
