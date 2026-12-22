@@ -8895,11 +8895,8 @@ if _release_error is not None:
 '''
 
 
-def generate_lumerical_notebook(
-    components: list[dict[str, Any]],
-    configuration: dict[str, Any],
-) -> tuple[dict[str, Any], list[str]]:
-    """Build an nbformat-4 notebook and return it with non-fatal warnings."""
+def simulation_payload(components: list[dict[str, Any]], configuration: dict[str, Any]) -> dict[str, Any]:
+    """Resolve the same model for notebooks and standalone Python."""
     included_raw = (
         configuration.get("included_layers", [])
         if "included_layers" in configuration
@@ -9472,6 +9469,46 @@ def generate_lumerical_notebook(
     # notebook.  This is deliberately separate from EXPORTED_COMPONENTS,
     # which remains the concise human-readable UID/kind summary.
     source_components_json = deepcopy(components)
+    return {
+        "EXPORT_SCOPE_LABEL": export_scope_label,
+        "EXPORTED_COMPONENTS": exported_components,
+        "SOURCE_COMPONENTS_JSON": source_components_json,
+        "SETTINGS": settings,
+        "MATERIAL_STACK": stack,
+        "BOUNDING_BOX_UM": bbox,
+        "GEOMETRY": geometry,
+        "PORTS": ports,
+        "FIBER_GEOMETRIES": fiber_geometries,
+        "GAUSSIAN_SOURCES": gaussian_sources,
+        "PORTS_JSON": ports_json,
+        "MONITORS": monitors,
+        "GRATING_ANALYSIS": grating_analysis,
+        "MMI_ANALYSIS": mmi_analysis,
+        "EXPORT_WARNINGS": warnings,
+    }
+
+
+def generate_lumerical_notebook(
+    components: list[dict[str, Any]],
+    configuration: dict[str, Any],
+) -> tuple[dict[str, Any], list[str]]:
+    """Build an nbformat-4 notebook and return it with non-fatal warnings."""
+    payload = simulation_payload(components, configuration)
+    export_scope_label = payload["EXPORT_SCOPE_LABEL"]
+    exported_components = payload["EXPORTED_COMPONENTS"]
+    source_components_json = payload["SOURCE_COMPONENTS_JSON"]
+    settings = payload["SETTINGS"]
+    stack = payload["MATERIAL_STACK"]
+    bbox = payload["BOUNDING_BOX_UM"]
+    geometry = payload["GEOMETRY"]
+    ports = payload["PORTS"]
+    fiber_geometries = payload["FIBER_GEOMETRIES"]
+    gaussian_sources = payload["GAUSSIAN_SOURCES"]
+    ports_json = payload["PORTS_JSON"]
+    monitors = payload["MONITORS"]
+    grating_analysis = payload["GRATING_ANALYSIS"]
+    mmi_analysis = payload["MMI_ANALYSIS"]
+    warnings = payload["EXPORT_WARNINGS"]
     payload_cell = (
         "# Embedded export data (layout units are micrometres).\n"
         f"EXPORT_SCOPE_LABEL = {export_scope_label!r}\n"
