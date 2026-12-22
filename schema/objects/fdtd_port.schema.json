@@ -113,6 +113,10 @@
       "minLength": 1,
       "type": "string"
     },
+    "port": {
+      "minLength": 1,
+      "type": "string"
+    },
     "position": {
       "$ref": "../common.schema.json#/$defs/position"
     }

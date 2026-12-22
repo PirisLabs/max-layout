@@ -16,7 +16,7 @@ TFLN = "TFLN on SiO2"
 def compiler_support(kind, *, gds):
     return {
         "layout": "offline_verified" if gds else "unsupported",
-        "optical": "offline_verified" if kind in OPTICAL_KINDS else "unsupported",
+        "optical": "offline_verified" if kind in OPTICAL_KINDS | {"Ring + feedline", "Linear edge coupler", "Exponential edge coupler"} else "unsupported",
         "rf": "unsupported",
         "licensed_project_verified": False,
     }

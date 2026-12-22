@@ -7,11 +7,11 @@ import textwrap
 
 from .. import lumerical as lum
 from ..simulation_components import (
-    ComponentFactory, automatic_waveguide_port_span_um, optical_export_settings,
+    automatic_waveguide_port_span_um, optical_export_settings,
 )
 from ..constants import LINEAR_SLAB_ETCH_KIND
 from ..optical_domain import domain_state, soi_padding
-from ..simulation_settings import automatic_port_names, DEFAULTS
+from ..simulation_settings import DEFAULTS
 from .capabilities import GRATING, TFLN
 from .layout import check_geometry_inputs
 
@@ -60,10 +60,10 @@ def _check_polygon_budget(effective):
 
 
 def prepare_scene(spec, design):
-    parent, = design.components
+    parent = next(c for c in design.components if c["uid"] == design.target_uid)
     kind = parent["kind"]
     effective = parent["params"]
-    check_geometry_inputs([parent])
+    check_geometry_inputs(design.components)
     if kind in {GRATING, "GC-SOI"}:
         _check_grating(parent, spec["components"][0].get("params", {}))
     configuration = {**DEFAULTS, "dimension": "3D", "resource_mode": "GPU",
@@ -93,11 +93,12 @@ def prepare_scene(spec, design):
             raise ValueError("Linear Slab Etch rib and slab thicknesses must match the stack")
     inputs = {k: v for k, v in design.simulation.items() if k not in {"domain", "target", "propagation_direction"}}
     inputs.update(spec["wavelength"])
-    factory = ComponentFactory()
-    factory.next_uid = parent["uid"] + 1
-    factory.components.append(parent)
-    factory.components.extend(factory.automatic_simulation_companions(parent))
-    components = factory.components
+    from .topology import prepare
+    components = prepare(spec, design)
+    if kind in {"Linear edge coupler", "Exponential edge coupler"}:
+        film = films[0]
+        film.update(gds_layers=[effective["layer"]], slab_gds_layers=[effective["slab_layer"]],
+                    slab_extent="geometry")
     included = lum.available_geometry_layers(components)
     configuration.update(inputs, stack_preset=preset, material_stack=layers, project_file="design.fsp",
                          scope_uids=[c["uid"] for c in components], scope_label=kind,
@@ -118,7 +119,11 @@ def checked_payload(components, configuration, inputs):
     kind = components[0]["kind"]
     ports = payload["PORTS"]
     mapped = [p["parent_port_name"] for p in ports if p.get("parent_port_name")]
-    complete = (bool(payload["GEOMETRY"]) and mapped == automatic_port_names(components[0])
+    expected = [c["simulation_parent_port"] for c in components if c["kind"] == "FDTD port"
+                and c.get("simulation_parent_port")]
+    if kind not in {"Grating coupler", "GC-SOI"} and len(expected) < 2:
+        raise ValueError("Require a source and receiver")
+    complete = (bool(payload["GEOMETRY"]) and mapped == expected
                 and all(p.get("enabled", True) for p in ports))
     if kind in {GRATING, "GC-SOI"}:
         gaussian = components[0]["params"]["excitation_type"] == "gaussian_beam"

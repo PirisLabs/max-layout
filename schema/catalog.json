@@ -503,7 +503,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Couples a chip facet to a waveguide using an exponential taper and slab.",
@@ -900,7 +900,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Couples a chip facet to a waveguide using a linear taper and slab.",
@@ -1562,7 +1562,7 @@
       "compiler": {
         "layout": "offline_verified",
         "licensed_project_verified": false,
-        "optical": "unsupported",
+        "optical": "offline_verified",
         "rf": "unsupported"
       },
       "description": "Circular resonator coupled to a bus waveguide.",

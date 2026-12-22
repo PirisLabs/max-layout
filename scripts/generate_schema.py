@@ -153,6 +153,8 @@ def generate_kinds(files):
             test_block_rules(kind, props["params"])
         if simulation:
             props["parent"] = TEXT
+            if kind == "FDTD port":
+                props["port"] = TEXT
         else:
             props["connect"] = {"$ref": "../common.schema.json#/$defs/connection"}
         files[path] = {"title": kind, "description": description, "deprecated": legacy,

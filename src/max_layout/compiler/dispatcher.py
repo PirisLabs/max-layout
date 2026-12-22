@@ -12,7 +12,7 @@ def resolve_workflow(spec, warnings=None):
     design = import_spec(spec, validator=validator)
     if warnings is not None:
         warnings.extend(design.warnings)
-    for key in ("sweep", "optimization", "objects"):
+    for key in ("sweep", "optimization"):
         if key in spec:
             raise ValueError(f"{key} is unsupported by the standalone compiler")
     workflow = design.simulation["domain"] if design.simulation else "layout"
@@ -22,9 +22,8 @@ def resolve_workflow(spec, warnings=None):
         if support != "offline_verified":
             raise ValueError(f"Standalone {workflow} export for {kind} is {support}. "
                              "Use JSON-only mode to save the specification.")
-    if workflow == "optical":
-        if len(design.components) != 1:
-            raise ValueError("Standalone optical export requires a single component")
+    if workflow == "layout" and design.objects:
+        raise ValueError("Simulation objects require a simulation")
     return workflow, design
 
 

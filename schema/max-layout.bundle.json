@@ -17174,6 +17174,10 @@
           "minLength": 1,
           "type": "string"
         },
+        "port": {
+          "minLength": 1,
+          "type": "string"
+        },
         "position": {
           "$ref": "#/$defs/common/$defs/position"
         }
