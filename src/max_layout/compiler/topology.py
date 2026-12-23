@@ -2,7 +2,7 @@
 import math
 
 from ..ports import component_global_ports, normalize_port_name
-from ..simulation_components import ComponentFactory
+from ..simulation_components import ComponentFactory, automatic_waveguide_port_span_um
 from ..simulation_settings import automatic_port_names
 
 EXPLICIT = {"Ring + feedline": ("left_gc_point", "right_gc_point"),
@@ -100,6 +100,9 @@ def prepare(spec, design):
             key, = matches
         if key in used or params["distance_um"]:
             raise ValueError(f"{label} duplicate or displaced endpoint {key}")
+        # Match automatic route ports while preserving a user-specified aperture.
+        if parents[uid]["kind"] in ROUTES and "span_um" not in item.get("params", {}):
+            params["span_um"] = automatic_waveguide_port_span_um(parents[uid], key[1])
         used.add(key)
         obj["simulation_parent_port"] = key[1]
     if used != set(exposed) or 1 not in orders:

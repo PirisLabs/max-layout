@@ -291,6 +291,25 @@ def missing_reports(spec, messages):
                          + ". Preserve other requested fields and validate the revised spec.")]
 
 
+def inspection_report_issue(spec, messages):
+    """Guard fresh optical inspection requests without changing existing designs."""
+    if not spec.get("report") or spec.get("simulation", {}).get("domain") != "optical":
+        return None
+    if any(key in spec for key in ("sweep", "optimization", "ring_model")):
+        return None
+    text = " ".join(message for _, message in messages).lower()
+    if not re.search(r"\b(build[- ]only|inspection only|without running|do not run)\b", text):
+        return None
+    # A mention of any result is enough to leave interpretation to the agent.
+    if re.search(r"\b(report\w*|measur\w*|result\w*|transmi\w*|reflect\w*|loss\w*|"
+                 r"efficien\w*|bandwidth\w*|power\w*|spectr\w*|throughput|s[- ]?parameters?|"
+                 r"s[12][12]|fsr|q|db|response|metrics?|extract|calculate|estimate)\b", text):
+        return None
+    return dict(path="report", code="unsolicited_report",
+                message="Inspection requested without measurements. Remove report and revalidate. "
+                        "Keep all dimensions, source, receiver and simulation settings unchanged.")
+
+
 def inspect(spec, prompt, answers, baseline, quotes, validator):
     messages = [("request", prompt)] + [
         (f"answer {i}", a.get("answer", a.get("requested_edit", "")))
@@ -302,6 +321,10 @@ def inspect(spec, prompt, answers, baseline, quotes, validator):
         if warning:
             warnings.append(warning)
     issues.extend(missing_reports(spec, messages))
+    if not baseline:
+        issue = inspection_report_issue(spec, messages)
+        if issue:
+            issues.append(issue)
     required = requirements(spec, validator)
     effective = list(fields(spec))
     supplied = {path for path, _, implicit in effective if not implicit}

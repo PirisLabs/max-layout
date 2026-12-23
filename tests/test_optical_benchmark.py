@@ -138,3 +138,55 @@ def test_rotated_and_gaussian_builds():
         bench.attempt(key, None, row)
         assert row["status"] == "passed"
         assert row["stage"] == "offline_driver"
+
+
+def test_explicit_route_inherits_width_unless_overridden():
+    _, spec, quotes = bench.optical_cases.load_case("40")
+    spec["objects"] = [
+        dict(kind="FDTD port", parent="a", port="left", params=dict(name="input", order=1)),
+        dict(kind="FDTD port", parent="b", port="right", params=dict(name="output", order=2)),
+    ]
+    assert bench.compile_payload(spec)["PORTS"][1]["span_um"] == 4
+    row = {}
+    bench.attempt("40", bench.Replay(bench.validate(spec, quotes), *bench.finish(1)), row)
+    assert row["status"] == "passed"
+    spec["objects"][1]["params"]["span_um"] = 3
+    assert bench.compile_payload(spec)["PORTS"][1]["span_um"] == 3
+    row = {}
+    bench.attempt("40", bench.Replay(bench.validate(spec, quotes), *bench.finish(1)), row)
+    assert row["status"] == "mismatch"
+
+
+def test_port_renaming_preserves_launch_identity():
+    normalize = bench.optical_cases.normalized_scene
+    scene = {"port": [{"name": "a"}, {"name": "b"}], "ports": {"source port": "a"}}
+    renamed = {"port": [{"name": "in"}, {"name": "out"}], "ports": {"source port": "in"}}
+    assert normalize(scene) == normalize(renamed)
+    renamed["ports"]["source port"] = "out"
+    assert normalize(scene) != normalize(renamed)
+
+
+def test_explicit_midpoint_is_equivalent_but_other_wavelengths_are_not():
+    _, ref, _ = bench.optical_cases.load_case("33")
+    spec = deepcopy(ref)
+    spec["wavelength"]["target_wavelength_um"] = 1.31
+    assert not bench.differences(spec, ref)
+    spec["wavelength"]["target_wavelength_um"] = 1.311
+    assert "SETTINGS" in bench.differences(spec, ref)
+
+
+def test_ring_inspection_repair_preserves_cost_limit():
+    import pytest
+    from max_layout.agent.evidence import inspection_report_issue
+
+    prompt, spec, quotes = bench.optical_cases.load_case("32")
+    extra = dict(spec, report=["transmission"])
+    assert inspection_report_issue(extra, [("request", prompt)])
+    assert not inspection_report_issue(extra, [("request", prompt), ("answer", "Report transmission.")])
+    with pytest.raises(ValueError, match="Exceeds"):
+        bench.compile_payload(extra)
+    row = {}
+    model = bench.Replay(bench.validate(extra, quotes), bench.validate(spec, quotes), *bench.finish(2))
+    bench.attempt("32", model, row)
+    assert row["status"] == "passed"
+    assert row["draft"] == spec

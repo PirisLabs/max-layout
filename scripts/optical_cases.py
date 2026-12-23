@@ -99,6 +99,20 @@ FDTD = Basis
         raise ValueError("Unexpected solve request")
     scene = json.loads(path.read_text())
     check_scene(scene, reference, payload)
+    return scene
+
+
+def normalized_scene(scene):
+    """Resolve the selected port before stripping generated instance names."""
+    from copy import deepcopy
+    result = deepcopy(scene)
+    ports = result["port"]
+    names = [port.pop("name") for port in ports]
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate port names")
+    source = result["ports"]["source port"]
+    result["ports"]["source port"] = names.index(source) if source else None
+    return result
 
 
 def check_scene(scene, spec, payload):

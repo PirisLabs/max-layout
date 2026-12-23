@@ -77,7 +77,7 @@ I need parallel input and output guides. Make an S-bend with length 35 µm, offs
 
 ### 10-s-bend-wide.txt
 
-Use an 80 µm long S-bend to offset a 1.5 µm wide guide by 15 µm. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation, a 600 nm film, 300 nm etch and 4 µm BOX. Sample 1520–1580 nm at 121 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.
+Use an 80 µm long S-bend to offset a 1.5 µm wide guide by +15 µm. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation, a 600 nm film, 300 nm etch and 4 µm BOX. Sample 1520–1580 nm at 121 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.
 
 ### 11-taper-widen.txt
 

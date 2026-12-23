@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from contextlib import closing, nullcontext
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -17,7 +18,7 @@ from max_layout.agent.orchestrator import StopAgent
 from max_layout.agent.provider import Piris
 from max_layout.agent.session import Session
 from max_layout.compiler.artifacts import save_artifacts
-from max_layout.spec_compiler import compile_payload
+from max_layout.spec_compiler import compile_payload, compile_spec
 from test_agent_evaluation import Replay, validate, finish
 from test_optical_pipeline import DEVICES, case, verify_offline_driver
 from verify_export import verify
@@ -34,6 +35,11 @@ def differences(spec, reference):
         return wrong + ["simulation"]
     expected = compile_payload(reference)
     actual = compile_payload(spec)
+    for payload in (expected, actual):
+        settings = payload["SETTINGS"]
+        midpoint = (settings["wavelength_start_um"] + settings["wavelength_stop_um"]) / 2
+        if math.isclose(settings.get("target_wavelength_um", midpoint), midpoint, rel_tol=1e-12):
+            settings.pop("target_wavelength_um", None)
     # Source JSON preserves explicitly stated defaults. Compare resolved
     # geometry, ports, settings and stack instead of that provenance.
     return wrong + [key for key in expected if key not in
@@ -82,6 +88,10 @@ def attempt(device, model, row):
         row.update(status="mismatch", reason="Reached review despite missing or invalid input")
         return
     wrong = differences(proposal, reference)
+    # For explicit versus automatic route ports, compare the actual FDTD
+    # objects below. Never disregard a geometry, settings or report change.
+    if extended and len(reference["components"]) > 1:
+        wrong = [key for key in wrong if key not in {"PORTS", "PORTS_JSON", "EXPORTED_COMPONENTS"}]
     if wrong:
         row.update(status="mismatch", reason=", ".join(wrong))
         return
@@ -95,7 +105,17 @@ def attempt(device, model, row):
         save_artifacts(out, {**artifacts, "design.json": json.dumps(proposal)}, verify=verify)
         row["stage"] = "offline_driver"
         if extended:
-            optical_cases.inspect_build(out, reference, compile_payload(reference))
+            scene = optical_cases.inspect_build(out, proposal, compile_payload(proposal))
+            expected_dir = Path(tmp) / "reference"
+            expected_dir.mkdir()
+            (expected_dir / "design.py").write_text(compile_spec(reference))
+            expected_scene = optical_cases.inspect_build(expected_dir, reference, compile_payload(reference))
+            left = optical_cases.normalized_scene(scene)
+            right = optical_cases.normalized_scene(expected_scene)
+            changed = sorted(k for k in left.keys() | right.keys() if left.get(k) != right.get(k))
+            if changed:
+                row.update(status="mismatch", reason="Recorded scene differs: " + ", ".join(changed))
+                return
             row.update(status="passed", reason="Verified editor round trip and inspection scene")
             return
         verify_offline_driver(out, proposal, compile_payload(reference))
