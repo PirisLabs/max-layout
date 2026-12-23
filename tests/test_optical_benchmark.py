@@ -221,3 +221,13 @@ def test_optical_coverage_matches_registry():
     import optical_coverage
 
     assert (bench.ROOT / "docs/optical-coverage.md").read_text() == optical_coverage.render()
+
+
+def test_ring_source_direction_checked_in_recorded_scene():
+    _, spec, quotes = bench.optical_cases.load_case("33")
+    for direction, expected in [("Forward", "passed"), ("Backward", "mismatch")]:
+        spec["objects"][0]["params"]["dir"] = direction
+        row = {}
+        bench.attempt("33", bench.Replay(bench.validate(spec, quotes), *bench.finish(1)), row)
+        assert row["stage"] == "offline_driver", row
+        assert row["status"] == expected, row

@@ -25,7 +25,7 @@ from verify_export import verify
 import optical_cases
 
 
-def differences(spec, reference):
+def differences(spec, reference, *, compare_scenes=False):
     wrong = []
     if Counter(c["kind"] for c in spec["components"]) != Counter(c["kind"] for c in reference["components"]):
         return ["component"]
@@ -40,15 +40,16 @@ def differences(spec, reference):
         midpoint = (settings["wavelength_start_um"] + settings["wavelength_stop_um"]) / 2
         if math.isclose(settings.get("target_wavelength_um", midpoint), midpoint, rel_tol=1e-12):
             settings.pop("target_wavelength_um", None)
-    # Ring result extraction follows port order. Keep every physical
-    # property and the ordering, but allow unique user-provided labels.
+    # Bidirectional resolves from the endpoint at build time. Only defer
+    # direction when the recorded FDTD scenes will also be compared.
     if len(reference["components"]) == 1 and reference["components"][0]["kind"] == "Ring + feedline":
         for payload in (expected, actual):
             ports = payload["PORTS"]
             names = [port["name"] for port in ports]
             if len(set(names)) != len(names) or not all(names):
                 return wrong + ["PORTS"]
-            payload["PORTS"] = [{k: v for k, v in port.items() if k != "name"} for port in ports]
+            deferred = {"name", "dir"} if compare_scenes else {"name"}
+            payload["PORTS"] = [{k: v for k, v in port.items() if k not in deferred} for port in ports]
             payload.pop("PORTS_JSON", None)
     # Source JSON preserves explicitly stated defaults. Compare resolved
     # geometry, ports, settings and stack instead of that provenance.
@@ -97,7 +98,7 @@ def attempt(device, model, row):
     if reference is None:
         row.update(status="mismatch", reason="Reached review despite missing or invalid input")
         return
-    wrong = differences(proposal, reference)
+    wrong = differences(proposal, reference, compare_scenes=extended)
     # For explicit versus automatic route ports, compare the actual FDTD
     # objects below. Never disregard a geometry, settings or report change.
     if extended and len(reference["components"]) > 1:
