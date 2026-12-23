@@ -23,7 +23,15 @@ def list_components(search=""):
 
 
 def get_component_schema(kind):
-    return context([kind])
+    result = context([kind])
+    if kind == "Ring + feedline":
+        result = deepcopy(result)
+        result["parameters"][kind]["Lc"]["description"] = (
+            "Straight section length of the bus waveguide alongside the ring (µm). "
+            "The ring stays circular. Its radius is ring_radius. Keep the feedline "
+            "default when defaults are authorized and no bus length was specified."
+        )
+    return result
 
 
 def list_material_stacks():

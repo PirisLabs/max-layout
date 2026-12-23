@@ -26,6 +26,9 @@ Use x-evidence in the component and simulation schemas and rf_requirements. Appl
 domains, active materials (positive thickness) and the selected simulation target. For applicable
 fields use clear human values directly. Ask only about missing, ambiguous or conflicting inputs.
 Do not ask again for clear values. Repair inaccurate citations yourself. Disclose safe defaults.
+When application defaults are authorized, omit unspecified optional parameters and use the band
+midpoint for an unspecified target wavelength without asking. Still confirm missing required evidence,
+conflicting instructions and calibration values. Never change dimensions to reduce simulation cost.
 Every validate_spec call takes spec and quotes. Put evidence outside the spec in quotes.
 Copy each quantity verbatim including signs and units, e.g. the original short angle phrase.
 Use orientation_deg directly on a component only when needed. Never emit a placement object.

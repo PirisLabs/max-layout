@@ -190,3 +190,34 @@ def test_ring_inspection_repair_preserves_cost_limit():
     bench.attempt("32", model, row)
     assert row["status"] == "passed"
     assert row["draft"] == spec
+
+
+def test_ring_labels_are_not_physical_settings():
+    for key in ("32", "33", "34"):
+        _, spec, quotes = bench.optical_cases.load_case(key)
+        renamed = deepcopy(spec)
+        for obj, name in zip(renamed["objects"], ("in_port", "out_port")):
+            obj["params"]["name"] = name
+        row = {}
+        bench.attempt(key, bench.Replay(bench.validate(renamed, quotes), *bench.finish(1)), row)
+        assert row["status"] == "passed", row
+        if key == "32":
+            for obj in renamed["objects"]:
+                obj["params"]["order"] = 3 - obj["params"]["order"]
+            assert "PORTS" in bench.differences(renamed, spec)
+
+
+def test_ring_lookup_explains_authorized_defaults():
+    from max_layout.agent.tools import get_component_schema
+    from max_layout.agent.session import SYSTEM
+
+    params = get_component_schema("Ring + feedline")["parameters"]["Ring + feedline"]
+    assert params["Lc"]["default"] == 3000
+    assert "bus waveguide" in params["Lc"]["description"]
+    assert "band midpoint" in " ".join(SYSTEM.split())
+
+
+def test_optical_coverage_matches_registry():
+    import optical_coverage
+
+    assert (bench.ROOT / "docs/optical-coverage.md").read_text() == optical_coverage.render()

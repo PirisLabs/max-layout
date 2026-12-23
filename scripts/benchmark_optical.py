@@ -40,6 +40,16 @@ def differences(spec, reference):
         midpoint = (settings["wavelength_start_um"] + settings["wavelength_stop_um"]) / 2
         if math.isclose(settings.get("target_wavelength_um", midpoint), midpoint, rel_tol=1e-12):
             settings.pop("target_wavelength_um", None)
+    # Ring result extraction follows port order. Keep every physical
+    # property and the ordering, but allow unique user-provided labels.
+    if len(reference["components"]) == 1 and reference["components"][0]["kind"] == "Ring + feedline":
+        for payload in (expected, actual):
+            ports = payload["PORTS"]
+            names = [port["name"] for port in ports]
+            if len(set(names)) != len(names) or not all(names):
+                return wrong + ["PORTS"]
+            payload["PORTS"] = [{k: v for k, v in port.items() if k != "name"} for port in ports]
+            payload.pop("PORTS_JSON", None)
     # Source JSON preserves explicitly stated defaults. Compare resolved
     # geometry, ports, settings and stack instead of that provenance.
     return wrong + [key for key in expected if key not in
