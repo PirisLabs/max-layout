@@ -7,6 +7,7 @@ from ..constants import DEFAULT_COMPONENT_VALUES
 from ..simulation_settings import resolve_stack
 from .analysis.comparison import Comparison
 from .analysis.geometry import Geometry
+from .analysis.inspection import Inspection
 from .evidence import inspect, simulation_scope
 from .orchestrator import Limits, Orchestrator, StopAgent
 from .references import References, reference_label, is_native, native_view, append_layout
@@ -160,7 +161,11 @@ connections to them. Ask about any required placements or settings that cannot b
             comparison = Comparison(devices, self.design.validator)
             comparison.register(self.registry)
             Geometry(comparison).register(self.registry)
+            Inspection(comparison).register(self.registry)
             goal += """
+Use inspect_reference_metadata for chip titles, group_components for per-record counts,
+inspect_ebeam_coverage and compare_nested_fields for field comparisons. Never conflate title
+or global marker coverage with device write fields. Count records separately for each project.
 Use inspect_layers or compare_geometry to check generated geometry before concluding that a
 layer is empty. A failed build is unknown. Layer names alone do not establish occupancy.
 GDS generation can reassign layers. Report conflicts between declared records and generated

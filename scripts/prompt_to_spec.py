@@ -69,6 +69,11 @@ def read_reply(prompt):
 
 
 TOOL_PURPOSE = {
+    "inspect_reference_metadata": "Read mask titles and packing",
+    "inspect_component_fields": "Read selected nested settings",
+    "compare_nested_fields": "Compare nested records",
+    "group_components": "Count component groups",
+    "inspect_ebeam_coverage": "Separate E-beam coverage roles",
     "inspect_layers": "Inspect generated layer occupancy",
     "get_bounding_box": "Measure layout bounds",
     "measure_geometry": "Measure polygon groups by layer",
