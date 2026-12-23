@@ -1,12 +1,12 @@
 # Max Layout engineering agent roadmap
 
-**Resume here.** Branch 43 has a [frozen offline baseline](../benchmarks/43/README.md)
-on `prompt-fsp/43-tool-baseline` at runner revision `5df5904`. The 40-tool
-scripted replay passed 28/30. Inspection 5 (CPW inventory) and comparison 5
-(feedline spans) returned complete with empty tables. Keep both visible as
-known omissions. The full run had 674 passed, 4 skipped and 2 expected
-failures. Two additional negative scoring tests passed in the focused rerun.
-Live model evaluation awaits an authorized budget.
+**Resume here.** Branch 43 on `prompt-fsp/43-tool-baseline` has a
+[version 2 baseline](../benchmarks/43/README.md) at runner revision
+`c0ec19e`. All 30 scripted controls passed three times, including the original
+CPW inventory and feedline span regressions. The full suite had 686 passes
+and four skips. The focused rerun passed 55 checks including three added
+regressions. Both application packages were rebuilt and verified.
+Live model accuracy remains unmeasured pending an authorized budget.
 Branch 44, independent GDS export verification, is next.
 Check Git status, branch tips and benchmark results before starting.
 Update this paragraph after each branch with the completed commit, test
@@ -222,7 +222,7 @@ status separate from proposed work.
 
 | Branch | Deliverable | Completion check |
 |---|---|---|
-| 43 · `tool-baseline` | Instrument the existing 40-tool reference interface. Add 30 agent cases, initial D11 fixtures and preservation cases. Define an opt-in trajectory format. | Freeze inputs, scoring and configuration. Save a versioned baseline. Identify any live runs still outstanding. |
+| 43 · `tool-baseline` | Instrument the 40-tool reference and 13-tool scratch or baseline-edit sessions. Include 30 agent cases, D11 fabrication and preservation controls, and optional trajectories. | Freeze inputs, scoring and configuration. Save a versioned baseline. Identify any live runs still outstanding. |
 | 44 · `export-verification` | D7. Independently compare saved project intent with finished GDS readback. Wire checks into editor and compiler exports and provide a standalone verifier. | Detect missing or misplaced geometry, datatype changes and Boolean RF shapes. Verify approved exceptions, malformed files and unavailable measurements. |
 | 45 · `chip-boundary-checks` | D8. Intersect geometry with actual die boundaries. Report affected IDs, maximum overhang and area outside. | Warn without blocking. Cover contained, rotated, partially outside and fully outside cases. Defer clearance limits until supplied by an engineer. |
 | 46 · `reference-tool-consolidation` | Introduce a Python-owned working draft and replace reference operations with `find`, `compare`, `measure`, `copy`. | Verify copy fidelity, connection remapping and metadata preservation. Compare agent results with 43 and 45. |
@@ -284,8 +284,11 @@ and preservation tests separate from model scoring. Record model, effort,
 revision, prompts, reference fingerprints, tool definitions, arguments,
 invalid and repeated calls, usage, latency, cost, correctness and completion.
 Repeat at branches 45, 46, 47, 48, 49 and 50 under comparable settings.
-Compare case-level outcomes with the [branch 43 results](../benchmarks/43/scripted.json).
-Keep scripted recovery scores separate from live model accuracy. Investigate
+Compare case-level outcomes with the [branch 43 controls](../benchmarks/43/scripted-v2.json).
+Keep scripted recovery scores separate from live model accuracy.
+For live evaluation score structured model answers before local repair,
+record evidence lookups and compare resolved designs. Report pass rates
+per case and count infrastructure failures separately. Investigate
 correctness regressions before proceeding. Fewer calls alone do not qualify.
 Use authorized examples and budgets for billable runs. Collect only approved
 trajectories, separating model answers, automated corrections, engineer edits
