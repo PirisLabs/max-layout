@@ -930,6 +930,18 @@ python3 scripts/prompt_to_spec.py --prompt-file prompts/11-waveguide-bend.txt \
     -o straight-layout
 ```
 
+### Ask a question without exporting a design
+
+```bash
+python3 scripts/prompt_to_spec.py --reference examples/connected_layout.json \
+    --prompt "Which devices and connections are present?" --trace
+```
+
+Analysis prints a complete or partial answer to stdout. It requires no
+output folder, terminal approval or solver. Supplying `-o` or `--verify`
+does not force a design export. Design writes still require a new directory
+and interactive approval.
+
 ### Create a design from references
 
 Repeat `--reference` for each engineering `design.json` or native editor project (up to 16 MB per reference). Refer to the files
@@ -1018,7 +1030,7 @@ your endpoint supports, for example `high`. Leaving it unset uses the
 provider default. The SDK can retry transient failures twice per model call.
 Retries may incur extra cost.
 
-A terminal is required for review. State critical values explicitly, for
+A terminal is required for design review. State critical values explicitly, for
 example `X-cut, propagation +Y, fiber angle 7 degrees, fiber offset -3 um`.
 The agent asks the model for short exact quotes with units, then checks
 them against your request and answers. The generated `x-evidence` rules select fields by solver,

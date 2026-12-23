@@ -88,6 +88,7 @@ TOOL_PURPOSE = {
     "request_clarification": "Ask you for missing information",
     "compile_spec": "Request your review before saving checked files",
     "save_spec": "Request your review before saving JSON",
+    "final_answer": "Return analytical findings",
     "report_unsupported": "Explain an unsupported request",
 }
 
@@ -320,7 +321,7 @@ def main(argv=None):
     inputs.add_argument("--combine", type=Path, nargs=2, metavar=("A", "B"),
                         help="Use two engineering design.json files as inputs A and B")
     inputs.add_argument("--edit", type=Path, help="Engineering design.json to revise")
-    parser.add_argument("-o", "--output-dir", type=Path, required=True, help="New directory for reviewed files")
+    parser.add_argument("-o", "--output-dir", type=Path, help="New directory for reviewed exports. Omit for read-only questions.")
     parser.add_argument("--json-only", action="store_true", help="Allow schema-valid designs outside compiler scope")
     parser.add_argument("--verify", action="store_true",
                         help="Recompile and check that Max Layout can open, save and reopen before publishing")
@@ -330,10 +331,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     session = None
     try:
-        if args.output_dir.exists() or args.output_dir.is_symlink() or not args.output_dir.parent.is_dir():
+        if args.output_dir and (args.output_dir.exists() or args.output_dir.is_symlink() or not args.output_dir.parent.is_dir()):
             raise ValueError("Select a new output directory under an existing parent")
-        if not sys.stdin.isatty():
-            raise StopAgent("Use an interactive terminal for review. No request sent.")
+        interactive = sys.stdin.isatty()
         recovery = load_checkpoint(args.resume) if args.resume else None
         if recovery:
             if args.edit or args.combine or args.reference or args.append_to or (args.json_only and not recovery["json_only"]):
@@ -362,7 +362,6 @@ def main(argv=None):
         if args.verify:
             if args.json_only:
                 raise ValueError("--verify needs a compiled export. Remove --json-only.")
-            import PySide6.QtWidgets  # Check the optional dependency before a billable request.
             from verify_export import verify
         with closing(Piris()) as model:
             context = "both input designs A and B" if devices else "optional input design"
@@ -370,21 +369,37 @@ def main(argv=None):
                 context = f"data from {len(devices)} reference designs"
             print(f"Model {model.model} at {model.host} receives your request, {context}, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
-            session = Session(model, ask=ask, review=review, json_only=args.json_only, limits=limits)
+            def review_export(info):
+                if not args.output_dir or not interactive:
+                    raise StopAgent("Design export needs --output-dir and an interactive terminal for approval.")
+                return review(info)
+
+            session = Session(model, ask=ask if interactive else None, review=review_export,
+                              json_only=args.json_only, limits=limits)
             session.progress = lambda event, data: progress(args.trace, event, data, session)
-            print("You’ll review the design before saving. At any prompt, pause saves a draft "
-                  "and cancel exits without saving.", file=sys.stderr)
+            if interactive and args.output_dir:
+                print("You’ll review the design before saving. At any prompt, pause saves a draft "
+                      "and cancel exits without saving.", file=sys.stderr)
             try:
                 artifacts = session.run(prompt, baseline=baseline, recovery=recovery, devices=devices,
                                         reference_mode=reference_mode, append_to=append_to)
             except (StopAgent, KeyboardInterrupt, EOFError, OSError, ValueError) as exc:
-                if hasattr(session, "prompt") and str(exc) != "Cancelled":
+                if args.output_dir and hasattr(session, "prompt") and str(exc) != "Cancelled":
                     try:
                         filename = checkpoint(session, args.output_dir.parent)
                         print("Unapproved draft saved. Resume with --resume", filename, file=sys.stderr)
                     except (OSError, ValueError, RecursionError) as save_error:
                         print("Could not save draft", save_error, file=sys.stderr)
                 raise
+        if session.analysis:
+            result = session.analysis
+            print(f"\n{display(result['title'])} ({result['status']})")
+            for line in result["answer_markdown"].splitlines():
+                print(display(line))
+            for limitation in result["limitations"]:
+                print("Limitation —", display(limitation))
+            print("Analysis only. No design files created or verified.")
+            return 0
         save(args.output_dir, artifacts, verify=verify)
         if verify:
             print("Verified project.json in Max Layout and matched the Python to a fresh compile.")
