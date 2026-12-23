@@ -1,0 +1,3216 @@
+{
+  "A": {
+    "format": "photonic-layout-native",
+    "version": 1,
+    "components": [
+      {
+        "uid": 1,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 2,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 3,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 4,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 5,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 6,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 7,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 8,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 9,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 10,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 11,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 12,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 13,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 14,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 15,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 16,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 17,
+        "kind": "Feedline",
+        "params": {
+          "input_straight_length": 550,
+          "output_straight_length": 550,
+          "offset": 100,
+          "pre_coupling_straight_length": 200,
+          "post_coupling_straight_length": 200,
+          "Lc": 100,
+          "s_bend_length": 200,
+          "add_output_s_bend": true,
+          "add_grating_couplers": false,
+          "wg_width": 1.2,
+          "layer": 200,
+          "datatype": 0
+        },
+        "x": 170,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 18,
+        "kind": "Text / Number",
+        "params": {
+          "text": "Mask Alpha",
+          "height": 20,
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 180,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 19,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 190,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 20,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 200,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 21,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 210,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 22,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 220,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 23,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 230,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 24,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 240,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 25,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 250,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 26,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 260,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 27,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 270,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 28,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 280,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 29,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 290,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 30,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 300,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 31,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 310,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 32,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 320,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 33,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 330,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 34,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 340,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 35,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 350,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "global_marker_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 36,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {
+            "p": 1
+          }
+        },
+        "x": 360,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "mask_title_ebeam_coverage"
+        }
+      }
+    ],
+    "next_uid": 37,
+    "next_group_id": 1,
+    "next_array_id": 1,
+    "next_module_instance_id": 1,
+    "layer_map": {}
+  },
+  "B": {
+    "format": "photonic-layout-native",
+    "version": 1,
+    "components": [
+      {
+        "uid": 1,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 2,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 3,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 4,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 5,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 6,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 7,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 8,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 1000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 9,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 10,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 11,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 12,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 2000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 13,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 0,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 14,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 5652.19566365,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 4000,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 15,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 8000,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 16,
+        "kind": "Euler racetrack",
+        "params": {
+          "racetrack_length": 6782.63479638,
+          "R_eff": 100,
+          "points": 401,
+          "width": 1.2,
+          "layer": 1,
+          "datatype": 0
+        },
+        "x": 12000,
+        "y": 3000,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 17,
+        "kind": "Feedline",
+        "params": {
+          "input_straight_length": 550,
+          "output_straight_length": 550,
+          "offset": 100,
+          "pre_coupling_straight_length": 200,
+          "post_coupling_straight_length": 200,
+          "Lc": 100,
+          "s_bend_length": 200,
+          "add_output_s_bend": true,
+          "add_grating_couplers": false,
+          "wg_width": 1.2,
+          "layer": 200,
+          "datatype": 0
+        },
+        "x": 170,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 18,
+        "kind": "Text / Number",
+        "params": {
+          "text": "Mask Beta",
+          "height": 20,
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 180,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 19,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 190,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 20,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 200,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 21,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 210,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 22,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 220,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 23,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 230,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 24,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 240,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 25,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 250,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 26,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 260,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 27,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 270,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 28,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 280,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 29,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 290,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 30,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 300,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 31,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 310,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 32,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 320,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 33,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 330,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 34,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 340,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "device_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 35,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 350,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "global_marker_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 36,
+        "kind": "E-beam multipass",
+        "params": {
+          "explicit_fields": [
+            {
+              "bounds": [
+                0,
+                0,
+                100,
+                100
+              ],
+              "field_key": "p"
+            }
+          ],
+          "manual_field_order": {}
+        },
+        "x": 360,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null,
+        "design_metadata": {
+          "geometry_role": "mask_title_ebeam_coverage"
+        }
+      },
+      {
+        "uid": 37,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 370,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 38,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 380,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 39,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 390,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 40,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 400,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 41,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 410,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 42,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 420,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 43,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 430,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 44,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_40",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 440,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 45,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 450,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 46,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 460,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 47,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 470,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 48,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 480,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 49,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 490,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 50,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 500,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 51,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 510,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      },
+      {
+        "uid": 52,
+        "kind": "Boolean geometry",
+        "params": {
+          "operation": "label RT_50",
+          "polygons": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "layer": 3,
+          "datatype": 0
+        },
+        "x": 520,
+        "y": 0,
+        "mirrored": false,
+        "orientation_deg": 0,
+        "attachment": null
+      }
+    ],
+    "next_uid": 53,
+    "next_group_id": 1,
+    "next_array_id": 1,
+    "next_module_instance_id": 1,
+    "layer_map": {}
+  }
+}

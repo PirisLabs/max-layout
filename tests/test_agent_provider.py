@@ -35,6 +35,7 @@ def test_sdk_tool_call_roundtrip(monkeypatch):
     tools = [dict(type="function", function=dict(name="list_components"))]
     try:
         reply = model.complete([dict(role="user", content="hi")], tools, 4000)
+        assert model.usage == [dict(prompt_tokens=None, completion_tokens=None, total_tokens=None)]
         assert reply["tool_calls"][0]["id"] == "a"
         with pytest.raises(StopAgent, match="401") as error:
             model.complete([reply, dict(role="tool", tool_call_id="a", content="{}")], tools, 4000)
@@ -70,13 +71,16 @@ def test_sdk_transient_retries_and_effort(monkeypatch):
         if len(attempts) == 2:
             return httpx.Response(429, request=request, headers={"retry-after-ms": "1"})
         return httpx.Response(200, request=request, json=dict(id="test", object="chat.completion",
-            created=1, model="test-model", choices=[dict(index=0, finish_reason="stop",
+            created=1, model="test-model", usage=dict(prompt_tokens=8, completion_tokens=2, total_tokens=10, cost=0.01),
+            choices=[dict(index=0, finish_reason="stop",
             message=dict(role="assistant", content="done"))]))
 
     monkeypatch.setattr(httpx.Client, "send", send)
     model = Piris()
     try:
         assert model.complete([dict(role="user", content="test")], [], 12000)["content"] == "done"
+        assert model.usage == [dict(prompt_tokens=8, completion_tokens=2, total_tokens=10)]
+        assert model.costs == [0.01]
         assert len(attempts) == 3 and all(a["reasoning_effort"] == "medium" for a in attempts)
     finally:
         model.close()

@@ -1,0 +1,18 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "id": "guide",
+      "kind": "Straight",
+      "position": {"x": 10, "y": 20},
+      "params": {"length": 200, "width": 1.2}
+    },
+    {
+      "id": "turn",
+      "kind": "Euler bend",
+      "connect": {"port": "start", "to": "guide.right"},
+      "params": {"width": 1.2, "bend_angle_deg": 90}
+    }
+  ]
+}
