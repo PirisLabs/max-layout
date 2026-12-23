@@ -84,14 +84,6 @@ def test_measurement_references():
     import numpy as np
     from max_layout.compiler import measurements
     env = {"np": np}
-    exec(measurements.RING, env)
-    wl = np.linspace(1309, 1311, 2001)
-    power = 1 - .5 / (1 + (((wl-1310+.305) % .61 - .305)/.025)**2)
-    metrics = env["ring_metrics"](wl, power, 1310, 9400, 640000)
-    assert metrics == pytest.approx(dict(loaded_q=26200, resonance_nm=1310, fsr_nm=.61), rel=.015)
-    for x, y, duration in [(wl, power, 10000), (wl[::100], power[::100], 640000),
-                           (wl, 1+.001*np.sin(400*wl), 640000), (wl, np.ones_like(wl), 640000)]:
-        assert all(v is None for v in env["ring_metrics"](x, y, 1310, 9400, duration).values())
     env.update(INPUT_SPEC={"report": ["Z0_ohm", "loss_db_per_cm"]},
                SETTINGS={"target_frequency_ghz": 2},
                RF_RESULT_ARRAYS=dict(frequency_hz=[1e9,2e9], Z0_ohm=[10,50+1j], loss_db_per_cm=[0,.2]))
@@ -146,7 +138,9 @@ def test_agent_experiment_and_rf_discovery():
     from max_layout.agent.tools import Design, get_simulation_schema
     d = Design()
     assert "S21" not in get_simulation_schema("rf", "CPW open")["reports"]
-    assert "loaded_q" in d.get_component_capabilities("Ring + feedline")["reports"]
+    ring = d.get_component_capabilities("Ring + feedline")
+    assert list(ring["reports"]) == ["transmission", "reflection"]
+    assert "estimated_loaded_q" in ring["ring_model_reports"]
     assert d.validate_spec(example("cpw_fde"))["valid"]
     assert d.check_compiler_support(1)["preview"]["solver"] == "fde"
     assert d.validate_spec(example("grating_adjoint"))["valid"]
@@ -272,3 +266,120 @@ def test_grating_feature_limit(fill):
                   dict(parameter="fill_factor", values=[fill,.5])]
     with pytest.raises(ValueError, match="minimum feature"):
         compile_artifacts(s)
+
+
+@pytest.mark.parametrize("minimum,maximum,valid", [(.05, .95, False), (.3, .95, False), (.3, .7, True)])
+def test_optimization_feature_limit(minimum, maximum, valid):
+    s = example("grating_adjoint")
+    s["optimization"]["variables"] = [dict(parameter="fill_factor", minimum=minimum, maximum=maximum)]
+    if valid:
+        assert compile_artifacts(s)
+    else:
+        with pytest.raises(ValueError, match="minimum feature"):
+            compile_artifacts(s)
+
+
+def test_single_grating_feature_warns_without_blocking():
+    s = example("tfln_grating_coupler")
+    def codes():
+        warnings = []
+        assert compile_artifacts(s, warnings=warnings)
+        return [w.get("code") for w in warnings]
+    assert "minimum_feature" not in codes()
+    s["components"][0]["params"].update(pitch=.3, fill_factor=.1)
+    assert "minimum_feature" in codes()
+
+
+@pytest.mark.parametrize("orientation", [0, 90, 180, 270])
+@pytest.mark.parametrize("angle,mirrored,sign", [(90, False, 1), (90, True, -1), (-90, False, -1), (-90, True, 1)])
+def test_bend_endpoint_follows_turn(angle, mirrored, sign, orientation):
+    from max_layout.compiler.importer import import_spec
+    from max_layout.compiler.rf import prepare_rf
+    s = rf_spec("CPW bend")
+    s["components"][0].update(params=dict(bend_angle_deg=angle), mirrored=mirrored, orientation_deg=orientation)
+    _, payload = prepare_rf(import_spec(s))
+    source, output = payload["RF_MODE_PORTS"]
+    assert source["center_um"] == pytest.approx([0, 0], abs=1e-6)
+    assert output["center_um"] == pytest.approx([500, 500*sign])
+    assert output["direction"] == ("Forward" if sign > 0 else "Backward")
+    leads = [g for g in payload["GEOMETRY"] if g["name"].endswith("_output_lead")]
+    assert len(leads) == 3
+    assert all(max(sign*y for _, y in g["vertices_um"]) > 1600 for g in leads)
+
+
+def test_optical_cost_blocks_oversized_runs(tmp_path):
+    from max_layout.lumerical import MAX_OPTICAL_GPU_HOURS, generate_lumerical_notebook
+    small = compile_payload(example("straight_fdtd"))
+    assert small["SETTINGS"]["optical_cost"]["gpu_hours_at_time_limit"] < 1
+    s = example("ring_bus")
+    payload = compile_payload(s)
+    assert payload["SETTINGS"]["optical_cost"]["gpu_hours_at_time_limit"] > MAX_OPTICAL_GPU_HOURS
+    # Building for inspection stays available. Solving and reports do not.
+    (tmp_path / "design.py").write_text(compile_artifacts(s)["design.py"])
+    (tmp_path / "lumapi.py").write_text("raise AssertionError('must stop before opening Lumerical')")
+    result = subprocess.run([sys.executable, "design.py", "--run"], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 2 and "solve blocked" in result.stderr
+    s["report"] = ["transmission"]
+    with pytest.raises(ValueError, match="Use ring_model"):
+        compile_artifacts(s)
+    # The desktop editor warns and leaves the decision to its user.
+    _, warnings = generate_lumerical_notebook(payload["SOURCE_COMPONENTS_JSON"], payload["SETTINGS"])
+    assert any("GPU-hours" in w for w in warnings)
+
+
+def test_agent_sees_cost_and_ring_calibration():
+    from max_layout.agent.evidence import inspect
+    from max_layout.agent.tools import Design
+    d = Design()
+    s = example("ring_model")
+    assert d.validate_spec(s)["valid"]
+    preview = d.check_compiler_support(1)["preview"]
+    assert preview["cost_estimate"]["gpu_hours_at_time_limit"] < 1 and "coupler only" in preview["model"]
+    prompt = ("Estimate Q for the ring at 1308-1312 nm, X-cut, propagation +Y. "
+              "The group index is 2.24, loss is 1 dB/cm and the resonance is 1310 nm.")
+    quotes = {"simulation.tfln_crystal_cut": "X-cut", "simulation.propagation_direction": "propagation +Y",
+              "ring_model.group_index": "group index is 2.24", "ring_model.loss_db_cm": "1 dB/cm",
+              "ring_model.resonance_nm": "resonance is 1310 nm"}
+    def missing(text, quotes):
+        issues = inspect(s, text, [], None, quotes, d.validator)[1]
+        return {i["path"] for i in issues if i["path"].startswith("ring_model")}
+    assert not missing(prompt, quotes)
+    assert missing(prompt.replace("1 dB/cm", "1 dB/m"), quotes) == {"ring_model.loss_db_cm"}
+    assert len(missing(prompt, {})) == 3
+
+
+@pytest.mark.parametrize("change,message", [
+    (dict(report=["transmission"]), "with ring_model"),
+    (dict(ring_model=dict(group_index=2.24, loss_db_cm=1, resonance_nm=1550)), "inside the simulation band"),
+    (dict(ring_model=dict(group_index=2.24, loss_db_cm=1)), "resonance_nm"),
+])
+def test_ring_model_validation(change, message):
+    from max_layout.spec_validation import SpecValidator
+    issues = SpecValidator().issues(dict(example("ring_model"), **change))
+    assert any(message in i["message"] for i in issues), issues
+
+
+def test_ring_estimate_reference():
+    import math
+    import numpy as np
+    from max_layout.compiler.ring_model import MODEL
+    env = {"np": np}
+    exec(MODEL.split("def _spectrum")[0], env)
+    wl = np.linspace(1308, 1312, 21)
+    cal = dict(group_index=2.24, loss_db_cm=1, resonance_nm=1310, perimeter_um=2*math.pi*200)
+    def solve(through, coupled):
+        return env["estimate_ring"](wl, np.full(21, through), np.full(21, coupled), cal)
+    for kappa in (.18, .01, .001):
+        grid, power, fsr, q, low = solve(1-kappa, kappa)
+        # Independent check: measure the full width of the modelled dip itself.
+        near = abs(grid - 1310) < fsr/3
+        x, y = grid[near], power[near]
+        half = (y.min() + y.max()) / 2
+        inside = x[y < half]
+        assert q == pytest.approx(1310 / (inside[-1]-inside[0]), rel=.05)
+        assert low == pytest.approx(q)
+    # A 0.5% error in through power no longer changes the nominal Q.
+    exact, shifted = solve(.99, .01), solve(.985, .01)
+    assert shifted[3] == exact[3] and shifted[4] < .9 * exact[4]
+    with pytest.raises(ValueError, match="account for"):
+        solve(.95, .01)

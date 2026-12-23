@@ -579,22 +579,39 @@ def test_decay_and_mesh_comparison(tmp_path):
     assert failed.returncode and json.loads(refined.read_text())["status"] == "not_converged"
 
 
-def test_reduced_ring_driver(tmp_path):
-    from max_layout.compiler.ring_model import compile_model, coupler_payload
-    spec = json.loads((ROOT/"examples/ring_bus.json").read_text())
-    args = (spec, 2.24, 1, 1310)
-    payload = coupler_payload(*args)
+@pytest.mark.parametrize("coupled", [.01, .1])
+@pytest.mark.parametrize("side", ["upper", "lower"])
+def test_reduced_ring_driver(tmp_path, side, coupled):
+    from max_layout.spec_compiler import compile_payload
+    spec = json.loads((ROOT/"examples/ring_model.json").read_text())
+    spec["components"][0]["params"]["resonator_side"] = side
+    payload = compile_payload(spec)
     assert len(payload["GEOMETRY"]) == 2
     assert payload["BOUNDING_BOX_UM"][2] < 50
     assert payload["SETTINGS"]["simulation_time_fs"] == 10000
-    (tmp_path/"design.py").write_text(compile_model(*args))
-    (tmp_path/"lumapi.py").write_text("RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" +
-                                      FAKE_LUMAPI.replace(' -coupling}', ' -np.full_like(band, .99)}'))
+    monitor, = payload["MONITORS"]
+    x, y = monitor["center"]
+    span = monitor["y span"]
+    bus, arc = (np.array(g["vertices_um"]) for g in payload["GEOMETRY"])
+    near = arc[abs(arc[:, 0] - x) < .1][:, 1]
+    assert y - span/2 < near.min() and near.max() < y + span/2
+    assert np.sign(y) == (1 if side == "upper" else -1)
+    assert abs(y) - span/2 > bus[:, 1].max() + 1
+    (tmp_path/"design.py").write_text(compile_spec(spec))
+    fake = FAKE_LUMAPI.replace('"T_out": -coupling}', '"T_out": -np.full_like(band, .99)}').replace(
+        'np.full(101, -1.) if "input" in path else -coupling', f'np.full(101, {coupled})')
+    (tmp_path/"lumapi.py").write_text("RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" + fake)
     result = subprocess.run([sys.executable, "design.py", "--run", "--cpu"], cwd=tmp_path,
                             capture_output=True, text=True)
     assert not result.returncode, result.stderr
     folder, = tmp_path.glob("design-*")
     report = json.loads((folder/"report.json").read_text())
+    assert report["coupled_power"] == pytest.approx(coupled)
+    if coupled == .1:  # 109% of the input is unphysical, so only raw powers survive.
+        assert report["status"] == "partial" and report["estimated_loaded_q"] is None
+        assert "account for" in report["estimate_withheld"]
+        return
+    assert report["status"] == "solved"
     assert report["estimated_fsr_nm"] == pytest.approx(.61, abs=.001)
     assert report["estimated_loaded_q"] > 100000
     spectrum = np.load(folder/"ring_estimate.npz")

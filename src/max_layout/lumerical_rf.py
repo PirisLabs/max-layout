@@ -201,6 +201,12 @@ def _local_simulation_object(
     }
 
 
+def _bend_turn(primary):
+    """Signed turn in the unrotated RF frame. Mirroring flips local Y."""
+    angle = float(primary.get("params", {}).get("bend_angle_deg", 90.0))
+    return -angle if primary.get("mirrored") else angle
+
+
 def _endpoint_planes(
     primary: dict[str, Any], bounds: list[float], configuration: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -245,9 +251,9 @@ def _endpoint_planes(
     ]
     if kind not in RF_ONE_PORT_KINDS:
         if kind == "CPW bend":
-            bend_angle = float(primary.get("params", {}).get("bend_angle_deg", 90.0))
+            bend_angle = _bend_turn(primary)
             nearest = int(round(bend_angle / 90.0) * 90) % 360
-            if abs(bend_angle - nearest) > 1e-6:
+            if abs(math.remainder(bend_angle, 90)) > 1e-6:
                 raise ValueError(
                     "Automatic CPW-bend endpoint ports support only cardinal bend angles; place manual RF planes."
                 )
@@ -1587,7 +1593,7 @@ def _rf_access_lines(primary, geometry, bounds, planes, settings):
     facets = [(0, -1, "source")]
     kind = primary["kind"]
     if kind not in RF_ONE_PORT_KINDS:
-        angle = float(primary["params"].get("bend_angle_deg", 0)) if kind == "CPW bend" else 0
+        angle = _bend_turn(primary) if kind == "CPW bend" else 0
         if abs(math.remainder(angle, 90)) > 1e-6 or round(angle / 90) % 4 == 2:
             raise ValueError("RF access lines need a straight or quarter-turn CPW endpoint")
         quadrant = round(angle / 90) % 4

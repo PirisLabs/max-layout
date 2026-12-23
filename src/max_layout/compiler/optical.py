@@ -1,6 +1,7 @@
 """Compile one automatic-port optical device to a self-contained local lumapi driver."""
 from __future__ import annotations
 
+from copy import deepcopy
 import math
 import pprint
 import textwrap
@@ -93,6 +94,8 @@ def prepare_scene(spec, design):
                 or not math.isclose(films[0]["etch_depth_um"], rib)):
             raise ValueError("Linear Slab Etch rib and slab thicknesses must match the stack")
     inputs = {k: v for k, v in design.simulation.items() if k not in {"domain", "target", "propagation_direction"}}
+    if "ring_model" in spec:
+        inputs.pop("simulation_time_fs", None)  # Applies to the reduced solve only.
     inputs.update(spec["wavelength"])
     from .topology import prepare
     components = prepare(spec, design)
@@ -159,8 +162,21 @@ def checked_payload(components, configuration, inputs):
     return payload
 
 
+def solver_payload(spec, design, payload):
+    """Select the model to solve and stop measurements that no practical run can produce."""
+    if "ring_model" in spec:
+        from .ring_model import coupler_payload
+        payload = coupler_payload(spec, design, deepcopy(payload))
+    cost = payload["SETTINGS"].get("optical_cost")
+    if (cost and cost["gpu_hours_at_time_limit"] > lum.MAX_OPTICAL_GPU_HOURS
+            and any(key in spec for key in ("report", "sweep", "optimization"))):
+        raise ValueError(payload["EXPORT_WARNINGS"][-1] +
+                         " Remove the requested results to export the project for inspection only.")
+    return payload
+
+
 def compile_payload(spec, design):
-    return checked_payload(*prepare_scene(spec, design))
+    return solver_payload(spec, design, checked_payload(*prepare_scene(spec, design)))
 
 
 _DRIVER = """
@@ -189,6 +205,9 @@ if __name__ == "__main__":
         if (baseline.get("driver_sha256") != driver_digest or baseline.get("status") != "solved"
                 or baseline.get("refined_mesh") is not False):
             parser.error("Expected a solved baseline from this same driver at the original mesh")
+    cost = SETTINGS.get("optical_cost")
+    if options.run and cost and cost["gpu_hours_at_time_limit"] > MAX_GPU_HOURS:
+        parser.error("Full 3D solve blocked. " + EXPORT_WARNINGS[-1])
     SETTINGS["run_after_build"] = options.run
     # Building needs no GPU. Only a GPU solve should require one.
     if options.refine_mesh:
@@ -270,7 +289,7 @@ Requires NumPy and a licensed Lumerical installation with lumapi on sys.path.
 Install Matplotlib for MMI analysis.
 """
 '''
-    for key, value in {"INPUT_SPEC": spec, **payload}.items():
+    for key, value in {"INPUT_SPEC": spec, "MAX_GPU_HOURS": lum.MAX_OPTICAL_GPU_HOURS, **payload}.items():
         source += f"\n{key} = {pprint.pformat(value, width=112, compact=True, sort_dicts=False)}\n"
     solve = lum._SWITCH_TO_CPU_ANALYSIS_REMOTE + "\nsave_verified_project()\n"
     if payload["GRATING_ANALYSIS"]:
@@ -280,10 +299,11 @@ Install Matplotlib for MMI analysis.
     elif spec.get("report"):
         if len(payload["PORTS"]) != 2:
             raise ValueError("Modal transmission and reflection require exactly two ports")
-        solve += measurements.OPTICAL
         if "ring_model" in payload["SETTINGS"]:
             from .ring_model import MODEL
             solve += MODEL
+        else:
+            solve += measurements.OPTICAL
     solve += measurements.FINALIZE
     runtime = "\n".join((measurements.START, lum._BUILD_CELL, lum._REMOTE_RESOURCE_AND_SAVE,
                          _SOLVE, textwrap.indent(solve, "    "), _SAVED))

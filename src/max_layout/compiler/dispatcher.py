@@ -31,9 +31,10 @@ def _build(spec, warnings, *, project_only):
     if workflow == "optical":
         components, settings, inputs = optical.prepare_scene(spec, design)
         payload = optical.checked_payload(components, settings, inputs)
+        solved = optical.solver_payload(spec, design, payload)
         if warnings is not None:
-            warnings.extend(dict(path="export", message=w) for w in payload["EXPORT_WARNINGS"])
-        files = {} if project_only else {"design.py": optical.compile_driver(spec, payload)}
+            warnings.extend(dict(path="export", message=w) for w in solved["EXPORT_WARNINGS"])
+        files = {} if project_only else {"design.py": optical.compile_driver(spec, solved)}
         settings["simulation_time_fs"] = payload["SETTINGS"]["simulation_time_fs"]
         for original, resolved in zip(settings["material_stack"], payload["MATERIAL_STACK"]):
             original["mesh_factor"] = resolved["mesh_factor"]

@@ -241,7 +241,11 @@ def size_warnings(spec, index):
                 if key in {"wg_width", "etch_depth", "coupling_gap"} or item["kind"] == "Straight":
                     threshold = 10
                 unit_warning(warnings, f"components[{i}].params.{key}", key, value, threshold)
-        if index != i:
+        try:
+            settings.check_grating_features(dict(kind=item["kind"], params=params))
+        except ValueError as exc:
+            warnings.append(dict(path=f"components[{i}].params", code="minimum_feature", message=str(exc)))
+        if index != i or "ring_model" in spec:  # Only the coupler is solved.
             continue
         lengths = {k: v for k, v in params.items() if k in {
             "length", "mzi_length", "mzi_total_length", "arm_length", "electrode_length",
@@ -372,12 +376,19 @@ class SpecValidator:
         if warnings is not None:
             warnings.extend(size_warnings(spec, index if domain == "optical" else None))
             placement_warnings(spec, index, positions[index], warnings)
-        metrics = settings.REPORTS.get(meta["rf_solver"] or kind, ())
+        ring = spec.get("ring_model")
+        if ring and kind != "Ring + feedline":
+            fail("ring_model", "Available only for Ring + feedline", "unsupported")
+        if ring and ("sweep" in spec or "optimization" in spec):
+            fail("ring_model", "Not available with a sweep or optimization", "unsupported")
+        metrics = settings.REPORTS.get("ring_model" if ring else meta["rf_solver"] or kind, ())
         for j, metric in enumerate(spec.get("report", [])):
             if metric == "fiber_mode_reflection" and target.get("params", {}).get("excitation_type") == "gaussian_beam":
                 fail(f"report[{j}]", "Fiber-mode reflection requires fiber-mode excitation", "unsupported")
             elif metric not in metrics or (kind in {"CPW open", "CPW short"} and metric.startswith("S21")):
-                fail(f"report[{j}]", f"{metric} is unavailable for {kind}", "unsupported")
+                hint = (" without ring_model calibration" if metric in settings.REPORTS["ring_model"]
+                        and kind == "Ring + feedline" else " with ring_model" if ring else "")
+                fail(f"report[{j}]", f"{metric} is unavailable for {kind}{hint}", "unsupported")
         if domain == "rf":
             self.check_rf(kind, sim, objects, fail)
             return errors
@@ -389,6 +400,9 @@ class SpecValidator:
             band["wavelength_start_um"] <= band["target_wavelength_um"] <= band["wavelength_stop_um"]
         ):
             fail("wavelength.target_wavelength_um", "Target wavelength must lie inside the simulation band")
+        if ring and band and not (1000 * band["wavelength_start_um"] < ring["resonance_nm"]
+                                  < 1000 * band["wavelength_stop_um"]):
+            fail("ring_model.resonance_nm", "Calibrated resonance must lie inside the simulation band")
         try:
             stack = settings.resolve_stack(spec.get("stack", []))
         except ValueError as exc:

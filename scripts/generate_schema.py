@@ -357,6 +357,16 @@ def generate():
         "stack": ref("simulation/stack"), "wavelength": ref("simulation/wavelength"),
         "simulation": {"oneOf": [ref("simulation/fdtd"), ref("simulation/rf")]},
         "sweep": ref("simulation/sweep"),
+        "ring_model": {**obj({
+            "group_index": {"type": "number", "exclusiveMinimum": 1, "maximum": 10,
+                            "x-evidence": {"domain": "optical"}},
+            "loss_db_cm": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000,
+                           "x-unit": "dB/cm", "x-evidence": {"domain": "optical"}},
+            "resonance_nm": {"type": "number", "exclusiveMinimum": 0, "x-unit": "nm",
+                             "x-evidence": {"domain": "optical"}},
+        }, "group_index", "loss_db_cm", "resonance_nm"),
+            "description": "Calibration for estimating ring Q and FSR from a coupler-only solve. "
+                           "Measured or independently simulated values for this waveguide."},
         "budget": obj({"max_runs": {"type": "integer", "minimum": 1, "maximum": 301},
                        "gpu_nodes": {"type": "integer", "minimum": 1, "maximum": 64}}, "max_runs"),
         "assumptions": array(obj({"field": TEXT, "reason": TEXT},
@@ -376,9 +386,9 @@ def generate():
     }, "spec_version", "components")
     spec["dependentSchemas"] = {
         k: {"required": ["simulation"], "properties": {"simulation": ref("simulation/fdtd")}}
-        for k in ("stack", "wavelength", "sweep", "optimization")
+        for k in ("stack", "wavelength", "sweep", "optimization", "ring_model")
     }
-    spec["dependentRequired"] = {"report": ["simulation"], "budget": ["sweep"]}
+    spec["dependentRequired"] = {"report": ["simulation"], "budget": ["sweep"], "ring_model": ["report"]}
     spec["not"] = {"required": ["sweep", "optimization"]}
     files["spec"] = spec
     output = {p + ".schema.json": {"$schema": DRAFT, **v} for p, v in files.items()}

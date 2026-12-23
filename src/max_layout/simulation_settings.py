@@ -189,8 +189,8 @@ def sweepable_component_parameters(component: dict[str, Any]) -> list[dict[str, 
 MIN_GRATING_FEATURE_UM = 0.1
 
 
-def check_sweep_features(component, axes):
-    """Bound both tooth and trench over the Cartesian product of all axes."""
+def check_grating_features(component, axes=()):
+    """Bound both tooth and trench, over the Cartesian product of any axes."""
     from .utils import parse_sequence
     params = component["params"]
     kind = component["kind"]
@@ -212,11 +212,11 @@ def check_sweep_features(component, axes):
                   if kind == "GC-SOI" else set(values(prefix + "N")))
         for count in counts:
             if not 1 <= count <= 10000:
-                raise ValueError("Grating sweep tooth count outside supported range")
+                raise ValueError("Grating tooth count outside supported range")
             fills.extend(parse_sequence(expression, int(count)))
     if not fills or any(not math.isfinite(f) or pitch*min(f, 1-f) < MIN_GRATING_FEATURE_UM-1e-12
                         for f in fills):
-        raise ValueError(f"Grating sweep minimum feature is {MIN_GRATING_FEATURE_UM*1000:g} nm "
+        raise ValueError(f"Grating minimum feature is {MIN_GRATING_FEATURE_UM*1000:g} nm "
                          "for both teeth and gaps. Adjust pitch or fill factor.")
 
 
@@ -266,7 +266,7 @@ def normalize_lumerical_sweep_spec(
         normalized_axes.append({**metadata, "values": values})
     if not normalized_axes:
         raise ValueError("Select at least one parameter to sweep.")
-    check_sweep_features(component, normalized_axes)
+    check_grating_features(component, normalized_axes)
     return {
         "version": 1,
         "component_uid": int(component.get("uid", 0)),
@@ -587,6 +587,9 @@ def normalize_lumerical_optimization_spec(
         )
     if not normalized:
         raise ValueError("Select at least one continuous parameter to optimize.")
+    # tooth = pitch*fill and gap = pitch*(1-fill), so the extremes are at the bounds.
+    check_grating_features(component, [dict(parameter=row["parameter"],
+                                            values=[row["minimum"], row["maximum"]]) for row in normalized])
 
     if kind == "1x2 MMI":
         # These parameters change the total longitudinal footprint in the GDS
@@ -771,12 +774,14 @@ PORT_REPORTS = ("transmission", "reflection")
 REPORTS = {
     **{kind: PORT_REPORTS for kind in ("Straight", "Euler bend", "S-bend", "Taper",
                                       "MZI + CPW modulator", "MZI + segmented-electrode modulator")},
-    "Ring + feedline": PORT_REPORTS + ("resonance_nm", "loaded_q", "fsr_nm"),
+    "Ring + feedline": PORT_REPORTS,
     "Linear edge coupler": PORT_REPORTS + ("rib_taper_transmission",),
     "Exponential edge coupler": PORT_REPORTS + ("rib_taper_transmission",),
     "Grating coupler": GRATING_REPORTS,
     "GC-SOI": GRATING_REPORTS,
     "1x2 MMI": ("output_1_over_input", "output_2_over_input", "total_output_over_input"),
+    # Coupler-only solve plus calibration, selected by ring_model in the spec.
+    "ring_model": ("through_power", "coupled_power", "estimated_loaded_q", "estimated_fsr_nm"),
     "fde": ("Z0_ohm", "neff", "ng", "loss_db_per_m", "loss_db_per_cm"),
     "fdtd": ("S11", "S11_power", "S11_phase_deg", "S21", "S21_power", "S21_phase_deg"),
 }

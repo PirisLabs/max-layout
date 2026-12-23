@@ -1,31 +1,28 @@
-"""Single-bus coupled-ring estimate from a local bus/arc solve and calibration."""
+"""Coupled-ring estimate from a local bus/arc solve plus calibrated loss and phase."""
 import math
 
 import numpy as np
 
-from .importer import import_spec
-from .optical import compile_payload, compile_driver
+from ..lumerical import add_optical_cost
+
+ARC_MONITOR = "ring_arc_power"
 
 
-def coupler_payload(spec, group_index, loss_db_cm, resonance_nm):
-    if any(key in spec for key in ("optimization", "sweep", "report")):
-        raise ValueError("Use a single ring without full-device report requests")
-    design = import_spec(spec)
+def coupler_payload(spec, design, payload):
+    """Reduce a checked full-ring payload to the coupling region."""
+    model = spec["ring_model"]
     component, = design.components
     p = component["params"]
-    if (component["kind"] != "Ring + feedline" or p["resonator_count"] != 1
-            or p["add_grating_couplers"] or component["orientation_deg"] or component["mirrored"]
-            or p["resonator_layer"] != p["layer"] or len(design.objects) != 2):
-        raise ValueError("Use one unrotated, single-layer ring with two bus ports and no gratings")
-    payload = compile_payload(spec, design)
+    if (p["resonator_count"] != 1 or p["add_grating_couplers"] or component["orientation_deg"]
+            or component["mirrored"] or p["resonator_layer"] != p["layer"] or len(design.objects) != 2):
+        raise ValueError("ring_model needs one unrotated, single-layer ring with two bus ports and no gratings")
     cfg = payload["SETTINGS"]
     if set(spec["simulation"]) - {"domain", "target", "tfln_crystal_cut", "propagation_direction",
                                   "simulation_time_fs", "mesh_accuracy", "auto_shutoff_min",
                                   "pml_profile", "resource_mode", "dt_stability_factor"}:
-        raise ValueError("Use the basic optical simulation settings for a reduced ring")
-    if not (0 < group_index < 100 and 0 < loss_db_cm < 10000 and
-            1000*cfg["wavelength_start_um"] < resonance_nm < 1000*cfg["wavelength_stop_um"]):
-        raise ValueError("Supply a positive calibrated group index, loss and in-band resonance")
+        raise ValueError("Use the basic optical simulation settings with ring_model")
+    if cfg["frequency_points"] < 3:
+        raise ValueError("ring_model needs at least 3 frequency points")
     radius, width, bus = p["ring_radius"], p["ring_width"], p["wg_width"]
     gap = p["coupling_gap"]
     # Retain the local arc up to 5 um extra separation. Continue it beyond
@@ -53,52 +50,96 @@ def coupler_payload(spec, group_index, loss_db_cm, resonance_nm):
     for port in payload["PORTS"]:
         port.pop("boundary_leads", None)
         port["center"] = [half if port["outward_orientation_deg"] == 0 else -half, 0.]
-    cfg["simulation_time_fs"] = max(10000, math.ceil(4*outer*group_index/0.299792458 + 2000),
-                                    spec["simulation"].get("simulation_time_fs", 0))
-    cfg["ring_model"] = dict(group_index=group_index, loss_db_cm=loss_db_cm,
-                             resonance_nm=resonance_nm, perimeter_um=2*math.pi*radius)
-    payload["EXPORT_WARNINGS"] = ["Reduced coupler only. Assumes a reciprocal lossless coupler, "
-                                  "constant group index and calibrated round-trip loss and phase."]
-    return payload
-
-
-def compile_model(spec, group_index, loss_db_cm, resonance_nm):
-    payload = coupler_payload(spec, group_index, loss_db_cm, resonance_nm)
-    return compile_driver(dict(spec, report=["transmission"]), payload)
+    # The arc is 5 um further from the bus here. A flux plane captures all power
+    # in the tilted arc without selecting a mode, and stops well short of the bus.
+    source, receiver = sorted(payload["PORTS"], key=lambda port: port["order"])
+    payload["MONITORS"] = [{
+        "name": ARC_MONITOR, "monitor geometry": "surface", "plane normal": "X", "distance_um": 0.0,
+        "x span": 0.0, "y span": width + gap + 5, "z span": receiver["z_span_um"],
+        "monitor_kind": "Power monitor", "orientation_deg": 0.0,
+        "center": [receiver["center"][0], side * (bus/2 + gap + width/2 + 5)],
+        "component_uid": -1, "parent_component_uid": component["uid"]}]
+    minimum = max(10000, math.ceil(4*outer*model["group_index"]/0.299792458 + 2000))
+    requested = spec["simulation"].get("simulation_time_fs", minimum)
+    if requested < minimum:
+        raise ValueError(f"simulation_time_fs must be at least {minimum} for this coupler")
+    cfg["simulation_time_fs"] = requested
+    cfg["ring_model"] = dict(model, perimeter_um=2*math.pi*radius)
+    payload["EXPORT_WARNINGS"] = [
+        "Coupler-only solve. Q and FSR are estimates that use the supplied group index, loss and "
+        "resonance as constants. Unresolved coupler loss is reported as a lower Q.",
+        "project.json keeps the full ring. Exporting a notebook from the editor builds the full-ring simulation."]
+    return add_optical_cost(payload)
 
 
 MODEL = """
-def estimate_ring(wavelength, through, calibration):
+def estimate_ring(wavelength, through, coupled, calibration):
     # All-pass response with a phase anchor. No absolute resonance prediction.
     if (len(wavelength) < 3 or np.any(np.diff(wavelength) <= 0)
-            or not np.all(np.isfinite(through)) or np.any((through <= 0) | (through > 1))):
-        raise ValueError("Invalid passive through spectrum for the lossless coupler model")
+            or not np.all(np.isfinite(through)) or not np.all(np.isfinite(coupled))
+            or np.any(through <= 0) or np.any((coupled <= 0) | (coupled >= 1))):
+        raise ValueError("Invalid coupler power spectrum")
+    if np.max(abs(1 - through - coupled)) > .02:
+        raise ValueError("Through and coupled power do not account for 98-102% of the input")
     length = calibration["perimeter_um"]
     optical_length_nm = 1000 * calibration["group_index"] * length
     anchor = calibration["resonance_nm"]
     if not wavelength[0] < anchor < wavelength[-1]:
         raise ValueError("Calibration resonance outside measured band")
     attenuation = 10 ** (-calibration["loss_db_cm"] * length / 200000)
-    t0 = np.sqrt(np.interp(anchor, wavelength, through))
-    product = t0 * attenuation
-    if not 0 < product < 1 or t0 >= 1:
-        raise ValueError("Unresolved coupling or round-trip loss")
-    ratio = (1-product)/(2*np.sqrt(product))
-    if not 0 < ratio < 1:
-        raise ValueError("No resolved high-finesse resonance")
     fsr = anchor**2 / optical_length_nm
-    linewidth = 2 * fsr * np.arcsin(ratio) / np.pi
+
+    def width(self_coupling):
+        product = np.sqrt(self_coupling) * attenuation
+        ratio = (1-product)/(2*np.sqrt(product))
+        if not 0 < ratio < 1:
+            raise ValueError("No resolved high-finesse resonance")
+        return 2 * fsr * np.arcsin(ratio) / np.pi
+
+    # Weak coupling is a small number measured directly, not 1 minus a large one.
+    kappa = np.interp(anchor, wavelength, coupled)
+    linewidth = width(1 - kappa)
+    # Lower bound if any missing power is lost on every pass of the coupler.
+    lossy = width(min(1 - kappa, np.interp(anchor, wavelength, through)))
     # Sample the calibrated dip finely even when the requested band is wide.
     grid = np.unique(np.r_[np.linspace(wavelength[0], wavelength[-1], 20001),
                            anchor + linewidth * np.linspace(-10, 10, 1001)])
     grid = grid[(grid >= wavelength[0]) & (grid <= wavelength[-1])]
-    t = np.sqrt(np.interp(grid, wavelength, through))
+    t = np.sqrt(1 - np.interp(grid, wavelength, coupled))
     loop = attenuation * np.exp(-2j*np.pi*optical_length_nm*(1/grid - 1/anchor))
-    return grid, abs((t-loop)/(1-t*loop))**2, fsr, anchor/linewidth
+    return grid, abs((t-loop)/(1-t*loop))**2, fsr, anchor/linewidth, anchor/lossy
 
-grid, modeled, fsr, q = estimate_ring(wavelength, power, SETTINGS["ring_model"])
-np.savez(Path(REMOTE_WORK, "ring_estimate.npz"), wavelength_nm=grid, through_power=modeled,
-         coupler_wavelength_nm=wavelength, coupler_through_power=power)
-report.update(model="calibrated lossless coupler estimate", calibration=SETTINGS["ring_model"],
-              estimated_fsr_nm=float(fsr), estimated_loaded_q=float(q))
-"""
+
+def _spectrum(data, key):
+    wavelength = np.asarray(data["lambda"]).ravel() * 1e9
+    power = abs(np.asarray(data[key]).ravel())
+    if power.size != wavelength.size or not wavelength.size:
+        raise ValueError("Expected one power sample per wavelength")
+    order = np.argsort(wavelength)
+    return wavelength[order], power[order]
+
+calibration = SETTINGS["ring_model"]
+receiver = max(PORTS, key=lambda p: p["order"])
+wavelength, through = _spectrum(
+    fdtd.getresult("FDTD::ports::" + receiver["name"], "expansion for port monitor"), "T_out")
+arc_wavelength, coupled = _spectrum(fdtd.getresult("ARC_MONITOR", "T"), "T")
+coupled = np.interp(wavelength, arc_wavelength, coupled)
+def _at(values):
+    value = float(np.interp(calibration["resonance_nm"], wavelength, values))
+    return value if np.isfinite(value) else None
+report = dict(model="calibrated coupler estimate", calibration=calibration,
+              sample_nm=calibration["resonance_nm"],
+              through_power=_at(through), coupled_power=_at(coupled),
+              coupler_power_balance=_at(through + coupled),
+              estimated_loaded_q=None, estimated_fsr_nm=None)
+np.savez(Path(REMOTE_WORK, "coupler.npz"), wavelength_nm=wavelength, through_power=through,
+         coupled_power=coupled)
+try:
+    grid, modeled, fsr, q, q_low = estimate_ring(wavelength, through, coupled, calibration)
+except ValueError as exc:
+    report["estimate_withheld"] = str(exc)
+else:
+    np.savez(Path(REMOTE_WORK, "ring_estimate.npz"), wavelength_nm=grid, through_power=modeled)
+    report.update(estimated_fsr_nm=float(fsr), estimated_loaded_q=float(q),
+                  estimated_loaded_q_lower=float(q_low))
+""".replace("ARC_MONITOR", ARC_MONITOR)

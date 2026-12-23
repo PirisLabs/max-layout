@@ -33,6 +33,12 @@ def contains(key, value, unit, quote):
         return bool(re.search(token + r"\b", text))
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return str(value).lower() in text
+    if unit == "dB/cm":
+        losses = re.findall(rf"({NUMBER})\s*db\s*/\s*cm\b", text)
+        return len(losses) == 1 and same(float(losses[0]), value)
+    if unit == "nm":
+        lengths = [microns(n, u) * 1000 for n, u in QUANTITY.findall(text) if re.fullmatch(LENGTH, u)]
+        return len(lengths) == 1 and same(lengths[0], value)
     if unit == "GHz":
         frequencies = re.findall(rf"({NUMBER})\s*ghz\b", text)
         band = re.search(rf"({NUMBER})\s*(?:ghz)?\s*(?:-|–|to)\s*({NUMBER})\s*ghz\b", text)
@@ -99,6 +105,8 @@ def fields(spec):
     for key, value in sim.items():
         if key not in ("domain", "target") and not isinstance(value, (dict, list)):
             yield "simulation." + key, value, False
+    for key, value in spec.get("ring_model", {}).items():
+        yield "ring_model." + key, value, False
     band = spec.get("wavelength")
     if band:
         midpoint = (band["wavelength_start_um"] + band["wavelength_stop_um"]) / 2
@@ -133,6 +141,8 @@ def requirements(spec, validator):
     active = {r["material"] for r in resolve_stack(spec.get("stack", [])) if r["thickness_um"] > 0}
     section = "simulation__rf" if domain == "rf" else "simulation__fdtd"
     groups = [("simulation", validator.defs[section]["properties"], True)]
+    if "ring_model" in spec:
+        groups.append(("ring_model", validator.root.schema["properties"]["ring_model"]["properties"], True))
     for index, item in enumerate(spec["components"]):
         schema = validator.defs["components__" + validator.entries[item["kind"]]["id"]]
         target = "target" not in sim or sim["target"] == item.get("id")
@@ -160,6 +170,9 @@ ROLE = {
     "propagation_direction": r"(?<!\w)[+-][xyz]\b|\b[xyz][ -]propagat\w*|\bpropagat\w*\s+(?:along\s+)?[xyz]\b",
     "angle_theta": rf"\b(?:fiber|fibre|tilt\w*|beam|excitation|angle_theta)\b[^,;.\d]{{0,32}}{NUMBER}\s*(?:°|deg(?:rees?)?)",
     "fiber_offset": rf"\b(?:offset|shift\w*)\b[^,;.\d+-]{{0,20}}{NUMBER}\s*(?:{LENGTH})\b|{NUMBER}\s*(?:{LENGTH})\s+(?:fiber\s+)?offset\b",
+    "group_index": rf"\bgroup[ -]index\b[^,;.\d]{{0,20}}{NUMBER}|\bn_?g\b[^,;.\d]{{0,8}}{NUMBER}",
+    "loss_db_cm": rf"{NUMBER}\s*db\s*/\s*cm\b",
+    "resonance_nm": rf"\bresonan\w*[^,;.\d]{{0,32}}{NUMBER}\s*(?:{LENGTH})\b",
     "h_total": rf"\b(?:si|silicon)\b[^,;.\d]{{0,20}}{NUMBER}\s*(?:{LENGTH})\b|{NUMBER}\s*(?:{LENGTH})\s+(?:thick\s+)?(?:si|silicon)\b",
 }
 

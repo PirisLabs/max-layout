@@ -30,7 +30,7 @@ from .gds.build import component_geometry_arrays
 from .simulation_settings import (
     CRYSTAL_AXES, MATERIAL_CHOICES, STACK_PRESETS, default_stack, LUMERICAL_SWEEP_MAX_RUNS,
     LUMERICAL_SWEEP_WARNING_RUNS, sweep_parameter_label, sweep_parameter_code,
-    sweepable_component_parameters, normalize_lumerical_sweep_spec, check_sweep_features,
+    sweepable_component_parameters, normalize_lumerical_sweep_spec, check_grating_features,
 )
 
 
@@ -9083,18 +9083,10 @@ def _optical_resolution(settings, components, geometry, stack, warnings):
             continue
         params = component["params"]
         perimeter = 2 * math.pi * params["ring_radius"]
-        trip = perimeter * ng / 0.299792458
-        minimum = max(minimum, transit + 64 * trip)
-        settings["ring_roundtrip_fs"] = trip
-        settings["ring_count"] = params["resonator_count"]
-        start, stop = settings["wavelength_start_um"], settings["wavelength_stop_um"]
-        # Uniform frequency sampling. Require 16 samples per estimated FSR.
-        required = 1 + math.ceil(16 * perimeter * ng * abs(1/start - 1/stop))
-        settings["ring_min_samples"] = required
-        if settings["frequency_points"] < required:
-            warnings.append(f"Ring spectrum undersampled. Use at least {required} samples or narrow "
-                            "the wavelength band. Resonance, FSR and Q will be withheld.")
-        warnings.append("For high Q use a coupler-only simulation and a calibrated round-trip model.")
+        minimum = max(minimum, transit + 64 * perimeter * ng / 0.299792458)
+        warnings.append("The material model has no propagation loss, so a full single-bus ring transmits "
+                        "nearly all power on and off resonance. Q and FSR need the calibrated "
+                        "coupler-only model (ring_model in the specification).")
     if settings["simulation_time_fs"] < minimum:
         settings["simulation_time_fs"] = math.ceil(minimum)
         warnings.append(f"Raised optical time limit to {math.ceil(minimum)/1000:g} ps for "
@@ -9107,6 +9099,77 @@ def _optical_resolution(settings, components, geometry, stack, warnings):
     if settings["mesh_accuracy"] < 2:
         warnings.append("Raised mesh accuracy to 2 for optical resolution.")
         settings["mesh_accuracy"] = 2
+
+
+# Planning figures for the review step, never measured solver performance.
+OPTICAL_CELL_UPDATES_PER_S = 1e10
+MAX_OPTICAL_GPU_HOURS = 1000
+
+
+def optical_cost(payload):
+    """Order-of-magnitude 3D FDTD cost from the exported mesh, domain and time limit."""
+    settings = payload["SETTINGS"]
+    wavelength = settings["wavelength_start_um"]
+    cells_per_wavelength = 4 * settings["mesh_accuracy"] + 2
+
+    def step(row):
+        name = row["material"]
+        index = (3.5 if name.startswith("Si (") else 1.0 if name == "Air"
+                 else 1.45 if name.startswith("SiO2") else 2.25)
+        return (row["mesh_factor"] or 1 / cells_per_wavelength) * wavelength / index
+
+    rows, z = [], 0.0
+    for row in payload["MATERIAL_STACK"]:
+        if row["thickness_um"] > 0:
+            rows.append((row, z, z + row["thickness_um"]))
+            z += row["thickness_um"]
+    films = [entry for entry in rows if entry[0]["role"] == "geometry"]
+    if not films:
+        return None
+    padding = settings["domain_padding_um"]
+    # The solver box excludes the outer background layers except for padding.
+    low = rows[0][2] if len(rows) > 1 and rows[0][0]["role"] == "background" else 0.0
+    high = rows[-1][1] if len(rows) > 1 and rows[-1][0]["role"] == "background" else z
+    device = (films[0][1] + films[-1][2]) / 2
+    x0, y0, x1, y1 = payload["BOUNDING_BOX_UM"]
+    for port in payload["PORTS"]:
+        if port.get("plane normal") == "Z":
+            continue
+        low = min(low, device - port["z_span_um"] / 2)
+        high = max(high, device + port["z_span_um"] / 2)
+        x, y = port["center"]
+        dx, dy = ((0, port["span_um"] / 2) if port.get("plane normal") == "X"
+                  else (port["span_um"] / 2, 0))
+        x0, x1, y0, y1 = min(x0, x-dx), max(x1, x+dx), min(y0, y-dy), max(y1, y+dy)
+    low, high = low - padding["z_min"], high + padding["z_max"]
+    lateral = min(step(row) for row, _, _ in films)
+    vertical = [(max(0.0, min(top, high) - max(bottom, low)), step(row)) for row, bottom, top in rows]
+    layers = sum(math.ceil(height / dz) for height, dz in vertical if height)
+    cells = (math.ceil((x1 - x0 + padding["x_min"] + padding["x_max"]) / lateral)
+             * math.ceil((y1 - y0 + padding["y_min"] + padding["y_max"]) / lateral) * layers)
+    finest = min(dz for height, dz in vertical if height)
+    timestep = settings["dt_stability_factor"] / (0.299792458 * math.sqrt(2 / lateral**2 + 1 / finest**2))
+    steps = math.ceil(settings["simulation_time_fs"] / timestep)
+    return dict(cells=cells, time_steps=steps,
+                gpu_hours_at_time_limit=float(f"{cells * steps / OPTICAL_CELL_UPDATES_PER_S / 3600:.2g}"))
+
+
+def add_optical_cost(payload):
+    """Record the estimate in the settings and in the messages shown before approval."""
+    cost = payload["SETTINGS"]["optical_cost"] = optical_cost(payload)
+    if not cost:
+        return payload
+    hours = cost["gpu_hours_at_time_limit"]
+    message = (f"Optical cost estimate: {cost['cells']:.2g} cells, {cost['time_steps']:.2g} steps, about "
+               f"{hours:g} GPU-hours if the time limit is reached. Assumes 10 billion cell updates per "
+               "second. Fields may decay sooner.")
+    if hours > MAX_OPTICAL_GPU_HOURS:
+        kinds = {c["kind"] for c in payload["EXPORTED_COMPONENTS"]}
+        message += (f" Exceeds the {MAX_OPTICAL_GPU_HOURS} GPU-hour limit for a full 3D solve. " +
+                    ("Use ring_model for the coupler-only solve." if "Ring + feedline" in kinds else
+                     "Simulate the sections separately and combine them in a circuit model, or use EME."))
+    payload["EXPORT_WARNINGS"].append(message)
+    return payload
 
 
 def simulation_payload(
@@ -9697,7 +9760,7 @@ def simulation_payload(
     # notebook.  This is deliberately separate from EXPORTED_COMPONENTS,
     # which remains the concise human-readable UID/kind summary.
     source_components_json = deepcopy(components)
-    return {
+    payload = {
         "EXPORT_SCOPE_LABEL": export_scope_label,
         "EXPORTED_COMPONENTS": exported_components,
         "SOURCE_COMPONENTS_JSON": source_components_json,
@@ -9714,6 +9777,7 @@ def simulation_payload(
         "MMI_ANALYSIS": mmi_analysis,
         "EXPORT_WARNINGS": warnings,
     }
+    return add_optical_cost(payload) if geometry else payload
 
 
 def generate_lumerical_notebook(
@@ -10292,7 +10356,7 @@ def generate_lumerical_sweep_notebook(
     for case in sweep_cases:
         for component in case["components"]:
             if component.get("uid") == target_uid:
-                check_sweep_features(component, [])
+                check_grating_features(component, [])
         payload, warnings = generated_payload(case["components"])
         payloads.append(payload)
         all_warnings.extend(warnings)

@@ -6,9 +6,10 @@ from ..rf_defaults import rf_workflow_for_component
 from ..runtime import read_schema
 from ..compiler.topology import EXPLICIT, ROUTES
 
+from ..lumerical import MAX_OPTICAL_GPU_HOURS
 from ..model_context import context
 from ..simulation_settings import REPORTS, STACK_PRESETS
-from ..spec_compiler import compile_artifacts
+from ..spec_compiler import compile_artifacts, compile_payload
 from ..spec_validation import SpecValidator
 from .registry import Registry
 
@@ -44,9 +45,12 @@ def get_simulation_schema(domain, kind=None):
         return result
     result = context(sections=("fdtd", "wavelength", "sweep"))
     result["reports"] = REPORTS.get(kind, ()) if kind else {
-        key: names for key, names in REPORTS.items() if key not in {"fde", "fdtd"}}
+        key: names for key, names in REPORTS.items() if key not in {"fde", "fdtd", "ring_model"}}
+    if kind in (None, "Ring + feedline"):
+        result["ring_model_reports"] = REPORTS["ring_model"]
     fields = read_schema("spec.schema.json")["properties"]
-    result.update(optimization=fields["optimization"], budget=fields["budget"])
+    result.update(optimization=fields["optimization"], budget=fields["budget"],
+                  ring_model=fields["ring_model"])
 
     return result
 
@@ -61,6 +65,7 @@ def get_spec_format():
             "wavelength": {"wavelength_start_um": "number", "wavelength_stop_um": "number", "target_wavelength_um": "optional in-band target"},
             "report": ["supported metric names"], "objects": "array of kind, params and parent",
             "sweep": "array of sweep axes", "optimization": "optimization settings",
+            "ring_model": {"group_index": "number", "loss_db_cm": "number", "resonance_nm": "in-band number"},
         },
         "instructions": [
             "For no rotation, omit orientation_deg. Never create a placement object.",
@@ -77,6 +82,8 @@ def get_spec_format():
                 "Linear Slab Etch TFLN, others use TFLN on SiO2. 1x2 MMI also accepts "
                 "TFLN MMI (3 um SiO2). Explicit FDTD ports replace automatic ports on routes, ring with feedline and edge couplers. Set objects[].parent, port and params.order (source 1)."
             ),
+            "ring": "For Q or FSR supply ring_model with user-calibrated values and explicit bus ports. Solves only the coupler and reports the ring_model_reports. A full ring has no loss and cannot give Q.",
+            "cost": f"Reports, sweeps and optimization are refused above {MAX_OPTICAL_GPU_HOURS} estimated GPU-hours per solve, such as both MZI modulators and full rings.",
             "rf": "One RF component with explicit frequency_start_ghz and frequency_stop_ghz. CPW uses FDE. For FDTD supply manual RF planes or rf_port_strategy=component_endpoints. Omit run_after_build.",
             "experiments": "Automatic grating or 1x2 MMI. Specify sweep plus budget.max_runs including one replay and optional budget.gpu_nodes, or optimization with max_iterations. Creates experiment.ipynb and workload.json alongside nominal files. Reports apply to nominal design.py.",
         },
@@ -120,6 +127,8 @@ class Design:
         result["connected_routes"] = kind in ROUTES
         result["reports"] = (get_simulation_schema("rf", kind)["reports"] if entry["capabilities"]["rf_solver"]
                              else REPORTS.get(kind, ()))
+        if kind == "Ring + feedline":
+            result["ring_model_reports"] = REPORTS["ring_model"]
         result["experiment_notebook"] = kind in {"Grating coupler", "GC-SOI", "1x2 MMI"}
         return result
 
@@ -162,6 +171,12 @@ class Design:
         self.preview = dict(objects=len(project["components"]), domain=self.spec.get("simulation", {}).get("domain", "layout"))
         if "workload.json" in self.artifacts:
             self.preview["workload"] = json.loads(self.artifacts["workload.json"])
+        if self.preview["domain"] == "optical":
+            cost = compile_payload(self.spec)["SETTINGS"].get("optical_cost")
+            if cost:
+                self.preview["cost_estimate"] = cost
+            if "ring_model" in self.spec:
+                self.preview["model"] = "coupler only, with calibrated ring estimate"
         if self.preview["domain"] == "rf":
             cfg = project["components"][0]["lumerical_rf_export_settings"]
             self.preview.update(solver=cfg["rf_workflow"], resource=cfg["resource_mode"],

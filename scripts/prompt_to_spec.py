@@ -49,7 +49,7 @@ def quantity(row):
     if row["field"] == "tfln_crystal_cut" and value in ("X", "Y", "Z"):
         return f"{value}-cut"
     number = f"{value:.9g}" if isinstance(value, (int, float)) else display(value)
-    unit = {"deg": "°", "um": " µm", "GHz": " GHz"}.get(row["unit"], "")
+    unit = {"deg": "°", "um": " µm", "GHz": " GHz", "nm": " nm", "dB/cm": " dB/cm"}.get(row["unit"], "")
     return number + unit
 
 

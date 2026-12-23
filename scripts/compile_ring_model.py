@@ -1,11 +1,11 @@
+#!/usr/bin/env python3
 """Compile a calibrated high-Q ring estimate. No solver is invoked here."""
 import argparse
-import json
 from pathlib import Path
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from max_layout.compiler.ring_model import compile_model
+from validate_spec import read_spec
+from max_layout.simulation_settings import REPORTS
+from max_layout.spec_compiler import compile_spec
 
 
 def main():
@@ -17,13 +17,14 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        source = compile_model(json.loads(args.spec.read_text()), args.group_index,
-                               args.loss_db_cm, args.resonance_nm)
-        with args.output.open("x") as out:
+        spec = dict(read_spec(args.spec), report=list(REPORTS["ring_model"]), ring_model=dict(
+            group_index=args.group_index, loss_db_cm=args.loss_db_cm, resonance_nm=args.resonance_nm))
+        source = compile_spec(spec)
+        with args.output.open("x", encoding="utf-8") as out:
             out.write(source)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    print("Coupler-only FDTD driver. Ring estimates assume negligible coupler excess loss and reflection.")
+    print("Coupler-only FDTD driver. Q and FSR estimates depend on the supplied calibration.")
 
 
 if __name__ == "__main__":

@@ -67,6 +67,8 @@ def compile_job(spec, design, components, settings, warnings):
         raise ValueError("Experiments require one automatic grating or 1x2 MMI")
     exporter = _sweep if "sweep" in spec else _adjoint
     notebook, notices, work = exporter(spec, design, components, dict(settings, run_after_build=True))
+    cost = lum.simulation_payload(components, settings)["SETTINGS"]["optical_cost"]
+    work["gpu_hours_per_solve_at_time_limit"] = cost["gpu_hours_at_time_limit"]
     work["nominal_reports"] = spec.get("report", [])
     work["spec_sha256"] = sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     if warnings is not None:

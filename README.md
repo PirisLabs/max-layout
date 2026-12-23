@@ -819,31 +819,47 @@ requested metric in its own units. Choose a suitable tolerance for the
 measurement. The report includes each change and marks a failed comparison
 as `not_converged`. A single-grid report shows `mesh_convergence=unchecked`.
 
-The [ring example](examples/ring_bus.json) uses 4001 points over 1308–1312 nm.
-For full-ring extraction, use a single ring and at least 16 samples per
-estimated FSR. The estimator requires four sample intervals across the
-half-depth width, a dip of at least 0.01 absolute power and 2% of local
-baseline, and sufficient time for the linewidth. Unresolved measurements
-are null. FSR requires a second resolved dip with physically plausible
-spacing. Inspect spectra and refine time and frequency independently.
+### Ring Q and FSR
 
-For high Q, generate a separate bus and open-arc model. The values below
-are illustrative calibration inputs. Replace them with measured or independently
-validated values for your platform.
+The material model has no propagation loss. A lossless single-bus ring
+transmits all power at every wavelength, so a full-ring solve cannot show
+a resonance dip. Q and FSR come from a coupler-only solve instead. Add a
+`ring_model` block and its reports to the specification, as in the
+[ring model example](examples/ring_model.json).
 
-```bash
-python scripts/compile_ring_model.py examples/ring_bus.json --group-index 2.24 \
-    --loss-db-cm 1 --resonance-nm 1310 --output coupler.py
+```json
+"ring_model": {"group_index": 2.24, "loss_db_cm": 1.0, "resonance_nm": 1310.0},
+"report": ["through_power", "coupled_power", "estimated_loaded_q", "estimated_fsr_nm"]
 ```
 
-The generated driver builds only the local coupling region. With `--run`
-it uses the simulated through amplitude magnitude and a calibrated all-pass
-model to write `ring_estimate.npz` and estimated Q and FSR. The supplied
-resonance fixes the phase. The model assumes negligible coupler excess loss
-and reflection, constant group index and propagation loss, and one unrotated
-single-layer ring of radius at least 50 µm. Check the sensitivity to arc
-length and mesh before using weak-coupling estimates. The calibration
-determines the absolute resonance.
+The three values above are illustrative. Supply measured or independently
+simulated values for your waveguide. The prompt agent asks for them.
+`scripts/compile_ring_model.py` adds the same block to an existing ring
+specification from the command line.
+
+The driver solves the bus and a local open arc. A flux monitor across the
+arc measures coupled power directly. The driver combines this with the
+calibration in an all-pass model and writes `ring_estimate.npz`. The
+report gives `coupler_power_balance` (through plus coupled power) and
+`estimated_loaded_q_lower`, the Q if all missing power is loss. Estimates
+are withheld when the balance is off by more than 2%. The flux includes
+every mode in the arc. Constant group index and loss are assumed, and the
+calibration fixes the resonance wavelength.
+
+Use one unrotated single-layer ring of radius at least 50 µm. In mesh
+comparisons the Q change is a fraction and the FSR change is in nm.
+`project.json` keeps the full ring for layout work.
+
+### Optical cost limit
+
+Each optical export estimates cells, time steps and GPU-hours at the time
+limit, assuming 10 billion cell updates per second. Treat this as an order
+of magnitude. The agent shows it before approval. Above 1000 GPU-hours the
+compiler refuses reports, sweeps and optimization, and `design.py --run`
+stops before opening Lumerical. Building the project for inspection still
+works. Full rings and both MZI modulators exceed the limit. The desktop
+editor shows the estimate as a warning and does not block. Change
+`MAX_OPTICAL_GPU_HOURS` in `src/max_layout/lumerical.py` for your hardware.
 
 RF metal extensions continue the signal and grounds beyond each access
 boundary. Open and short loads retain their physical termination. The RF
@@ -854,10 +870,11 @@ off-diagonal tensors are rejected. Review the estimated fine-region cell
 count and Courant steps in the app or agent before approving 3D runs.
 These estimates exclude extra cells from padding, PML and grid grading.
 
-Grating sweeps require both tooth and trench widths of at least 100 nm
-across all combinations, including apodized teeth. This project default
-(`MIN_GRATING_FEATURE_UM`) is a screening threshold. Check the actual
-fabrication process rules separately.
+Grating sweeps and optimization bounds require both tooth and trench widths
+of at least 100 nm across all combinations, including apodized teeth. A
+single grating below this limit compiles with a `minimum_feature` warning.
+This project default (`MIN_GRATING_FEATURE_UM`) is a screening threshold.
+Check the actual fabrication process rules separately.
 
 ### Generate a design from a prompt with Piris
 

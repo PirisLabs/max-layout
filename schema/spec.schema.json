@@ -7,10 +7,23 @@
     ],
     "report": [
       "simulation"
+    ],
+    "ring_model": [
+      "report"
     ]
   },
   "dependentSchemas": {
     "optimization": {
+      "properties": {
+        "simulation": {
+          "$ref": "simulation/fdtd.schema.json"
+        }
+      },
+      "required": [
+        "simulation"
+      ]
+    },
+    "ring_model": {
       "properties": {
         "simulation": {
           "$ref": "simulation/fdtd.schema.json"
@@ -422,10 +435,11 @@
           "Z0_ohm",
           "bandwidth_1db",
           "bandwidth_3db",
+          "coupled_power",
           "coupling_efficiency_db",
+          "estimated_fsr_nm",
+          "estimated_loaded_q",
           "fiber_mode_reflection",
-          "fsr_nm",
-          "loaded_q",
           "loss_db_per_cm",
           "loss_db_per_m",
           "neff",
@@ -433,8 +447,8 @@
           "output_1_over_input",
           "output_2_over_input",
           "reflection",
-          "resonance_nm",
           "rib_taper_transmission",
+          "through_power",
           "total_output_over_input",
           "transmission",
           "waveguide_total_transmission_db"
@@ -443,6 +457,43 @@
       "minItems": 1,
       "type": "array",
       "uniqueItems": true
+    },
+    "ring_model": {
+      "additionalProperties": false,
+      "description": "Calibration for estimating ring Q and FSR from a coupler-only solve. Measured or independently simulated values for this waveguide.",
+      "properties": {
+        "group_index": {
+          "exclusiveMinimum": 1,
+          "maximum": 10,
+          "type": "number",
+          "x-evidence": {
+            "domain": "optical"
+          }
+        },
+        "loss_db_cm": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "type": "number",
+          "x-evidence": {
+            "domain": "optical"
+          },
+          "x-unit": "dB/cm"
+        },
+        "resonance_nm": {
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "x-evidence": {
+            "domain": "optical"
+          },
+          "x-unit": "nm"
+        }
+      },
+      "required": [
+        "group_index",
+        "loss_db_cm",
+        "resonance_nm"
+      ],
+      "type": "object"
     },
     "simulation": {
       "oneOf": [
