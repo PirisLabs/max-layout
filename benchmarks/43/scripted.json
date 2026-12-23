@@ -1,0 +1,744 @@
+{
+  "config": {
+    "version": 1,
+    "revision": "5df59041ac2e2663e56dc21e06dab7e90f938926",
+    "cases_hash": "d5c1930890c52a66503c7f2179d989b900e9e7c84985bc65f55237cdb33f541a",
+    "limits": {
+      "model_calls": 18,
+      "tool_calls": 25,
+      "repairs": 3,
+      "questions": 3,
+      "input_bytes": 128000,
+      "output_tokens": 12000,
+      "tool_bytes": 20000
+    },
+    "model": "scripted",
+    "effort": null,
+    "runner_hash": "7ae6fa91e71bb13affd5a3fc3a79af52bf26ae34f0bd5d9c5475b4dc43bd8ed1"
+  },
+  "passed": {
+    "inspection": 4,
+    "comparison": 4,
+    "measurement": 5,
+    "generation": 5,
+    "modification": 5,
+    "combined": 5
+  },
+  "results": [
+    {
+      "id": "inspection-1",
+      "category": "inspection",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0074,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "inspection-2",
+      "category": "inspection",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0051,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "inspection-3",
+      "category": "inspection",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0053,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "inspection-4",
+      "category": "inspection",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0052,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "inspection-5",
+      "category": "inspection",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": false,
+      "passed": false,
+      "latency_s": 0.0049,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "comparison-1",
+      "category": "comparison",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.005,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "comparison-2",
+      "category": "comparison",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0057,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "comparison-3",
+      "category": "comparison",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.2158,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "comparison-4",
+      "category": "comparison",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.007,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "comparison-5",
+      "category": "comparison",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": false,
+      "passed": false,
+      "latency_s": 0.0045,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "measurement-1",
+      "category": "measurement",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0048,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "measurement-2",
+      "category": "measurement",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0048,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "measurement-3",
+      "category": "measurement",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.007,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "measurement-4",
+      "category": "measurement",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0068,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "measurement-5",
+      "category": "measurement",
+      "reference_hashes": {
+        "A": "711d8fc2abd570baaa701cfcfb14fd57999ecd7966a03cf41f460d4d68792040",
+        "B": "bb02310fe50600b16f369111a39059d64656216136aeff98fb09e4d711698738"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 1,
+      "calls": [
+        "final_answer"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 0,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.0067,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "generation-1",
+      "category": "generation",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.3823,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "generation-2",
+      "category": "generation",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.4606,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "generation-3",
+      "category": "generation",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.444,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "generation-4",
+      "category": "generation",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.4289,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "generation-5",
+      "category": "generation",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.2717,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "modification-1",
+      "category": "modification",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.393,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "modification-2",
+      "category": "modification",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.3978,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "modification-3",
+      "category": "modification",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.3824,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "modification-4",
+      "category": "modification",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.4913,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "modification-5",
+      "category": "modification",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 3,
+      "calls": [
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.264,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "combined-1",
+      "category": "combined",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4",
+        "B": "8ffbe1414d5ef3e38a13afa8c79cb5efc787d6cd5259f3dad6fe7cc33f058d9b"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 4,
+      "calls": [
+        "record_reference_notes",
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.3894,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "combined-2",
+      "category": "combined",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4",
+        "B": "8ffbe1414d5ef3e38a13afa8c79cb5efc787d6cd5259f3dad6fe7cc33f058d9b"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 4,
+      "calls": [
+        "record_reference_notes",
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.3896,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "combined-3",
+      "category": "combined",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4",
+        "B": "8ffbe1414d5ef3e38a13afa8c79cb5efc787d6cd5259f3dad6fe7cc33f058d9b"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 4,
+      "calls": [
+        "record_reference_notes",
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.3955,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "combined-4",
+      "category": "combined",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4",
+        "B": "8ffbe1414d5ef3e38a13afa8c79cb5efc787d6cd5259f3dad6fe7cc33f058d9b"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 4,
+      "calls": [
+        "record_reference_notes",
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.3853,
+      "usage": [],
+      "cost_usd": 0
+    },
+    {
+      "id": "combined-5",
+      "category": "combined",
+      "reference_hashes": {
+        "A": "306b232b045e5d02ea8877a3bd4c68315bade2410ddebd17f27ce831d7d15ec4",
+        "B": "8ffbe1414d5ef3e38a13afa8c79cb5efc787d6cd5259f3dad6fe7cc33f058d9b"
+      },
+      "tools_hash": "8274aad53631f305ed35bbeca85533fa76b0a89760894fb77c5263ed337d162d",
+      "tool_count": 40,
+      "model_calls": 4,
+      "calls": [
+        "record_reference_notes",
+        "validate_spec",
+        "check_compiler_support",
+        "compile_spec"
+      ],
+      "invalid": 0,
+      "repeated": 0,
+      "stopped_calls": 1,
+      "complete": true,
+      "correct": true,
+      "passed": true,
+      "latency_s": 0.2601,
+      "usage": [],
+      "cost_usd": 0
+    }
+  ]
+}

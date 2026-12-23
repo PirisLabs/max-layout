@@ -1,9 +1,16 @@
 # Max Layout engineering agent roadmap
 
-**Resume here.** D6 is complete on `prompt-fsp/42-boolean-layer-fix`
-through `f399b95`. Branch 43 is next. Check Git status, branch tips and
-benchmark results before starting. Update this paragraph after each branch
-with the completed commit, test results, blockers and next step.
+**Resume here.** Branch 43 has a [frozen offline baseline](../benchmarks/43/README.md)
+on `prompt-fsp/43-tool-baseline` at runner revision `5df5904`. The 40-tool
+scripted replay passed 28/30. Inspection 5 (CPW inventory) and comparison 5
+(feedline spans) returned complete with empty tables. Keep both visible as
+known omissions. The full run had 674 passed, 4 skipped and 2 expected
+failures. Two additional negative scoring tests passed in the focused rerun.
+Live model evaluation awaits an authorized budget.
+Branch 44, independent GDS export verification, is next.
+Check Git status, branch tips and benchmark results before starting.
+Update this paragraph after each branch with the completed commit, test
+results, blockers and next step.
 [Branch plan and acceptance checks](#branch-plan-after-d6) supersedes earlier
 branch numbering. Live model quality remains unverified. See the
 [comparison CLI](../README.md#compare-projects-and-inspect-geometry).
@@ -80,7 +87,7 @@ flowchart TD
   terminal. If a write or human decision becomes necessary, request the
   missing input or stop safely with the available report.
 
-### Tool groups
+### Original tool groups before consolidation
 
 | Group | Existing tools to retain | Proposed additions |
 |---|---|---|
@@ -276,7 +283,9 @@ modification and combined tasks in branch 43. Keep deterministic fabrication
 and preservation tests separate from model scoring. Record model, effort,
 revision, prompts, reference fingerprints, tool definitions, arguments,
 invalid and repeated calls, usage, latency, cost, correctness and completion.
-Repeat after each consolidation under comparable settings. Investigate
+Repeat at branches 45, 46, 47, 48, 49 and 50 under comparable settings.
+Compare case-level outcomes with the [branch 43 results](../benchmarks/43/scripted.json).
+Keep scripted recovery scores separate from live model accuracy. Investigate
 correctness regressions before proceeding. Fewer calls alone do not qualify.
 Use authorized examples and budgets for billable runs. Collect only approved
 trajectories, separating model answers, automated corrections, engineer edits
@@ -296,7 +305,7 @@ The verifier is scoped to recognized measurement topics. It does not certify
 arbitrary prose or recommendations. The [offline cases](../examples/analysis_benchmark.jsonl)
 are separate from the planned live benchmark.
 
-### Proposed repository layout
+### Original proposed repository layout
 
 Keep calculations independent of model calls so tests and future interfaces
 can reuse them. Integrate through the existing agent registry and CLI.
