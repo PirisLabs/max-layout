@@ -961,8 +961,10 @@ Position and mirror comparisons are separate from component parameters.
 
 Geometry inspections run in a bounded local worker, write temporary GDS
 and read it back. Layer reports distinguish explicit primary layer assignments
-from exported polygon counts. The builder can remap layers, including Boolean
-geometry. Polygon counts may change through GDS fracturing. Areas sum polygon
+from exported polygon counts. Boolean geometry preserves its saved layer and
+datatype. Older exports may have moved Boolean shapes to waveguide layer 1,
+datatype 0. Re-export affected projects and check the finished GDS before
+fabrication. Other component kinds may use standard layer assignments. Polygon counts may change through GDS fracturing. Areas sum polygon
 areas including overlaps. Matching extents and counts do not prove shapes
 are identical. A failed build leaves occupancy unknown.
 

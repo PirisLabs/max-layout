@@ -60,10 +60,10 @@ def test_native_resource_limit_and_boolean_groups():
     bad = dict(base, components=[dict(component, kind="Tapered CPW", params=dict(length=1e9))])
     g = Geometry(Comparison({"A": base, "B": bad}, SpecValidator()))
     assert g.inspect_polygon_groups("A")["items"][0]["polygons"] == 1
-    # The existing GDS builder canonicalizes Boolean records to the WG layer.
+    # Boolean polygons retain the saved layer in the read-back GDS.
     wg, rf = g.inspect_layers("A", [1, 4])["layers"]
-    assert wg["polygon_count"] == 1
-    assert rf["explicit_primary_layer_records"] == 1 and rf["polygon_count"] == 0
+    assert wg["polygon_count"] == 0
+    assert rf["explicit_primary_layer_records"] == 1 and rf["polygon_count"] == 1
     cpw = geometry({"kind": "CPW"})
     assert cpw.inspect_layers("A", [4])["layers"][0]["polygon_count"] > 0
     incomplete = dict(base, components=[dict(component, kind="CPW", params={})])
@@ -113,3 +113,17 @@ def test_ebeam_fields_are_measured_from_geometry():
     g = geometry({"kind": "E-beam multipass"})
     data = g.measure_ebeam_fields("A", 1)
     assert data["total"] > 0 and data["fields_um"][0][1][0] > data["fields_um"][0][0][0]
+
+
+def test_boolean_layer_datatype_pairs_survive_gds_readback():
+    pairs = [(1, 0), (3, 7), (4, 9), (8, 2), (10, 5), (11, 3), (11, 7)]
+    components = [
+        dict(kind="Boolean geometry", uid=i, x=i*20, y=0, orientation_deg=90,
+             mirrored=True, attachment=None, params=dict(layer=layer, datatype=datatype,
+             operation="test", polygons=[[[0, 0], [10, 0], [10, 6], [0, 6]]]))
+        for i, (layer, datatype) in enumerate(pairs, 1)]
+    mask = dict(format="photonic-layout-native", components=components)
+    g = Geometry(Comparison({"A": mask}, SpecValidator()))
+    groups = g.measure_geometry("A")["groups"]
+    assert {(r["layer"], r["datatype"]): r["bounding_box_um"] for r in groups} == {
+        pair: [[i*20, 0], [i*20+6, 10]] for i, pair in enumerate(pairs, 1)}
