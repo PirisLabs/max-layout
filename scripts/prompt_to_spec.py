@@ -69,6 +69,12 @@ def read_reply(prompt):
 
 
 TOOL_PURPOSE = {
+    "compare_components": "Compare component parameters",
+    "diff_references": "Identify added, removed and changed components",
+    "compare_placements": "Compare positions and orientations",
+    "summarize_parameters": "Calculate parameter distributions",
+    "compare_stacks": "Compare material stacks",
+    "compare_simulations": "Compare simulation settings",
     "record_reference_notes": "Include comparison in the review",
     "find_reference_components": "Look up component dimensions and placement",
     "list_references": "List reference designs",

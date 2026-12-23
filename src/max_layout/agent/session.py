@@ -5,6 +5,7 @@ import json
 
 from ..constants import DEFAULT_COMPONENT_VALUES
 from ..simulation_settings import resolve_stack
+from .analysis.comparison import Comparison
 from .evidence import inspect, simulation_scope
 from .orchestrator import Limits, Orchestrator, StopAgent
 from .references import References, reference_label, is_native, native_view, append_layout
@@ -155,6 +156,12 @@ connections to them. Ask about any required placements or settings that cannot b
                     goal += "\nFor whole-mask additions request a rerun with --append-to and the native reference letter."
 
             refs.register(self.registry)
+            Comparison(devices, self.design.validator).register(self.registry)
+            goal += """
+Use compare_components and diff_references for deterministic comparisons. References are
+compared to the first in command order unless the user specifies another baseline. Report
+ambiguous matches, distinguish parameter changes from metadata and placement changes.
+Do not infer identical layouts from equal distributions. A missing setting is unknown."""
             self.registry.register(self.record_reference_notes, "Show requested comparisons and recommendations at review.",
                                    {"notes": {"type": "string", "minLength": 1, "maxLength": 4000}}, ["notes"])
             goal += """
