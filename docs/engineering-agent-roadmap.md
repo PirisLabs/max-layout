@@ -1,9 +1,11 @@
 # Max Layout engineering agent roadmap
 
-**Status** — Milestones A through D are implemented on branches 34–41
-above `prompt-fsp/33-two-device-input`. Offline tests cover tool behavior
-and scripted sessions. Live model selection and answer quality remain
-unverified. Milestones E through G are planned. See the
+**Resume here.** D6 is complete on `prompt-fsp/42-boolean-layer-fix`
+through `f399b95`. Branch 43 is next. Check Git status, branch tips and
+benchmark results before starting. Update this paragraph after each branch
+with the completed commit, test results, blockers and next step.
+[Branch plan and acceptance checks](#branch-plan-after-d6) supersedes earlier
+branch numbering. Live model quality remains unverified. See the
 [comparison CLI](../README.md#compare-projects-and-inspect-geometry).
 
 This plan extends the existing [compiler roadmap](generic-compiler-roadmap.md)
@@ -202,9 +204,83 @@ Each branch builds on the previous one under `prompt-fsp/`.
 | B · `35-reference-comparison` | Implement matching, bulk distributions, placement checks and field-level differences across multiple inputs. | Reproduce the racetrack comparison and identify all 16 removed labels. Flag ambiguous matches. |
 | C · `36-geometry-inspection` | Add layer occupancy, polygon groups, bounding boxes and supported path measurements under worker limits. | Verify designated RF layers are empty in both examples. Distinguish unavailable geometry from empty geometry. |
 | D · `37–41` | Store evidence, validate numerical claims and render Markdown tables and optional reports. | Every engineering measurement can be traced to a source or calculation. |
-| E · `42-context-management` | Cache and paginate queries, summarize history, preserve evidence on resume and improve diagnostics. | Large-mask comparisons fit configured budgets on the evaluation set. Recovery reuses valid findings. |
-| F · `43-combined-workflows` | Carry findings through design adaptation, review and native mask export. | Compare A and B, adapt C, review changes and deliver both report and approved artifacts without losing original geometry. |
-| G · `44-analysis-evaluation` | Add regression fixtures, scripted tests and a scored live-model benchmark. | Publish per-category results, costs, failures and reproducible evaluation settings. |
+| D6 · `42-boolean-layer-fix` | Integrated upstream `a5ee72d` and added GDS readback regressions. | Both Comb projects retained Boolean layer/datatype assignments. 642 passed, 4 skipped. |
+
+## Branch plan after D6
+
+Stack each local branch on the previous completed branch under `prompt-fsp/`.
+Branches 43–50 follow the agreed sequence. Numbers 51–53 are proposed for
+the remaining original milestones. D11 runs throughout. Keep implementation
+status separate from proposed work.
+
+| Branch | Deliverable | Completion check |
+|---|---|---|
+| 43 · `tool-baseline` | Instrument the existing 40-tool reference interface. Add 30 agent cases, initial D11 fixtures and preservation cases. Define an opt-in trajectory format. | Freeze inputs, scoring and configuration. Save a versioned baseline. Identify any live runs still outstanding. |
+| 44 · `export-verification` | D7. Independently compare saved project intent with finished GDS readback. Wire checks into editor and compiler exports and provide a standalone verifier. | Detect missing or misplaced geometry, datatype changes and Boolean RF shapes. Verify approved exceptions, malformed files and unavailable measurements. |
+| 45 · `chip-boundary-checks` | D8. Intersect geometry with actual die boundaries. Report affected IDs, maximum overhang and area outside. | Warn without blocking. Cover contained, rotated, partially outside and fully outside cases. Defer clearance limits until supplied by an engineer. |
+| 46 · `reference-tool-consolidation` | Introduce a Python-owned working draft and replace reference operations with `find`, `compare`, `measure`, `copy`. | Verify copy fidelity, connection remapping and metadata preservation. Compare agent results with 43 and 45. |
+| 47 · `design-tool-consolidation` | Replace discovery and design operations with `lookup`, `update_design`, `export_design`. Support targeted edits. | Verify rollback, stale revisions, human approval and unchanged unrelated geometry. Compare with 43 and 46. |
+| 48 · `ebeam-verification` | D9. Check active fields, coverage gaps, overlaps, starting fields and writing order. Locate geometric waveguide crossings of field edges. | Distinguish device, marker and title fields. Test equal coverage with different order. Predict no physical stitching error without calibration. |
+| 49 · `agent-tool-interface` | Add `check_layout` to retrieve D7–D9 results. Consolidate completion into `final_answer` and `request_clarification`. | Verify the ten-tool interface and compare against 43 and each consolidation checkpoint, including 48. |
+| 50 · `engineering-reporting` | D10. Consolidate evidence, reporting and completion semantics. | Score numerical accuracy, omissions, unsupported limitations and concise output against 49 and baseline. |
+| 51 · `context-management` | E. Cache and paginate queries, summarize history and restore evidence only for unchanged inputs. | Large-mask runs stay within budgets. Resume never restores approval. |
+| 52 · `combined-workflows` | F. Carry findings through comparison, synthesis, corrections and native export. | Compare A and B, adapt C and deliver a report plus an approved project. Verify editor round trip and unchanged geometry. |
+| 53 · `analysis-evaluation` | G. Run the expanded 80-prompt benchmark below on existing models, including smaller candidates. | Publish reproducible per-category results, cost and failure analysis. Decide whether training is justified. |
+
+### Verification and D11
+
+Build D7–D9 in the core verification package. Exports run applicable checks
+automatically. Editor, CLI and agent consume the same structured findings.
+Expose no individual model tools for each new rule. Include input revision,
+check scope, measured values, affected components, severity and limitations.
+Invalidate stale results after edits.
+
+Read the final GDS independently of exporter layer assignment code. Preserve
+Boolean layer and datatype. Use a versioned, engineer-reviewed policy for
+intentional canonical assignments. Flag unrecognized changes for review.
+Confirmed missing geometry or unintended reassignment fails verified export.
+Distinguish failed checks from empty layers. Compare geometry with grid
+precision, fracturing and overlaps in mind. Counts alone cannot prove parity.
+Never report CPW absence when RF polygons remain unidentified.
+
+Start D11 with synthetic equivalents of the Comb designs. Add cases with each
+branch. Comb_3 markers extend 25 µm beyond the die with 50% outside. Comb_2
+title overhang is about 43.38 µm with 22.01% outside. Device field positions
+match across 16 devices. Comb_3 starts in racetrack fields and Comb_2 starts
+in feedline fields. Keep proprietary originals and trajectories outside Git.
+
+### Interface and reporting rules
+
+Remove superseded model-facing definitions in the branch that replaces them.
+Retain useful internal functions and benchmark previous versions via Git.
+Aim for three or four simple inputs per tool, bounded batch operations and
+no unrestricted execution. The ten tools are the four in 46, three in 47
+and three in 49. Only expose applicable tools.
+
+Keep originals immutable. Copy into memory, retain unknown native fields,
+remap identities and links, and surface ambiguous selections. Successful
+edits advance the revision and produce a diff. Failed edits leave the prior
+draft intact. Checkpoint draft and provenance. Export only the exact locally
+reviewed revision. Every subsequent change invalidates approval.
+
+D10 includes canonical metric IDs, deduplication, side-by-side tables,
+verified numerical placeholders, correct completion status, concise and
+detailed views, and limitations generated from verification results.
+Distinguish measured, declared, estimated, confirmed absent, unavailable and
+conflicting values. Confirmed absence can complete a comparison.
+
+### Evaluation gates and training
+
+Use five cases each for inspection, comparison, measurement, generation,
+modification and combined tasks in branch 43. Keep deterministic fabrication
+and preservation tests separate from model scoring. Record model, effort,
+revision, prompts, reference fingerprints, tool definitions, arguments,
+invalid and repeated calls, usage, latency, cost, correctness and completion.
+Repeat after each consolidation under comparable settings. Investigate
+correctness regressions before proceeding. Fewer calls alone do not qualify.
+Use authorized examples and budgets for billable runs. Collect only approved
+trajectories, separating model answers, automated corrections, engineer edits
+and verified outcomes. Keep held-out evaluation cases out of training.
 
 ### Milestone D implementation
 
