@@ -11,11 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from max_layout.spec_validation import SpecValidator, unique_object
 
 
-def read_spec(path):
+def read_spec(path, *, limit_mb=2):
     with path.open("rb") as f:
-        raw = f.read(2_000_001)
-    if len(raw) > 2_000_000:
-        raise ValueError("Spec exceeds the 2 MB input limit")
+        raw = f.read(limit_mb * 1_000_000 + 1)
+    if len(raw) > limit_mb * 1_000_000:
+        raise ValueError(f"Spec exceeds the {limit_mb} MB input limit")
     return json.loads(raw, object_pairs_hook=unique_object)
 
 

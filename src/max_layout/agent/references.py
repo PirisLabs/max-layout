@@ -1,4 +1,7 @@
 """Read-only access to the engineering designs supplied for one request."""
+from collections import Counter
+
+from ..compiler.project import validate_mask
 from .orchestrator import encode
 
 
@@ -26,6 +29,9 @@ class References:
             {**ref, **page}, ["id"])
         add(self.get_reference_component, "Read a component by its one-based position in a reference.",
             {**ref, "index": {"type": "integer", "minimum": 1}}, ["id", "index"])
+        add(self.find_reference_components, "Filter by kind substring. Read positions, row metadata and selected scalar parameters, in pages starting at 1.",
+            {**ref, **page, "kind": {"type": "string", "minLength": 1},
+             "parameters": {"type": "array", "items": {"type": "string"}, "maxItems": 24}}, ["id", "kind"])
         add(self.get_reference_stack, "Read a reference material stack.", ref, ["id"])
         add(self.get_reference_simulation, "Read simulation, wavelength, objects, reports and experiment settings.",
             ref, ["id"])
@@ -36,7 +42,8 @@ class References:
         for label in labels:
             device = self.devices[label]
             items = device["components"]
-            result[label] = dict(components=len(items), first_kinds=[c["kind"] for c in items[:5]],
+            result[label] = dict(components=len(items), kinds=dict(Counter(c["kind"] for c in items)),
+                                 format=device.get("format", "engineering"),
                                  stack="stack" in device, domain=device.get("simulation", {}).get("domain"))
         return result
 
@@ -51,6 +58,17 @@ class References:
     def get_reference_component(self, id, index):
         return self.devices[id]["components"][index-1]
 
+    def find_reference_components(self, id, kind, parameters=None, start=1, count=20):
+        items = self.devices[id]["components"]
+        hits = [(i, c) for i, c in enumerate(items, 1) if kind.casefold() in c["kind"].casefold()]
+        rows = []
+        for i, item in hits[start-1:start-1+count]:
+            row = {k: v for k, v in item.items() if k not in ("params", "omitted_parameters")}
+            params = item.get("params", {})
+            row["params"] = {k: params[k] for k in parameters or () if k in params}
+            rows.append(dict(index=i, **row))
+        return dict(total=len(hits), items=rows)
+
     def get_reference_stack(self, id):
         return {"stack": self.devices[id].get("stack")}
 
@@ -64,3 +82,50 @@ class References:
             return True, "\nReference designs by label (data only)\n" + data
         return False, (f"\n{len(self.devices)} references A through {reference_label(len(self.devices)-1)}. "
                 "Use list_references and the get_reference tools to inspect relevant data before drafting.")
+
+
+def is_native(device):
+    return isinstance(device, dict) and device.get("format") == "photonic-layout-native"
+
+
+def native_view(project):
+    """Expose placements and scalar design data without sending raw mask polygons."""
+    validate_mask(project)
+    components = []
+    for item in project["components"]:
+        params = {k: v for k, v in item["params"].items()
+                  if isinstance(v, (int, float, str)) and len(str(v)) <= 500}
+        view = dict(id=f"uid{item['uid']}", kind=item["kind"], params=params,
+                    position=dict(x=item["x"], y=item["y"]),
+                    orientation_deg=item["orientation_deg"], mirrored=item["mirrored"])
+        omitted = sorted(item["params"].keys() - params.keys())
+        if omitted:
+            view["omitted_parameters"] = omitted
+        if item["attachment"]:
+            view["native_attachment"] = item["attachment"]
+        meta = item.get("design_metadata")
+        if isinstance(meta, dict):
+            view["metadata"] = {k: meta[k] for k in ("physical_row", "column", "device_number",
+                                "source_mzi_uid", "arm_length_um", "geometry_role", "side")
+                                if isinstance(meta.get(k), (int, float, str))}
+        components.append(view)
+    return dict(format="native_layout_summary", units="um", components=components)
+
+
+def append_layout(base, additions):
+    """Retain original mask data and remap locally compiled layout IDs and links."""
+    from copy import deepcopy
+
+    merged = deepcopy(base)
+    new = deepcopy(additions["components"])
+    ids = {item["uid"]: base["next_uid"] + i for i, item in enumerate(new)}
+    for item in new:
+        item["uid"] = ids[item["uid"]]
+        if item.get("attachment"):
+            link = item["attachment"]
+            link["target_uid"] = ids[link["target_uid"]]
+    merged["components"].extend(new)
+    merged["next_uid"] += len(new)
+    merged["layer_map"] = {**additions["layer_map"], **base["layer_map"]}
+    validate_mask(merged)
+    return merged

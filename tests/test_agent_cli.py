@@ -333,3 +333,53 @@ def test_reference_tools_and_labels():
         registry.execute("get_reference_design", '{"id":"../file"}')
     with pytest.raises(ValueError):
         registry.execute("get_reference_component", '{"id":"A","index":0}')
+
+
+def test_native_reference_append_large_project(tmp_path, monkeypatch, capsys):
+    from max_layout.spec_compiler import compile_artifacts
+
+    base = json.loads(compile_artifacts({"spec_version": 1, "components": [
+        {"kind": "Straight", "params": {"length": 123}}]})["project.json"])
+    base["packing"] = {"private": "secret" * 350000}
+    base["components"][0]["design_metadata"] = {"physical_row": 3, "device_number": 2}
+    path = tmp_path / "base.json"
+    path.write_text(json.dumps(base))
+    with pytest.raises(ValueError, match="2 MB"):
+        cli.read_spec(path)
+    draft = json.loads((Path(__file__).resolve().parents[1] / "examples/connected_layout.json").read_text())
+
+    class Model:
+        model, host = "fake", "test.invalid"
+
+        def complete(self, messages, tools, max_tokens):
+            assert "secretsecret" not in json.dumps(messages)
+            i = len(messages) // 2
+            if i == 2:
+                row = json.loads(messages[-1]["content"])["items"][0]
+                assert row["metadata"]["physical_row"] == 3
+                assert row["params"] == {"length": 123}
+            name, args = [
+                ("find_reference_components", {"id": "A", "kind": "Straight", "parameters": ["length"]}),
+                ("record_reference_notes", {"notes": "Length is 123 um."}),
+                ("validate_spec", {"spec": draft}),
+                ("check_compiler_support", {"revision": 1}),
+                ("compile_spec", {"revision": 1})][i - 1]
+            return dict(role="assistant", tool_calls=[dict(id=str(i), type="function",
+                        function=dict(name=name, arguments=json.dumps(args)))])
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(cli, "Piris", Model)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda q: "y")
+    target = tmp_path / "out"
+    assert cli.main(["--reference", str(path), "--append-to", "A", "--prompt", "Add a bend and straight",
+                     "-o", str(target), "--verify"]) == 0
+    assert "Length is 123 um" in capsys.readouterr().out
+    mask = json.loads((target / "mask.project.json").read_text())
+    assert mask["components"][0] == base["components"][0]
+    assert mask["components"][2]["attachment"]["target_uid"] == mask["components"][1]["uid"]
+    assert mask["next_uid"] == base["next_uid"] + 2
+    assert mask["packing"] == base["packing"]
+    assert json.loads(path.read_text()) == base

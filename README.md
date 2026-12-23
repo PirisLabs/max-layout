@@ -932,7 +932,7 @@ python3 scripts/prompt_to_spec.py --prompt-file prompts/11-waveguide-bend.txt \
 
 ### Create a design from references
 
-Repeat `--reference` for each engineering `design.json`. Refer to the files
+Repeat `--reference` for each engineering `design.json` or native editor project (up to 16 MB per reference). Refer to the files
 as A, B, C and so on in command order. Use one or more examples to create a
 new design, borrowing just the parts you need.
 
@@ -956,6 +956,31 @@ Review the proposed `new-design/design.json` before saving. A label such as
 component. The match alone cannot establish intent or confirm a critical
 value. Unused reference components are expected. Replace `--json-only` with
 `--verify` to compile a supported design and check its editor project.
+
+### Add components to an existing native mask
+
+Use `--append-to` with the letter of the native project to preserve. For example,
+
+```bash
+python3 scripts/prompt_to_spec.py \
+    --reference a.json --reference b.json --reference mask.json \
+    --append-to C --prompt-file changes.txt --trace --verify -o revised-mask
+```
+
+Open **`revised-mask/mask.project.json`** for the combined mask. The compiler
+generates the remaining files for the additions alone. Placement uses absolute
+mask coordinates in micrometers. New attachments can reference other additions.
+Existing geometry stays intact. Review alignment, layer assignments and clearance
+in the editor. The append operation does not run design-rule checks or update
+existing fabrication fields. It requires a layout export and cannot be used
+with `--json-only`.
+
+Native references expose scalar component parameters, placements, and selected
+row and device metadata. Polygon arrays, nested settings and editor provenance
+remain local. Supply explicit dimensions or a parametric reference for geometry
+stored only as polygons. Native checks cover the project envelope and identity
+links. The engineering validator checks newly proposed components. Checkpoints
+include the original projects and are limited to 64 MB.
 
 For a two-design combination with warnings about omitted components, keep
 using `--combine`. Call the first input A

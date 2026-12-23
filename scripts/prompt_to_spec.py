@@ -69,6 +69,8 @@ def read_reply(prompt):
 
 
 TOOL_PURPOSE = {
+    "record_reference_notes": "Include comparison in the review",
+    "find_reference_components": "Look up component dimensions and placement",
     "list_references": "List reference designs",
     "get_reference_design": "Read a reference design or component index",
     "get_reference_component": "Read a reference component",
@@ -273,6 +275,7 @@ def checkpoint(session, parent):
     if session.devices is not None:
         data["devices"] = session.devices
         data["reference_mode"] = session.reference_mode
+        data["append_to"] = session.append_to
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if len(payload.encode()) > 64_000_000:
         raise ValueError("Checkpoint exceeds 64 MB")
@@ -283,7 +286,7 @@ def checkpoint(session, parent):
 
 
 def load_checkpoint(path):
-    # A trusted checkpoint may contain several independently bounded 2 MB designs.
+    # A trusted checkpoint may contain several independently bounded designs.
     if path.stat().st_size > 64_000_000:
         raise ValueError("Checkpoint exceeds 64 MB")
     with path.open(encoding="utf-8") as stream:
@@ -310,7 +313,8 @@ def main(argv=None):
     source.add_argument("--resume", type=Path, help="Resume a trusted local checkpoint with fresh checks")
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--reference", type=Path, action="append", metavar="DESIGN",
-                        help="Repeat for engineering JSON references A, B, C, ... in command order")
+                        help="Repeat for engineering or native project references A, B, C, ... in command order")
+    parser.add_argument("--append-to", metavar="LABEL", help="Retain this native mask and add the new layout in mask.project.json")
     inputs.add_argument("--combine", type=Path, nargs=2, metavar=("A", "B"),
                         help="Use two engineering design.json files as inputs A and B")
     inputs.add_argument("--edit", type=Path, help="Engineering design.json to revise")
@@ -331,7 +335,7 @@ def main(argv=None):
             raise StopAgent("Use an interactive terminal for review. No request sent.")
         recovery = load_checkpoint(args.resume) if args.resume else None
         if recovery:
-            if args.edit or args.combine or args.reference or (args.json_only and not recovery["json_only"]):
+            if args.edit or args.combine or args.reference or args.append_to or (args.json_only and not recovery["json_only"]):
                 raise ValueError("Resume uses the saved design and output mode")
             prompt, baseline, args.json_only = recovery["request"], recovery["baseline"], recovery["json_only"]
         else:
@@ -340,8 +344,14 @@ def main(argv=None):
         devices = recovery.get("devices") if recovery else None
         reference_mode = recovery.get("reference_mode", False) if recovery else bool(args.reference)
         if args.combine or args.reference:
-            devices = {reference_label(i): read_spec(path)
-                       for i, path in enumerate(args.reference or args.combine)}
+            devices = {}
+            for i, path in enumerate(args.reference or args.combine):
+                label_id = reference_label(i)
+                try:
+                    devices[label_id] = read_spec(path, limit_mb=16 if args.reference else 2)
+                except ValueError as exc:
+                    raise ValueError(f"Input {label_id}: {exc}") from exc
+        append_to = recovery.get("append_to") if recovery else args.append_to
         if isinstance(baseline, dict) and baseline.get("format") == "photonic-layout-native":
             raise ValueError("Use --edit with engineering design.json. Open project.json in Max Layout.")
         verify = None
@@ -362,7 +372,7 @@ def main(argv=None):
                   "and cancel exits without saving.", file=sys.stderr)
             try:
                 artifacts = session.run(prompt, baseline=baseline, recovery=recovery, devices=devices,
-                                        reference_mode=reference_mode)
+                                        reference_mode=reference_mode, append_to=append_to)
             except (StopAgent, KeyboardInterrupt, EOFError, OSError, ValueError) as exc:
                 if hasattr(session, "prompt") and str(exc) != "Cancelled":
                     try:
@@ -379,7 +389,10 @@ def main(argv=None):
         for name in artifacts:
             print("Saved", args.output_dir / name)
         print("Engineering specification for --edit", args.output_dir / "design.json")
-        if "project.json" in artifacts:
+        if "mask.project.json" in artifacts:
+            print("Open the combined mask in Max Layout", args.output_dir / "mask.project.json")
+            print("The remaining files cover additions only.")
+        elif "project.json" in artifacts:
             print("Open in Max Layout", args.output_dir / "project.json")
         if "design.py" in artifacts:
             print("Standalone build-only driver", args.output_dir / "design.py")

@@ -10,7 +10,7 @@ def save_artifacts(directory, artifacts, *, verify=None):
     directory = Path(directory)
     driver = {"design.json", "project.json", "design.py"}
     experiment = driver | {"workload.json", "experiment.ipynb"}
-    if set(artifacts) not in ({"design.json"}, driver, experiment, LAYOUT_FILES):
+    if set(artifacts) not in ({"design.json"}, driver, experiment, LAYOUT_FILES, LAYOUT_FILES | {"mask.project.json"}):
         raise ValueError("Unexpected output names")
     with TemporaryDirectory(dir=directory.parent) as temporary:
         for name, value in artifacts.items():
@@ -23,8 +23,11 @@ def save_artifacts(directory, artifacts, *, verify=None):
         # normal CLI headless. The independent editor round trip is optional.
         staged = Path(temporary)
         if "project.json" in artifacts:
-            from .project import validate_project
+            from .project import validate_project, validate_mask
             validate_project(json.loads((staged / "project.json").read_text(encoding="utf-8")))
+            if "mask.project.json" in artifacts:
+                mask = json.loads((staged / "mask.project.json").read_text(encoding="utf-8"))
+                validate_mask(mask)
             spec = json.loads((staged / "design.json").read_text(encoding="utf-8"))
             script = "design.py" if "simulation" in spec else "layout.py"
             if script not in artifacts:

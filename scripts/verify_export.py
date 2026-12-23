@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from validate_spec import read_spec
-from max_layout.compiler.project import validate_project
+from max_layout.compiler.project import validate_project, validate_mask
 from max_layout.spec_compiler import compile_artifacts
 from max_layout.spec_validation import unique_object
 
@@ -52,6 +52,11 @@ def verify(directory):
         raise ValueError(f"{name} differs from a fresh export of design.json")
     compile(source, name, "exec")
     check_editor(project)
+    mask_path = directory / "mask.project.json"
+    if mask_path.is_file():
+        mask = json.loads(mask_path.read_bytes(), object_pairs_hook=unique_object)
+        validate_mask(mask)
+        check_editor(mask)
     return dict(project="project.json", components=len(project["components"]), python=name)
 
 

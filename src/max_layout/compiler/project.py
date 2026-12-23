@@ -32,6 +32,12 @@ def validate_project(project):
                 raise ValueError(f"Native object {item['uid']} has invalid {field} {value}")
 
 
+def validate_mask(project):
+    """Allow editor provenance on imported masks while checking native IDs and links."""
+    check_numbers(project)
+    validate_project({k: v for k, v in project.items() if k not in ("description", "packing")})
+
+
 def project_payload(spec, design, components, settings=None):
     """Add editor-only metadata after building and checking the export."""
     components = deepcopy(components)
