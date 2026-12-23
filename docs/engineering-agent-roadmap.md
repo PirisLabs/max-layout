@@ -1,9 +1,9 @@
 # Max Layout engineering agent roadmap
 
-**Status** — Milestones A through C are implemented on branches 34–36
+**Status** — Milestones A through D are implemented on branches 34–41
 above `prompt-fsp/33-two-device-input`. Offline tests cover tool behavior
 and scripted sessions. Live model selection and answer quality remain
-unverified. Milestones D through G are planned. See the
+unverified. Milestones E through G are planned. See the
 [comparison CLI](../README.md#compare-projects-and-inspect-geometry).
 
 This plan extends the existing [compiler roadmap](generic-compiler-roadmap.md)
@@ -201,10 +201,24 @@ Each branch builds on the previous one under `prompt-fsp/`.
 | A · `34-agent-analysis-completion` | Add analytical completion, partial findings, CLI rendering and revised model instructions. | A comparison can finish without a design, interactive approval or output directory. Existing export gates still hold. |
 | B · `35-reference-comparison` | Implement matching, bulk distributions, placement checks and field-level differences across multiple inputs. | Reproduce the racetrack comparison and identify all 16 removed labels. Flag ambiguous matches. |
 | C · `36-geometry-inspection` | Add layer occupancy, polygon groups, bounding boxes and supported path measurements under worker limits. | Verify designated RF layers are empty in both examples. Distinguish unavailable geometry from empty geometry. |
-| D · `37-analysis-evidence` | Store evidence, validate numerical claims and render Markdown tables and optional reports. | Every engineering measurement can be traced to a source or calculation. |
-| E · `38-context-management` | Cache and paginate queries, summarize history, preserve evidence on resume and improve diagnostics. | Large-mask comparisons fit configured budgets on the evaluation set. Recovery reuses valid findings. |
-| F · `39-combined-workflows` | Carry findings through design adaptation, review and native mask export. | Compare A and B, adapt C, review changes and deliver both report and approved artifacts without losing original geometry. |
-| G · `40-analysis-evaluation` | Add regression fixtures, scripted tests and a scored live-model benchmark. | Publish per-category results, costs, failures and reproducible evaluation settings. |
+| D · `37–41` | Store evidence, validate numerical claims and render Markdown tables and optional reports. | Every engineering measurement can be traced to a source or calculation. |
+| E · `42-context-management` | Cache and paginate queries, summarize history, preserve evidence on resume and improve diagnostics. | Large-mask comparisons fit configured budgets on the evaluation set. Recovery reuses valid findings. |
+| F · `43-combined-workflows` | Carry findings through design adaptation, review and native mask export. | Compare A and B, adapt C, review changes and deliver both report and approved artifacts without losing original geometry. |
+| G · `44-analysis-evaluation` | Add regression fixtures, scripted tests and a scored live-model benchmark. | Publish per-category results, costs, failures and reproducible evaluation settings. |
+
+### Milestone D implementation
+
+| Branch under `prompt-fsp/` | Scope |
+|---|---|
+| `37-reference-inspection` | D1. Selected nested fields, titles, grouped counts and coverage roles |
+| `38-engineering-measurements` | D2. Geometric path integration, component footprints and active write fields |
+| `39-analysis-evidence` | D3. Evidence IDs, input fingerprints, deterministic tables and Markdown |
+| `40-answer-verification` | D4. Supported topic checks, omitted measurements and numerical prose repair |
+| `41-analysis-regression` | D5. Synthetic offline benchmark with expected measurement values |
+
+The verifier is scoped to recognized measurement topics. It does not certify
+arbitrary prose or recommendations. The [offline cases](../examples/analysis_benchmark.jsonl)
+are separate from the planned live benchmark.
 
 ### Proposed repository layout
 

@@ -1,0 +1,5 @@
+{"id":"comb","prompt":"Compare racetrack lengths and CPW lengths. Explain any other significant differences.","expected":["8 × 5,652.195664 µm","8 × 6,782.634796 µm","CPW length | Not applicable","Boolean operations marked label | 16","E-beam multipass objects | 18","bounds checked 16, bounds changed 0"]}
+{"id":"feedline","prompt":"How long is the optical feedline? Include its span.","expected":["2,062.755135 µm","2,000 µm"]}
+{"id":"labels","prompt":"Count labels and identify the mask titles.","expected":["Boolean operations marked label | 16","8 | component records","Mask Alpha","Mask Beta"]}
+{"id":"fields","prompt":"Compare E-beam coverage by role.","expected":["E-beam device | 16","E-beam global markers | 1","E-beam mask title | 1","manual_field_order changed 16"]}
+{"id":"columns","prompt":"Give racetrack lengths by column.","expected":["column 1 | 4 × 5,652.195664 µm","column 4 | 4 × 6,782.634796 µm"]}

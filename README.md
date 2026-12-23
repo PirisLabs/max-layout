@@ -967,11 +967,29 @@ areas including overlaps. Matching extents and counts do not prove shapes
 are identical. A failed build leaves occupancy unknown.
 
 Path queries support straight waveguides, tapers, racetracks, straight and
-tapered CPWs, symmetric CPW tapers and circular CPW bends. These tools report
+tapered CPWs, symmetric CPW tapers, circular CPW bends, Euler bends, S-bends
+and optical feedlines. Feedline results exclude grating couplers and distinguish
+the longitudinal span from the integrated centerline. These tools report
 geometric lengths in micrometers. Electrical length, optical delay and
-arbitrary polygon centerlines require additional information. Analytical
-answers are model interpretations and do not yet receive numerical citation
-checks. See the [engineering agent roadmap](docs/engineering-agent-roadmap.md).
+arbitrary polygon centerlines require additional information.
+
+Add `--report comparison.md` to save an analytical answer to a new Markdown
+file. Local calculations populate evidence tables. Source fingerprints identify
+the parsed input revisions, and evidence IDs identify session queries. Keep
+reports private when source designs are sensitive.
+
+The answer check recognizes English requests for supported path lengths,
+labels, mask titles, E-beam fields and design differences. It fills missing
+tables from the references, requests one revision for numerical prose when
+budget allows, and can withhold remaining unverified numerical lines. This
+is a conservative heuristic. It can also withhold correct numbers. Check
+qualitative statements, unsupported terminology and model recommendations
+independently. Only an analytical response produces a report.
+
+Run the synthetic regression cases with
+`python -m pytest -q tests/test_analysis_benchmark.py`. They exercise omitted
+measurements using a scripted model. See the
+[engineering agent roadmap](docs/engineering-agent-roadmap.md).
 
 ### Create a design from references
 
@@ -1019,7 +1037,8 @@ existing fabrication fields. It requires a layout export and cannot be used
 with `--json-only`.
 
 Native references expose scalar component parameters, placements, and selected
-row and device metadata. Polygon arrays, nested settings and editor provenance
+row and device metadata. Analysis tools can return selected packing values,
+explicit write fields, order, offsets and coverage links. Raw polygon arrays
 remain local. Supply explicit dimensions or a parametric reference for geometry
 stored only as polygons. Native checks cover the project envelope and identity
 links. The engineering validator checks newly proposed components. Checkpoints
