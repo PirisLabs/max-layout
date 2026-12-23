@@ -69,6 +69,8 @@ def read_reply(prompt):
 
 
 TOOL_PURPOSE = {
+    "measure_footprints": "Measure component bounds",
+    "measure_ebeam_fields": "Measure generated E-beam fields",
     "inspect_reference_metadata": "Read mask titles and packing",
     "inspect_component_fields": "Read selected nested settings",
     "compare_nested_fields": "Compare nested records",

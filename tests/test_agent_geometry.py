@@ -46,7 +46,7 @@ def test_paths_and_explicit_links():
                  {"kind": "Feedline"})
     assert g.measure_path_length("A", "CPW bend")["items"][0]["geometric_length_um"] == pytest.approx(250*math.pi)
     assert g.measure_path_length("A", "Symmetric CPW taper")["items"][0]["geometric_length_um"] == 1220
-    assert g.measure_path_length("A", "Feedline")["items"][0]["status"] == "unavailable"
+    assert g.measure_path_length("A", "Feedline")["items"][0]["status"] == "available"
     assert g.measure_path_length("A", "CPW")["total"] == 0
     spec = json.loads((Path(__file__).resolve().parents[1] / "examples/connected_layout.json").read_text())
     assert geometry(*spec["components"]).inspect_connections("A")["items"][0]["link"]["to"] == "guide.right"
@@ -93,3 +93,23 @@ def test_model_can_compare_then_finish_without_review():
     session = Session(Model())
     assert session.run("Compare layouts", devices=inputs, reference_mode=True) == {}
     assert session.analysis["status"] == "complete"
+
+
+def test_integrated_paths_and_footprint():
+    g = geometry({"kind": "Feedline", "params": {"input_straight_length": 550, "s_bend_length": 200,
+                  "post_coupling_straight_length": 400, "offset": 100, "output_straight_length": 550,
+                  "Lc": 100, "add_output_s_bend": True, "add_grating_couplers": False}},
+                 {"kind": "Euler bend", "params": {"radius": 200, "bend_angle_deg": -90, "euler_fraction": .5}},
+                 {"kind": "S-bend", "params": {"offset": -100, "length": 200}})
+    f = g.measure_path_length("A", "Feedline")["items"][0]
+    assert f["geometric_length_um"] == pytest.approx(2062.75513545)
+    assert f["longitudinal_span_um"] == 2000
+    assert g.measure_path_length("A", "S-bend")["items"][0]["geometric_length_um"] == pytest.approx(f["bend_each_um"])
+    assert g.measure_path_length("A", "Euler bend")["items"][0]["geometric_length_um"] == pytest.approx(150*math.pi)
+    assert g.measure_footprints("A", "Feedline")["items"][0]["bounds_um"][1][0] == pytest.approx(2000)
+
+
+def test_ebeam_fields_are_measured_from_geometry():
+    g = geometry({"kind": "E-beam multipass"})
+    data = g.measure_ebeam_fields("A", 1)
+    assert data["total"] > 0 and data["fields_um"][0][1][0] > data["fields_um"][0][0][0]

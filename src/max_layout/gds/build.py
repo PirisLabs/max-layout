@@ -2237,7 +2237,7 @@ def canonicalize_layers(components: list[dict[str, Any]]) -> None:
         _canonicalize_component_layers(component)
 
 
-def resolve_and_build(components: list[dict[str, Any]]) -> gdstk.Library:
+def resolve_and_build(components: list[dict[str, Any]], *, inspect_component=None) -> gdstk.Library:
     library = gdstk.Library(unit=1e-6, precision=1e-9)
     top = library.new_cell("TOP")
     by_uid = {int(c["uid"]): json.loads(json.dumps(c)) for c in components}
@@ -2279,6 +2279,8 @@ def resolve_and_build(components: list[dict[str, Any]]) -> gdstk.Library:
     # or child cells are created, so the exported GDS is always one flat cell.
     for uid in resolved_order:
         add_component_to_gds(by_uid[uid], top, library)
+        if inspect_component is not None:
+            inspect_component(by_uid[uid])
 
     try:
         layer_names = dict(LAYER_NAME_MAP)

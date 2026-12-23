@@ -6,7 +6,7 @@ import sys
 
 import gdstk
 
-from ..gds.build import library_bbox_and_center, resolve_and_build
+from ..gds.build import component_geometry_arrays, library_bbox_and_center, resolve_and_build
 from ..gds.export import generate_python_export
 from .layout import MAX_BYTES, MEMORY_BYTES
 
@@ -33,7 +33,20 @@ def layer_metrics(polygons):
 
 
 def build(components, folder, inspect=False):
-    library = resolve_and_build(components)
+    footprints = {}
+
+    def collect(component):
+        polygons, _ = component_geometry_arrays(component)
+        if not polygons:
+            return
+        boxes = [[points.min(axis=0).tolist(), points.max(axis=0).tolist()] for points, _, _ in polygons]
+        bounds = [[op(b[i][axis] for b in boxes) for axis in (0, 1)] for i, op in enumerate((min, max))]
+        data = {"bounds_um": bounds}
+        if component["kind"] == "E-beam multipass":
+            data["fields_um"] = boxes
+        footprints[component["uid"]] = data
+
+    library = resolve_and_build(components, inspect_component=collect if inspect else None)
     bounds, _ = library_bbox_and_center(library)
     grid = library.precision / library.unit
     if any(not math.isfinite(x) or abs(x / grid) >= 2**31 - 1 for pair in bounds for x in pair):
@@ -58,6 +71,7 @@ def build(components, folder, inspect=False):
                    unit_m=loaded.unit, precision_m=loaded.precision)
     if inspect:
         summary["groups"] = layer_metrics(polygons)
+        summary["footprints"] = footprints
     (folder / "geometry.json").write_text(json.dumps(summary, allow_nan=False))
 
 

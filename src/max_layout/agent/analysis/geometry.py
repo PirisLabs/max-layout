@@ -8,6 +8,7 @@ from ...constants import LAYER_NAME_MAP
 from ...geometry.landmarks import cpw_bend_landmarks
 from ...spec_validation import connection_budget
 from ..references import is_native
+from .measurements import curved_length
 from .comparison import KIND, LABEL, MULTI, PAGE, identity
 
 LAYERS = {"type": "array", "uniqueItems": True, "minItems": 1, "maxItems": 100,
@@ -15,14 +16,21 @@ LAYERS = {"type": "array", "uniqueItems": True, "minItems": 1, "maxItems": 100,
 
 
 def path_length(row):
+    try:
+        return _path_length(row)
+    except (ValueError, ArithmeticError, TypeError, KeyError) as error:
+        return dict(status="unavailable", reason=str(error)[:200])
+
+
+def _path_length(row):
     """Return geometric centerline length only for supported parameterizations."""
     kind = row["kind"]
     params = row["effective"]
     method = "declared"
     if kind in {"Straight", "CPW", "Tapered CPW", "Taper"}:
         keys = ["length"]
-    elif kind == "Euler racetrack":
-        keys = ["racetrack_length"]
+    elif kind in ("Euler racetrack", "S-bend", "Euler bend", "Feedline"):
+        return curved_length(row)
     elif kind == "Symmetric CPW taper":
         keys = ["end_straight_length", "taper_length", "middle_straight_length"]
         method = "two end straights + two tapers + middle straight"
@@ -71,6 +79,10 @@ class Geometry:
             {**MULTI, "layers": LAYERS}, MULTI)
         add(self.measure_path_length, "Geometric centerline lengths for an exact kind. No electrical or optical delay.",
             {**ref, "kind": KIND, **PAGE}, ["id", "kind"])
+        add(self.measure_footprints, "Per-component polygon bounds in layout coordinates, before GDS fracturing.",
+            {**ref, "kind": KIND, **PAGE}, ref)
+        add(self.measure_ebeam_fields, "World-coordinate bounds of active generated write fields by component index.",
+            {**ref, "index": {"type": "integer", "minimum": 1}, **PAGE}, ["id", "index"])
         add(self.inspect_connections, "List explicit attachments and connections, without inferring physical contact.",
             {**ref, **PAGE}, ref)
         add(self.inspect_polygon_groups, "List original Boolean groups with declared layer and polygon count.",
@@ -156,6 +168,24 @@ class Geometry:
         rows = list(self.comparison.select(id, kind).values())
         return dict(total=len(rows), items=[dict(**identity(r), **path_length(r))
                                            for r in rows[start-1:start-1+count]])
+
+    def measure_footprints(self, id, kind=None, start=1, count=20):
+        footprints = self.metrics(id)["footprints"]
+        rows = list(self.comparison.select(id, kind).values())
+        items = []
+        for row in rows[start-1:start-1+count]:
+            uid = row["uid"] or row["index"]
+            box = footprints.get(str(uid), {}).get("bounds_um")
+            items.append(dict(**identity(row), bounds_um=box))
+        return dict(total=len(rows), items=items)
+
+    def measure_ebeam_fields(self, id, index, start=1, count=20):
+        row = self.comparison.select(id, "E-beam multipass").get(index)
+        if not row:
+            raise ValueError("Select a one-based E-beam multipass component index")
+        data = self.metrics(id)["footprints"][str(row["uid"] or index)]
+        fields = data["fields_um"]
+        return dict(total=len(fields), bounds_um=data["bounds_um"], fields_um=fields[start-1:start-1+count])
 
     def inspect_connections(self, id, start=1, count=20):
         rows = [dict(index=i, source=c.get("uid", c.get("id")), link=c.get("attachment") or c.get("connect"))
