@@ -13,7 +13,7 @@ from max_layout.spec_compiler import compile_artifacts
 
 runner = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/tool_baseline.py"))
 DATA = runner["DATA"]
-CASES = [json.loads(line) for line in (DATA / "cases.jsonl").read_text().splitlines()]
+CASES = [json.loads(line) for line in (DATA / "cases-v2.jsonl").read_text().splitlines()]
 
 
 def test_frozen_suite():
@@ -27,13 +27,14 @@ def test_reference_replay(case):
     trace = StringIO()
     row = runner["score"](case, trajectory=trace)
     record = json.loads(trace.getvalue())
-    assert row["tool_count"] == 40
+    assert row["tool_count"] == (13 if "fixture" in case else 40)
     assert row["complete"] and not row["invalid"]
     assert not record["approved"]
     assert [e["name"] for e in record["events"]] == row["calls"]
-    if case["id"] in {"inspection-5", "comparison-5"} and not row["passed"]:
-        assert record["local_analysis"]["table"] == ""
-        pytest.xfail("Omission replay returns complete without a measurement table")
+    if "answer" in case:
+        assert record["local_analysis"]["table"]
+        assert row["local_correct"] and row["model_correct"] is None
+        assert not row["evidence_lookup"]
     assert row["passed"]
 
 
@@ -76,5 +77,116 @@ def test_review_alone_cannot_pass_combined_case(change):
     model.usage = []
     row = runner["score"](case, provider=model)
     assert row["complete"]
-    assert not row["correct"] and not row["passed"]
+    assert not row["model_correct"] and not row["passed"]
     assert row["cost_usd"] is None
+
+
+def test_resolved_design_equivalence():
+    _, spec = runner["inputs"](CASES[-1])
+    candidate = deepcopy(spec)
+    guide, bend = candidate["components"]
+    guide.update(id="guide", orientation_deg=0)
+    guide["params"]["layer"] = 1
+    bend["connect"]["to"] = "guide.right"
+    candidate["components"].reverse()
+    assert runner["resolved"](candidate) == runner["resolved"](spec)
+    guide["params"]["length"] += 1
+    assert runner["resolved"](candidate) != runner["resolved"](spec)
+    assert runner["note_matches"]("B = 400 µm, A = 200.0 um")
+    assert not runner["note_matches"]("B = 200 µm, A = 400 um")
+
+
+def mock_model(actions):
+    model = runner["Replay"](None, False)
+    model.actions = iter(enumerate(actions + [("final_answer", dict(
+        status="complete", title="Review", answer_markdown="See results."))]))
+    model.costs = []
+    model.usage = []
+    return model
+
+
+@pytest.mark.parametrize("value,passed", [(18, True), (19, False), (None, False)])
+def test_model_and_recovery_are_independent(monkeypatch, value, passed):
+    from max_layout.agent.analysis.reporting import Evidence
+    monkeypatch.setattr(Evidence, "table", lambda self, ids: "Different report format")
+    actions = [("list_references", {})]
+    if value is not None:
+        actions.append(("record_reference_notes", dict(notes=json.dumps({"B_ebeam_count": value}))))
+    row = runner["score"](CASES[3], mock_model(actions))
+    assert row["local_correct"] and row["evidence_lookup"]
+    assert row["model_correct"] is passed and row["passed"] is passed
+
+
+def test_clarification_reason():
+    model = mock_model([("request_clarification", dict(questions=["Which mask?"]))])
+    row = runner["score"](CASES[0], model)
+    assert "Which mask?" in row["stop_reason"] and not row["infrastructure_error"]
+
+
+def test_repeat_survives_connection_failure(monkeypatch, tmp_path):
+    import sys
+    from max_layout.agent.orchestrator import StopAgent
+    output = tmp_path / "summary.json"
+
+    class MockClient:
+        model, effort, costs, usage = "offline", "", [], []
+        attempts = 0
+
+        def complete(self, messages, tools, max_tokens):
+            self.attempts += 1
+            if self.attempts == 1:
+                raise StopAgent("Chat request failed (APIConnectionError)")
+            return mock_model([]).complete(messages, tools, max_tokens)
+
+        def close(self):
+            pass
+
+    monkeypatch.setitem(runner["main"].__globals__, "Piris", MockClient)
+    monkeypatch.setattr(sys, "argv", ["runner", "--live", "--repeat", "3", "--limit", "2",
+                                     "--output", str(output)])
+    runner["main"]()
+    report = json.loads(output.read_text())
+    assert len(report["results"]) == 6
+    assert report["results"][0]["infrastructure_error"]
+    first = report["by_case"]["inspection-1"]
+    assert first["attempts"] == 3 and first["infrastructure_errors"] == 1
+    assert first["pass_rate"] == 0 and first["local_passes"] == 2
+    assert report["by_case"]["inspection-2"]["attempts"] == 3
+
+
+@pytest.mark.parametrize("label,overhang,fraction", [("A", 25, .5), ("B", 43.38, .2201)])
+def test_comb_boundary_controls(tmp_path, label, overhang, fraction):
+    import gdstk
+    from max_layout.gds.build import resolve_and_build
+    mask = json.loads((DATA / "comb.json").read_text())[label]
+    additions = json.loads((DATA / "fabrication.json").read_text())[label]
+    merged = append_layout(mask, additions)
+    components = merged["components"][len(mask["components"]):]
+    assert len(components) == (5 if label == "A" else 2)
+    die = components[0]["params"]
+    x, y = die["width"]/2, die["height"]/2
+    boundary = gdstk.rectangle((-x, -y), (x, y))
+    path = tmp_path / "boundary.gds"
+    for item in components[1:]:
+        resolve_and_build([item]).write_gds(str(path))
+        polygons = gdstk.read_gds(path).top_level()[0].get_polygons()
+        outside = gdstk.boolean(polygons, boundary, "not")
+        assert sum(p.area() for p in outside)/sum(p.area() for p in polygons) == pytest.approx(fraction, abs=.0001)
+        assert max(max(abs(a)-x, abs(b)-y) for p in outside for a, b in p.points) == pytest.approx(overhang, abs=.001)
+
+
+@pytest.mark.parametrize("index", [4, 9])
+def test_original_short_prompt_needs_no_scoring_hints(index):
+    original = json.loads((DATA / "cases.jsonl").read_text().splitlines()[index])
+    case = dict(CASES[index], prompt=original["prompt"])
+    assert runner["score"](case)["local_correct"]
+
+
+def test_resolved_simulation_ports():
+    _, ring = runner["inputs"](CASES[19])
+    edited = deepcopy(ring)
+    edited["objects"].reverse()
+    assert runner["resolved"](edited) == runner["resolved"](ring)
+    edited["objects"][0]["port"], edited["objects"][1]["port"] = (
+        edited["objects"][1]["port"], edited["objects"][0]["port"])
+    assert runner["resolved"](edited) != runner["resolved"](ring)

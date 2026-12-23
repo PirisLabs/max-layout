@@ -26,8 +26,10 @@ def counts(values):
 def requested(prompt):
     text = prompt.casefold().replace("coplanar waveguide", "cpw").replace("feed line", "feedline")
     topics = []
-    if re.search(r"\blengths?\b|\blong\b|centerline|centreline|\bspan\b", text):
+    if re.search(r"\blengths?\b|\blong\b|centerline|centreline|\bspans?\b", text):
         topics.extend(name for name in FAMILIES if re.search(r"\b" + name + r"s?\b", text))
+    if "cpw" not in topics and re.search(r"\bcpws?\b", text):
+        topics.append("cpw")
     if re.search(r"\bdifferences?\b|\bchanges?\b|\bchanged\b|\bdiff\b", text):
         topics.append("differences")
     if re.search(r"\blabels?\b|\btitles?\b|\bmarkers?\b", text):
@@ -48,7 +50,8 @@ def lengths(label, name, rows, geometry):
         for key, metric in [("geometric_length_um", "centerline"), ("longitudinal_span_um", "axial span")]:
             values = [r[key] for r in results if key in r]
             if values:
-                yield Fact(label, kind + " " + metric, counts(values), results[0].get("method", "calculated"))
+                yield Fact(label, kind + " " + metric, counts(values), results[0].get("method", "calculated"),
+                           {name + "_" + key: sorted(values)})
         errors = Counter(r["reason"] for r in results if r["status"] == "unavailable")
         for reason, n in errors.items():
             yield Fact(label, kind + " length", f"{n} unresolved · {reason}", "unavailable")
@@ -58,7 +61,8 @@ def lengths(label, name, rows, geometry):
                 columns[row["placement"][0]].append(result["geometric_length_um"])
             if 1 < len(columns) <= 16:
                 for i, x in enumerate(sorted(columns), 1):
-                    yield Fact(label, f"{kind} column {i}", counts(columns[x]), "ordered by x")
+                    yield Fact(label, f"{kind} column {i}", counts(columns[x]), "ordered by x",
+                               {f"{name}_column_{i}_um": sorted(columns[x])})
     if not available and name != "cpw":
         yield Fact(label, name + " length", "No matching standalone records", "inventory")
     if name == "cpw":
@@ -72,7 +76,8 @@ def lengths(label, name, rows, geometry):
             yield Fact(label, "RF layer check", str(exc)[:250], "unavailable")
             return
         yield Fact(label, "RF layer polygon counts", ", ".join(
-            f"{r['layer']} = {r['polygon_count']}" for r in checked), "GDS readback")
+            f"{r['layer']} = {r['polygon_count']}" for r in checked), "GDS readback",
+                   {f"layer_{r['layer']}_polygons": r["polygon_count"] for r in checked})
         if not available:
             possible = any(r["polygon_count"] or r["explicit_primary_layer_records"] for r in checked)
             possible |= any("cpw" in r["kind"].casefold() or "electrode" in r["kind"].casefold()
@@ -81,7 +86,7 @@ def lengths(label, name, rows, geometry):
                 yield Fact(label, "CPW length", "No standalone CPW path. Check composite or RF geometry.", "unavailable")
             else:
                 yield Fact(label, "CPW length", "Not applicable. No CPW records or geometry on checked layers.",
-                           "inventory and GDS")
+                           "inventory and GDS", {"cpw_present": False})
 
 
 def labels(label, items):
@@ -93,12 +98,14 @@ def labels(label, items):
             if re.search(r"\blabel\b", op, re.I):
                 groups[op[:120]] += 1
         if item["kind"] == "Text / Number":
-            yield Fact(label, f"Text #{item.get('uid', item.get('id', '?'))}", str(params.get("text", ""))[:200], "declared")
+            yield Fact(label, f"Text #{item.get('uid', item.get('id', '?'))}", str(params.get("text", ""))[:200], "declared",
+                       {"title": str(params.get("text", ""))[:200]})
         if item["kind"] == "Chip outline" and "width" in params and "height" in params:
             yield Fact(label, "Chip outline", f"{params['width']} × {params['height']} µm", "declared")
-    yield Fact(label, "Boolean operations marked label", str(sum(groups.values())), "component records")
+    yield Fact(label, "Boolean operations marked label", str(sum(groups.values())), "component records",
+               {"label_count": sum(groups.values())})
     for op, n in groups.most_common(25):
-        yield Fact(label, op, str(n), "component records")
+        yield Fact(label, op, str(n), "component records", {op.replace(" ", "_"): n})
 
 
 def coverage(items):
@@ -130,7 +137,7 @@ def field_diff(base, label, devices, rows):
             stats[key + " changed"] += c["params"].get(key) != d["params"].get(key)
     for name, stats in totals.items():
         yield Fact(base + " → " + label, "E-beam " + name, ", ".join(f"{k} {v}" for k, v in stats.items()),
-                   "declared fields per object")
+                   "declared fields per object", {name + "_" + k.replace(" ", "_"): v for k, v in stats.items()})
 
 
 class AnswerCheck:
@@ -159,9 +166,11 @@ class AnswerCheck:
             if "ebeam" in self.topics or "differences" in self.topics:
                 roles = coverage(items)
                 if roles or "ebeam" in self.topics:
-                    facts.append(Fact(label, "E-beam multipass objects", str(len(roles)), "inventory"))
+                    facts.append(Fact(label, "E-beam multipass objects", str(len(roles)), "inventory",
+                                      {"ebeam_count": len(roles)}))
                     for name, n in Counter(roles.values()).items():
-                        facts.append(Fact(label, "E-beam " + name, str(n), "coverage objects"))
+                        facts.append(Fact(label, "E-beam " + name, str(n), "coverage objects",
+                                          {name.replace(" ", "_") + "_count": n}))
                     if label != base:
                         facts.extend(field_diff(base, label, devices, rows))
             if "differences" in self.topics and label != base:

@@ -1,6 +1,6 @@
 """Session-local evidence from local calculations. Tables never use model-supplied values."""
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import wraps
 import hashlib
 import json
@@ -12,6 +12,7 @@ class Fact:
     metric: str
     value: str
     source: str
+    data: dict = field(default_factory=dict, compare=False)
 
 
 def cell(value):

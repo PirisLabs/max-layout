@@ -1,0 +1,209 @@
+{
+  "A": {
+    "format": "photonic-layout-native",
+    "version": 1,
+    "components": [
+      {
+        "uid": 1,
+        "kind": "Chip outline",
+        "x": 0,
+        "y": 0,
+        "orientation_deg": 0,
+        "mirrored": false,
+        "attachment": null,
+        "params": {
+          "width": 14000,
+          "height": 11000,
+          "line_width": 10,
+          "layer": 100,
+          "datatype": 0,
+          "show_dimensions": 0
+        }
+      },
+      {
+        "uid": 2,
+        "kind": "Boolean geometry",
+        "x": 7000,
+        "y": 0,
+        "orientation_deg": 0,
+        "mirrored": false,
+        "attachment": null,
+        "params": {
+          "operation": "global marker",
+          "layer": 10,
+          "datatype": 0,
+          "polygons": [
+            [
+              [
+                -25,
+                -25
+              ],
+              [
+                25,
+                -25
+              ],
+              [
+                25,
+                25
+              ],
+              [
+                -25,
+                25
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "uid": 3,
+        "kind": "Boolean geometry",
+        "x": -7000,
+        "y": 0,
+        "orientation_deg": 0,
+        "mirrored": false,
+        "attachment": null,
+        "params": {
+          "operation": "global marker",
+          "layer": 10,
+          "datatype": 0,
+          "polygons": [
+            [
+              [
+                -25,
+                -25
+              ],
+              [
+                25,
+                -25
+              ],
+              [
+                25,
+                25
+              ],
+              [
+                -25,
+                25
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "uid": 4,
+        "kind": "Boolean geometry",
+        "x": 0,
+        "y": 5500,
+        "orientation_deg": 0,
+        "mirrored": false,
+        "attachment": null,
+        "params": {
+          "operation": "global marker",
+          "layer": 10,
+          "datatype": 0,
+          "polygons": [
+            [
+              [
+                -25,
+                -25
+              ],
+              [
+                25,
+                -25
+              ],
+              [
+                25,
+                25
+              ],
+              [
+                -25,
+                25
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "uid": 5,
+        "kind": "Boolean geometry",
+        "x": 0,
+        "y": -5500,
+        "orientation_deg": 0,
+        "mirrored": false,
+        "attachment": null,
+        "params": {
+          "operation": "global marker",
+          "layer": 10,
+          "datatype": 0,
+          "polygons": [
+            [
+              [
+                -25,
+                -25
+              ],
+              [
+                25,
+                -25
+              ],
+              [
+                25,
+                25
+              ],
+              [
+                -25,
+                25
+              ]
+            ]
+          ]
+        }
+      }
+    ],
+    "next_uid": 6,
+    "next_group_id": 1,
+    "next_array_id": 1,
+    "next_module_instance_id": 1,
+    "layer_map": {}
+  },
+  "B": {
+    "format": "photonic-layout-native",
+    "version": 1,
+    "components": [
+      {
+        "uid": 1,
+        "kind": "Chip outline",
+        "x": 0,
+        "y": 0,
+        "orientation_deg": 0,
+        "mirrored": false,
+        "attachment": null,
+        "params": {
+          "width": 15000,
+          "height": 13000,
+          "line_width": 10,
+          "layer": 100,
+          "datatype": 0,
+          "show_dimensions": 0
+        }
+      },
+      {
+        "uid": 2,
+        "kind": "Text / Number",
+        "x": 7459.994826,
+        "y": 0,
+        "orientation_deg": 90,
+        "mirrored": false,
+        "attachment": null,
+        "params": {
+          "text": "T",
+          "height": 242.575053,
+          "layer": 3,
+          "datatype": 0
+        }
+      }
+    ],
+    "next_uid": 3,
+    "next_group_id": 1,
+    "next_array_id": 1,
+    "next_module_instance_id": 1,
+    "layer_map": {}
+  }
+}
