@@ -1,0 +1,48 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Linear edge coupler",
+      "id": "a",
+      "params": {
+        "top_tip_width": 0.25,
+        "top_taper_length": 15
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "report": [
+    "transmission",
+    "reflection"
+  ],
+  "objects": [
+    {
+      "kind": "FDTD port",
+      "parent": "a",
+      "port": "waveguide_end",
+      "params": {
+        "order": 1
+      }
+    },
+    {
+      "kind": "FDTD port",
+      "parent": "a",
+      "port": "tip",
+      "params": {
+        "order": 2
+      }
+    }
+  ]
+}

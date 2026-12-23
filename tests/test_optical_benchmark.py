@@ -79,3 +79,62 @@ def test_report_requirements_follow_user_edits():
         assert not missing_reports(spec, [("request", prompt), ("answer", edit)])
     for text in ("Build a low reflection bend.", "Do not report reflection."):
         assert not missing_reports(spec, [("request", text)])
+
+
+def test_engineering_references_and_evidence():
+    from max_layout.agent.evidence import inspect
+    from max_layout.spec_validation import SpecValidator
+
+    suite = bench.optical_cases
+    validator = SpecValidator()
+    assert list(suite.FILES) == [f"{n:02}" for n in range(1, 51)]
+    for key in suite.FILES:
+        prompt, spec, quotes = suite.load_case(key)
+        if key in suite.STOPS:
+            assert spec is None
+            continue
+        assert not validator.issues(spec), key
+        assert not inspect(spec, prompt, [], None, quotes, validator)[1], key
+        assert bench.compile_payload(spec)["PORTS"], key
+
+
+def test_wrong_route_and_reversed_launch_fail():
+    for key in ("42", "36"):
+        _, spec, _ = bench.optical_cases.load_case(key)
+        changed = deepcopy(spec)
+        if key == "42":
+            changed["components"][1]["params"]["length"] += 1
+        else:
+            for obj in changed["objects"]:
+                obj["params"]["order"] = 3 - obj["params"]["order"]
+        assert bench.differences(changed, spec), key
+
+
+def test_expected_stop_requires_relevant_reason_and_correct_tool():
+    suite = bench.optical_cases
+    for key in suite.STOPS:
+        row = {}
+        bench.attempt(key, None, row)
+        assert row["status"] == "passed"
+        assert not suite.correct_stop(key, "Input needed: What material?")
+        assert not suite.correct_stop(key, "Chat request failed (503)")
+    assert not suite.correct_stop("43", "Input needed: Which crystal cut?")
+    assert not suite.correct_stop("44", "Model reported an unsupported request: fiber angle and offset")
+    assert not suite.correct_stop("47", "Input needed: What etch depth and film thickness?")
+    assert suite.correct_stop("48", "Input needed: Width must be positive. What width should I use?")
+
+
+def test_invalid_input_cannot_pass_by_reaching_review():
+    _, valid, quotes = bench.optical_cases.load_case("01")
+    model = bench.Replay(bench.validate(valid, quotes), *bench.finish(1))
+    row = {}
+    bench.attempt("48", model, row)
+    assert row["status"] == "mismatch"
+
+
+def test_rotated_and_gaussian_builds():
+    for key in ("16", "17"):
+        row = {}
+        bench.attempt(key, None, row)
+        assert row["status"] == "passed"
+        assert row["stage"] == "offline_driver"

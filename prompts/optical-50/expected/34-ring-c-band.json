@@ -1,0 +1,56 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Ring + feedline",
+      "id": "a",
+      "params": {
+        "add_grating_couplers": false,
+        "ring_radius": 120,
+        "coupling_gap": 0.45,
+        "ring_width": 1.2,
+        "wg_width": 1.2
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.548,
+    "wavelength_stop_um": 1.552,
+    "frequency_points": 4001
+  },
+  "objects": [
+    {
+      "kind": "FDTD port",
+      "parent": "a",
+      "port": "left_gc_point",
+      "params": {
+        "order": 1
+      }
+    },
+    {
+      "kind": "FDTD port",
+      "parent": "a",
+      "port": "right_gc_point",
+      "params": {
+        "order": 2
+      }
+    }
+  ],
+  "ring_model": {
+    "group_index": 2.19,
+    "loss_db_cm": 0.8,
+    "resonance_nm": 1550
+  },
+  "report": [
+    "estimated_loaded_q",
+    "estimated_fsr_nm"
+  ]
+}

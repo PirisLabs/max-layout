@@ -1,0 +1,35 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Straight",
+      "id": "a",
+      "params": {
+        "length": 40,
+        "width": 1.4
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": {
+    "preset": "TFLN on SiO2",
+    "ln_thickness_um": 0.6,
+    "etch_depth_um": 0.3,
+    "box_thickness_um": 4
+  },
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "report": [
+    "transmission",
+    "reflection"
+  ]
+}

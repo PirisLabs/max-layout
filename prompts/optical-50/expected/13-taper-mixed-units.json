@@ -1,0 +1,31 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Taper",
+      "id": "a",
+      "params": {
+        "length": 20,
+        "width_start": 0.75,
+        "width_end": 1.25
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.26,
+    "wavelength_stop_um": 1.36,
+    "frequency_points": 101
+  },
+  "report": [
+    "transmission",
+    "reflection"
+  ]
+}

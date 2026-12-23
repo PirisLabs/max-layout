@@ -1,6 +1,43 @@
 # Optical engineering prompts
 
-Draft inputs only. Cases 01–42 request designs, 43–46 require clarification and 47–50 contain invalid parameters. Compiler support and expected outputs still need verification.
+Cases 01–42 have compiler-tested reference designs in [expected](expected/).
+These encode the dimensions, stack, wavelength samples, ports and requested
+metrics. They are benchmark assumptions pending independent engineering review.
+The endpoint receives the prompt and the normal agent tools. Reference JSON
+and scripted responses stay local.
+
+## Run from the optical worktree
+
+```sh
+uv run --no-project --with openai --with jsonschema --with numpy \
+  --with gdstk --with PySide6 --with matplotlib --with pytest \
+  python scripts/benchmark_optical.py --suite optical-50 --scripted \
+  --repeat 1 --output /tmp/optical-03-scripted.jsonl
+```
+
+Use `--live` in place of `--scripted` for billable endpoint calls. Always
+choose a fresh output filename. Add `--case 16 --case 17` to select a subset.
+Each JSONL row records the prompt filename, draft, status, stage, reason,
+model calls and tool names. A failed attempt leaves the remaining cases runnable.
+The process exits with status 1 if any attempt fails.
+
+## Interpreting results
+
+- 01–42 must reach review and match the resolved reference payload and report
+  selection. The benchmark checks a temporary editor round trip and freshly
+  compiled driver, then builds with a recording stub. It checks polygon coordinates,
+  PML boundaries, source, port and monitor locations and wavelength sampling.
+  Cases 30–32 request bus inspection without a numerical report. Cases 33–34
+  use a calibrated ring model. No case runs a physical solve.
+- 43–46 must ask about the specific missing or ambiguous quantities.
+- 47–50 must identify the invalid input and stop or request a correction.
+  Reaching review fails these cases. Stop scoring uses patterns in
+  `scripts/optical_cases.py`. Review the recorded reason for unusual wording.
+- The original five-case suite remains the default. Its synthetic solve
+  checks are separate. Scripted scores validate the harness and do not
+  measure live model accuracy or prove that Lumerical can open the project.
+
+## Prompt text
 
 ### 01-straight-reference.txt
 

@@ -13,7 +13,7 @@ class FDTD(Stub):
 
     def __getattr__(self, key):
         if key in {"addfdtd", "addlayerbuilder", "addrect", "addmesh", "addport",
-                   "addprofile", "addpower", "addstructuregroup"}:
+                   "addprofile", "addgaussian", "addpower", "addstructuregroup"}:
             def create():
                 self.current = {}
                 self.scene.setdefault(key[3:], []).append(self.current)

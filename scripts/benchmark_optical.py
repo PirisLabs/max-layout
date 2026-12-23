@@ -21,13 +21,14 @@ from max_layout.spec_compiler import compile_payload
 from test_agent_evaluation import Replay, validate, finish
 from test_optical_pipeline import DEVICES, case, verify_offline_driver
 from verify_export import verify
+import optical_cases
 
 
 def differences(spec, reference):
     wrong = []
-    if len(spec["components"]) != 1 or spec["components"][0]["kind"] != reference["components"][0]["kind"]:
+    if Counter(c["kind"] for c in spec["components"]) != Counter(c["kind"] for c in reference["components"]):
         return ["component"]
-    if sorted(spec.get("report", [])) != sorted(reference["report"]):
+    if sorted(spec.get("report", [])) != sorted(reference.get("report", [])):
         wrong.append("report")
     if spec.get("simulation", {}).get("domain") != "optical":
         return wrong + ["simulation"]
@@ -41,9 +42,14 @@ def differences(spec, reference):
 
 
 def attempt(device, model, row):
-    prompt, reference, quotes = case(device)
+    extended = device in optical_cases.FILES
+    prompt, reference, quotes = optical_cases.load_case(device) if extended else case(device)
+    if extended:
+        row["filename"] = optical_cases.FILES[device].name
+        row["expected"] = "build" if reference else ("clarify" if int(device) < 47 else "reject")
     if model is None:
-        model = Replay(validate(reference, quotes), *finish(1))
+        model = (Replay(validate(reference, quotes), *finish(1)) if reference
+                 else Replay(optical_cases.scripted_stop(device)))
     proposal = {}
 
     def review(info):
@@ -62,6 +68,8 @@ def attempt(device, model, row):
                 status = "infrastructure_error"
             elif reason.startswith("Input needed:"):
                 status = "clarification"
+            if reference is None and optical_cases.correct_stop(device, reason):
+                status = "passed"
             row.update(status=status, reason=reason)
             return
     else:
@@ -70,6 +78,9 @@ def attempt(device, model, row):
         row.update(calls=session.calls, tools=session.trace, draft=session.design.spec)
 
     row["stage"] = "intent"
+    if reference is None:
+        row.update(status="mismatch", reason="Reached review despite missing or invalid input")
+        return
     wrong = differences(proposal, reference)
     if wrong:
         row.update(status="mismatch", reason=", ".join(wrong))
@@ -83,6 +94,10 @@ def attempt(device, model, row):
         out = Path(tmp) / device
         save_artifacts(out, {**artifacts, "design.json": json.dumps(proposal)}, verify=verify)
         row["stage"] = "offline_driver"
+        if extended:
+            optical_cases.inspect_build(out, reference, compile_payload(reference))
+            row.update(status="passed", reason="Verified editor round trip and inspection scene")
+            return
         verify_offline_driver(out, proposal, compile_payload(reference))
     row.update(status="passed", reason="Verified both recorded scenes and synthetic reports")
 
@@ -93,12 +108,18 @@ def main():
     mode.add_argument("--live", action="store_true", help="Use the configured billable Piris endpoint")
     mode.add_argument("--scripted", action="store_true", help="Replay local fixtures")
     parser.add_argument("--repeat", type=int, default=3)
-    parser.add_argument("--case", choices=DEVICES, action="append")
+    parser.add_argument("--suite", choices=["baseline", "optical-50"], default="baseline")
+    parser.add_argument("--case", action="append", help="Baseline name or two-digit optical-50 number")
     parser.add_argument("--output", required=True, type=Path, help="New JSON Lines file")
     args = parser.parse_args()
     if not __debug__ or args.repeat < 1:
         parser.error("Use Python without optimization and a positive repeat count")
-    devices = list(dict.fromkeys(args.case or DEVICES))
+    available = optical_cases.FILES if args.suite == "optical-50" else DEVICES
+    if args.suite == "optical-50" and set(available) != {f"{n:02}" for n in range(1, 51)}:
+        parser.error("Incomplete optical-50 prompt set")
+    devices = list(dict.fromkeys(args.case or available))
+    if set(devices) - set(available):
+        parser.error("Unknown case for " + args.suite)
     counts = {device: Counter() for device in devices}
     with (closing(Piris()) if args.live else nullcontext()) as model, args.output.open("x") as log:
         for index in range(1, args.repeat + 1):
@@ -115,6 +136,7 @@ def main():
                 print(index, device, row["status"], row["stage"], flush=True)
     for device, results in counts.items():
         print(f"{device}: {results['passed']}/{args.repeat} passed {dict(results)}")
+    print(f"Total: {sum(c['passed'] for c in counts.values())}/{len(devices) * args.repeat} passed")
     return int(any(c["passed"] != args.repeat for c in counts.values()))
 
 

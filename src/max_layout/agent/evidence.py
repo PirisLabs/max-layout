@@ -168,7 +168,7 @@ UNCERTAIN = re.compile(
 ROLE = {
     "tfln_crystal_cut": r"\b[xyz][ -]?cut\b|\bcut\s*[:=]?\s*[xyz]\b",
     "propagation_direction": r"(?<!\w)[+-][xyz]\b|\b[xyz][ -]propagat\w*|\bpropagat\w*\s+(?:along\s+)?[xyz]\b",
-    "angle_theta": rf"\b(?:fiber|fibre|tilt\w*|beam|excitation|angle_theta)\b[^,;.\d]{{0,32}}{NUMBER}\s*(?:°|deg(?:rees?)?)",
+    "angle_theta": rf"\b(?:fiber|fibre|tilt\w*|beam|excitation|angle_theta)\b[^,;.\d]{{0,32}}{NUMBER}\s*(?:°|deg(?:rees?)?)|{NUMBER}\s*(?:°|deg(?:rees?)?)\s+(?:fiber\s+)?tilt\b",
     "fiber_offset": rf"\b(?:offset|shift\w*)\b[^,;.\d+-]{{0,20}}{NUMBER}\s*(?:{LENGTH})\b|{NUMBER}\s*(?:{LENGTH})\s+(?:fiber\s+)?offset\b",
     "group_index": rf"\bgroup[ -]index\b[^,;.\d]{{0,20}}{NUMBER}|\bn_?g\b[^,;.\d]{{0,8}}{NUMBER}",
     "loss_db_cm": rf"{NUMBER}\s*db\s*/\s*cm\b",
@@ -178,6 +178,7 @@ ROLE = {
 
 
 def uncertainty(key, actual, unit, messages, label, sentence):
+    sentence = sentence.replace("−", "-")
     pattern = ROLE.get(key)
     # Scope qualifiers to the relevant clause, e.g. "Maybe X-cut, propagation +Y".
     clauses = []

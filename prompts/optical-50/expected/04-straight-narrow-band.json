@@ -1,0 +1,29 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Straight",
+      "id": "a",
+      "params": {
+        "length": 80,
+        "width": 1.2
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.308,
+    "wavelength_stop_um": 1.312,
+    "frequency_points": 81
+  },
+  "report": [
+    "transmission"
+  ]
+}

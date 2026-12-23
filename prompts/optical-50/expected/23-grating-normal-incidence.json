@@ -1,0 +1,40 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Grating coupler",
+      "id": "a",
+      "params": {
+        "N": 20,
+        "pitch": 0.8,
+        "fill_factor": 0.5,
+        "angle_theta": 0,
+        "fiber_offset": 0
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": {
+    "preset": "TFLN on SiO2",
+    "ln_thickness_um": 0.6,
+    "etch_depth_um": 0.3,
+    "box_thickness_um": 4
+  },
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "report": [
+    "coupling_efficiency_db",
+    "bandwidth_1db",
+    "bandwidth_3db",
+    "fiber_mode_reflection"
+  ]
+}

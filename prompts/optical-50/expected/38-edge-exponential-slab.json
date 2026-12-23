@@ -1,0 +1,49 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Exponential edge coupler",
+      "id": "a",
+      "params": {
+        "slab_start_width": 0.6,
+        "slab_end_width": 4.5,
+        "top_tip_width": 0.22
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "report": [
+    "transmission",
+    "reflection"
+  ],
+  "objects": [
+    {
+      "kind": "FDTD port",
+      "parent": "a",
+      "port": "tip",
+      "params": {
+        "order": 1
+      }
+    },
+    {
+      "kind": "FDTD port",
+      "parent": "a",
+      "port": "waveguide_end",
+      "params": {
+        "order": 2
+      }
+    }
+  ]
+}

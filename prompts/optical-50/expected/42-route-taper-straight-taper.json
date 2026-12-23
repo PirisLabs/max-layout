@@ -1,0 +1,56 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Taper",
+      "id": "a",
+      "params": {
+        "length": 15,
+        "width_start": 1,
+        "width_end": 2
+      }
+    },
+    {
+      "id": "b",
+      "kind": "Straight",
+      "params": {
+        "length": 10,
+        "width": 2
+      },
+      "connect": {
+        "port": "left",
+        "to": "a.right"
+      }
+    },
+    {
+      "id": "c",
+      "kind": "Taper",
+      "params": {
+        "length": 15,
+        "width_start": 2,
+        "width_end": 1
+      },
+      "connect": {
+        "port": "left",
+        "to": "b.right"
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.26,
+    "wavelength_stop_um": 1.36,
+    "frequency_points": 101
+  },
+  "report": [
+    "transmission",
+    "reflection"
+  ]
+}

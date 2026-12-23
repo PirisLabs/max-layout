@@ -1,0 +1,32 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "Euler bend",
+      "id": "a",
+      "params": {
+        "radius": 200,
+        "width": 1.2,
+        "euler_fraction": 1,
+        "bend_angle_deg": 90
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.26,
+    "wavelength_stop_um": 1.36,
+    "frequency_points": 101
+  },
+  "report": [
+    "transmission",
+    "reflection"
+  ]
+}

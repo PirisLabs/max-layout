@@ -1,0 +1,34 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "GC-SOI",
+      "id": "a",
+      "params": {
+        "h_total": 0.22,
+        "etch_depth": 0.1,
+        "pitch": 0.6713,
+        "duty_cycle": 0.3992,
+        "angle_theta": 8,
+        "fiber_offset": 4
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a"
+  },
+  "stack": "SOI grating coupler (Ansys)",
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "report": [
+    "coupling_efficiency_db",
+    "bandwidth_1db",
+    "bandwidth_3db",
+    "fiber_mode_reflection"
+  ]
+}

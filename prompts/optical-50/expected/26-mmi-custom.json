@@ -1,0 +1,37 @@
+{
+  "spec_version": 1,
+  "units": "um",
+  "components": [
+    {
+      "kind": "1x2 MMI",
+      "id": "a",
+      "params": {
+        "add_grating_couplers": false,
+        "mmi_width": 6,
+        "mmi_length": 29,
+        "port_sep": 3.25,
+        "wg_width": 1.2,
+        "input_taper_length": 10,
+        "output_taper_length": 10,
+        "taper_width": 2.7
+      }
+    }
+  ],
+  "simulation": {
+    "domain": "optical",
+    "target": "a",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  },
+  "stack": "TFLN MMI (3 um SiO2)",
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "report": [
+    "output_1_over_input",
+    "output_2_over_input",
+    "total_output_over_input"
+  ]
+}
