@@ -1,18 +1,18 @@
 # Max Layout engineering agent roadmap
 
 **Resume here.** Branch 43 on `prompt-fsp/43-tool-baseline` has a
-[version 3 runner](../benchmarks/43/README.md) at `ae44576`. All 90 scripted
-controls passed. The full suite had 720 passes and four skips. A focused
-rerun including three additional tests passed 84 checks. Both packages were
-rebuilt and verified.
+[version 3 runner](../benchmarks/43/README.md) at `cda3e7b`. All 90 scripted
+controls passed. The full suite had 731 passes and four skips. The focused
+run included two additional tests and passed all 118 checks. Both packages
+were rebuilt and verified.
 
-The original single live pass at `8d768b4` scored 19/30 with GLM-5.3 at high
-effort. Offline replay retained all 19 passes and recovered six more.
-Three cases missed strict completion (CPW clarification, ring cost limit,
-missing comparison notes). Two need fresh decisions (missing E-beam response
-and a changed baseline validation result). The revised instructions and
-provider telemetry still need an authorized live run. Keep private trajectories
-and detailed replay results outside Git.
+The latest GLM-5.3 high-effort live run at `5ec2dfb` passed 27/30. Replaying
+those responses after the fixes retained all 27 and accepted the explicitly
+named default ring ports, giving 28 strict passes. The CPW clarification
+was appropriate but did not deliver a design. The E-beam tool now provides
+a bulk summary and needs a fresh model decision. Use `--case comparison-2
+--case generation-4 --case generation-5` for a targeted live check with an
+authorized budget. Keep trajectories and detailed replays outside Git.
 Branch 44, independent GDS export verification, is next.
 Check Git status, branch tips and benchmark results before starting.
 Update this paragraph after each branch with the completed commit, test
