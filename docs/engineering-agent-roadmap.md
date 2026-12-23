@@ -1,18 +1,24 @@
 # Max Layout engineering agent roadmap
 
 **Resume here.** Branch 43 on `prompt-fsp/43-tool-baseline` has a
-[version 2 baseline](../benchmarks/43/README.md) at runner revision
-`c0ec19e`. All 30 scripted controls passed three times, including the original
-CPW inventory and feedline span regressions. The full suite had 686 passes
-and four skips. The focused rerun passed 55 checks including three added
-regressions. Both application packages were rebuilt and verified.
-Live model accuracy remains unmeasured pending an authorized budget.
+[version 3 runner](../benchmarks/43/README.md) at `ae44576`. All 90 scripted
+controls passed. The full suite had 720 passes and four skips. A focused
+rerun including three additional tests passed 84 checks. Both packages were
+rebuilt and verified.
+
+The original single live pass at `8d768b4` scored 19/30 with GLM-5.3 at high
+effort. Offline replay retained all 19 passes and recovered six more.
+Three cases missed strict completion (CPW clarification, ring cost limit,
+missing comparison notes). Two need fresh decisions (missing E-beam response
+and a changed baseline validation result). The revised instructions and
+provider telemetry still need an authorized live run. Keep private trajectories
+and detailed replay results outside Git.
 Branch 44, independent GDS export verification, is next.
 Check Git status, branch tips and benchmark results before starting.
 Update this paragraph after each branch with the completed commit, test
 results, blockers and next step.
 [Branch plan and acceptance checks](#branch-plan-after-d6) supersedes earlier
-branch numbering. Live model quality remains unverified. See the
+branch numbering. See the
 [comparison CLI](../README.md#compare-projects-and-inspect-geometry).
 
 This plan extends the existing [compiler roadmap](generic-compiler-roadmap.md)
@@ -284,7 +290,7 @@ and preservation tests separate from model scoring. Record model, effort,
 revision, prompts, reference fingerprints, tool definitions, arguments,
 invalid and repeated calls, usage, latency, cost, correctness and completion.
 Repeat at branches 45, 46, 47, 48, 49 and 50 under comparable settings.
-Compare case-level outcomes with the [branch 43 controls](../benchmarks/43/scripted-v2.json).
+Compare case-level outcomes using the [branch 43 evaluation procedure](../benchmarks/43/README.md).
 Keep scripted recovery scores separate from live model accuracy.
 For live evaluation score structured model answers before local repair,
 record evidence lookups and compare resolved designs. Report pass rates
