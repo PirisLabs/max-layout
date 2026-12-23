@@ -7,6 +7,7 @@ from ..constants import DEFAULT_COMPONENT_VALUES
 from ..simulation_settings import resolve_stack
 from .analysis.comparison import Comparison
 from .analysis.geometry import Geometry
+from .analysis.reporting import Evidence
 from .analysis.inspection import Inspection
 from .evidence import inspect, simulation_scope
 from .orchestrator import Limits, Orchestrator, StopAgent
@@ -69,6 +70,7 @@ class Session(Orchestrator):
         self.answers = []
         self.artifacts = {}
         self.analysis = None
+        self.evidence = Evidence(self.registry, {})
         self.reference_notes = ""
         add = self.registry.register
         add(self.final_answer, "Finish an analytical question without approval, writes or compilation.",
@@ -159,10 +161,13 @@ connections to them. Ask about any required placements or settings that cannot b
 
             refs.register(self.registry)
             comparison = Comparison(devices, self.design.validator)
-            comparison.register(self.registry)
-            Geometry(comparison).register(self.registry)
-            Inspection(comparison).register(self.registry)
+            self.evidence = Evidence(self.registry, devices)
+            comparison.register(self.evidence)
+            Geometry(comparison).register(self.evidence)
+            Inspection(comparison).register(self.evidence)
             goal += """
+Local analysis tools return evidence_id. Use these IDs in final_answer. Python renders
+measurement tables directly. Explain findings in words and avoid repeating table numbers.
 Use inspect_reference_metadata for chip titles, group_components for per-record counts,
 inspect_ebeam_coverage and compare_nested_fields for field comparisons. Never conflate title
 or global marker coverage with device write fields. Count records separately for each project.
@@ -204,8 +209,10 @@ inherited parameters. Ask for explicit critical values when sources conflict."""
 
     def final_answer(self, status, title, answer_markdown, limitations=None, evidence_ids=None):
         """Only the separate human review path can publish a design."""
+        selected = self.evidence.select(evidence_ids)
         self.analysis = dict(status=status, title=title, answer_markdown=answer_markdown,
-                             limitations=limitations or [], evidence_ids=evidence_ids or [])
+                             limitations=limitations or [], evidence_ids=selected,
+                             table=self.evidence.table(selected))
         self.finished = True
         return {"status": status, "artifacts": []}
 

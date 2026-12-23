@@ -352,6 +352,7 @@ def main(argv=None):
     parser.add_argument("--json-only", action="store_true", help="Allow schema-valid designs outside compiler scope")
     parser.add_argument("--verify", action="store_true",
                         help="Recompile and check that Max Layout can open, save and reopen before publishing")
+    parser.add_argument("--report", type=Path, help="Save an analytical Markdown report to a new file")
     parser.add_argument("--trace", action="store_true", help="Show live model requests, tool calls and validation feedback")
     for key in vars(Limits()):
         parser.add_argument("--max-" + key.replace("_", "-"), type=positive)
@@ -360,6 +361,8 @@ def main(argv=None):
     try:
         if args.output_dir and (args.output_dir.exists() or args.output_dir.is_symlink() or not args.output_dir.parent.is_dir()):
             raise ValueError("Select a new output directory under an existing parent")
+        if args.report and (args.report.exists() or args.report.is_symlink() or not args.report.parent.is_dir()):
+            raise ValueError("Choose a new report path under an existing directory")
         interactive = sys.stdin.isatty()
         recovery = load_checkpoint(args.resume) if args.resume else None
         if recovery:
@@ -421,10 +424,18 @@ def main(argv=None):
         if session.analysis:
             result = session.analysis
             print(f"\n{display(result['title'])} ({result['status']})")
+            if result["table"]:
+                for line in result["table"].splitlines():
+                    print(display(line))
+                print("\nModel interpretation")
             for line in result["answer_markdown"].splitlines():
                 print(display(line))
             for limitation in result["limitations"]:
                 print("Limitation —", display(limitation))
+            if args.report:
+                with args.report.open("x", encoding="utf-8") as stream:
+                    stream.write(session.evidence.report(result))
+                print("Saved report", args.report)
             print("Analysis only. No design files created or verified.")
             return 0
         save(args.output_dir, artifacts, verify=verify)
