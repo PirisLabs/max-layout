@@ -3,7 +3,7 @@ import math
 import re
 
 from ..constants import DEFAULT_COMPONENT_VALUES
-from ..simulation_settings import resolve_stack
+from ..simulation_settings import REPORTS, resolve_stack
 
 GRATINGS = {"Grating coupler", "GC-SOI"}
 NUMBER = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?"
@@ -239,6 +239,57 @@ def missing_simulation(messages):
     return None
 
 
+# Only direct requests create obligations. Device descriptions and words
+# such as "low reflection" are not report instructions.
+_REPORT_TERMS = {
+    "transmission": ("transmission",),
+    "reflection": ("reflection",),
+    "coupling efficiency in db": ("coupling_efficiency_db",),
+    "fiber mode reflection": ("fiber_mode_reflection",),
+    "1 db bandwidth": ("bandwidth_1db",),
+    "3 db bandwidth": ("bandwidth_3db",),
+    "1 db and 3 db bandwidths": ("bandwidth_1db", "bandwidth_3db"),
+    "both output powers": ("output_1_over_input", "output_2_over_input"),
+    "total relative to input": ("total_output_over_input",),
+}
+_METRIC = "(?:" + "|".join(map(re.escape, _REPORT_TERMS)) + ")"
+_REPORT_REQUEST = re.compile(
+    rf"\b(?P<exclude>do not\s+|don't\s+|never\s+)?"
+    rf"(?P<verb>report|measure|include|request|omit|remove|exclude|skip|drop)\s+"
+    rf"(?P<only>only\s+)?(?:the\s+)?(?P<metrics>{_METRIC}\b"
+    rf"(?:(?:\s*,\s*(?:and\s+)?|\s+(?:and|&)\s+){_METRIC}\b)*)", re.I)
+
+
+def missing_reports(spec, messages):
+    simulation = spec.get("simulation", {})
+    if simulation.get("domain") != "optical" or "ring_model" in spec:
+        return []
+    kind = next((item["kind"] for item in spec["components"]
+                 if item["id"] == simulation.get("target")), None)
+    supported = set(REPORTS.get(kind, ()))
+    requested = set()
+    for _, text in messages:
+        if LAYOUT_ONLY.search(text) or re.search(r"\b(?:no reports?|omit all reports)\b", text, re.I):
+            requested.clear()
+            continue
+        text = " ".join(text.lower().replace("fiber-mode", "fiber mode").replace("’", "'").split())
+        for match in _REPORT_REQUEST.finditer(text):
+            metrics = {key for term in re.findall(_METRIC, match["metrics"])
+                       for key in _REPORT_TERMS[term]}
+            if match["exclude"] or match["verb"] in {"omit", "remove", "exclude", "skip", "drop"}:
+                requested -= metrics
+            else:
+                if match["only"] or text[match.end():].lstrip().startswith("only"):
+                    requested.clear()
+                requested.update(metrics)
+    missing = sorted((requested & supported) - set(spec.get("report", [])))
+    if not missing:
+        return []
+    return [dict(path="report", code="missing_report",
+                 message="Add the explicitly requested metrics to report: " + ", ".join(missing)
+                         + ". Preserve other requested fields and validate the revised spec.")]
+
+
 def inspect(spec, prompt, answers, baseline, quotes, validator):
     messages = [("request", prompt)] + [
         (f"answer {i}", a.get("answer", a.get("requested_edit", "")))
@@ -249,6 +300,7 @@ def inspect(spec, prompt, answers, baseline, quotes, validator):
         warning = missing_simulation(messages)
         if warning:
             warnings.append(warning)
+    issues.extend(missing_reports(spec, messages))
     required = requirements(spec, validator)
     effective = list(fields(spec))
     supplied = {path for path, _, implicit in effective if not implicit}
