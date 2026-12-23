@@ -1,0 +1,1 @@
+Build an MMI + Reference without gratings. Use 12 µm input tapers and 14 µm output tapers. Set up optical FDTD on X-cut TFLN on SiO2 with +Y propagation. Sample 1520–1580 nm at 121 points. Use remaining application defaults. Generate a build-only Python driver for inspection without running a solve.

@@ -1,33 +1,33 @@
 """Print a Markdown coverage inventory from the registry and benchmark references."""
 from collections import defaultdict
-import json
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from max_layout.spec_validation import SpecValidator
+from optical_cases import FILES, STOPS, load_case
 
 
 def render():
     entries = SpecValidator().entries
     cases = defaultdict(list)
-    directory = ROOT / "prompts/optical-50"
-    for path in sorted((directory / "expected").glob("*.json")):
-        if not (directory / path.with_suffix(".txt").name).is_file():
-            raise ValueError(f"Missing prompt for {path.name}")
-        for kind in sorted({item["kind"] for item in json.loads(path.read_text())["components"]}):
+    for key in FILES:
+        if key in STOPS:
+            continue
+        _, spec, _ = load_case(key)
+        for kind in sorted({item["kind"] for item in spec["components"]}):
             if kind not in entries:
                 raise ValueError(f"Unknown component {kind}")
-            cases[kind].append(path.name[:2])
+            cases[kind].append(key)
     supported = {k for k, e in entries.items() if e["compiler"]["optical"] == "offline_verified"}
     lines = [
         "# Max Layout optical coverage", "",
-        f"Optical-50 covers {len(supported.intersection(cases))} of {len(supported)} device types "
+        f"Optical-65 covers {len(supported.intersection(cases))} of {len(supported)} device types "
         f"with offline optical compiler support. The registry has {len(entries)} types, "
         f"including {sum(e['visible'] for e in entries.values())} visible types.", "",
         "Prompt IDs link English inputs to reference JSON by filename in "
-        "[optical-50](../prompts/optical-50/). Only primary design components count. "
+        "[01–50](../prompts/optical-50/) and [51–65](../prompts/optical-65/). Only primary design components count. "
         "Automatic simulation objects and the eight stop cases do not add device coverage. "
         "Python indicates registry support for standalone optical export. FSP requires licensed "
         "verification. Inclusion here does not establish physical accuracy or a live pass rate.", "",

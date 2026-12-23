@@ -139,15 +139,13 @@ def main():
     mode.add_argument("--live", action="store_true", help="Use the configured billable Piris endpoint")
     mode.add_argument("--scripted", action="store_true", help="Replay local fixtures")
     parser.add_argument("--repeat", type=int, default=3)
-    parser.add_argument("--suite", choices=["baseline", "optical-50"], default="baseline")
-    parser.add_argument("--case", action="append", help="Baseline name or two-digit optical-50 number")
+    parser.add_argument("--suite", choices=["baseline", *optical_cases.SUITES], default="baseline")
+    parser.add_argument("--case", action="append", help="Baseline name or two-digit optical case number")
     parser.add_argument("--output", required=True, type=Path, help="New JSON Lines file")
     args = parser.parse_args()
     if not __debug__ or args.repeat < 1:
         parser.error("Use Python without optimization and a positive repeat count")
-    available = optical_cases.FILES if args.suite == "optical-50" else DEVICES
-    if args.suite == "optical-50" and set(available) != {f"{n:02}" for n in range(1, 51)}:
-        parser.error("Incomplete optical-50 prompt set")
+    available = optical_cases.SUITES.get(args.suite, DEVICES)
     devices = list(dict.fromkeys(args.case or available))
     if set(devices) - set(available):
         parser.error("Unknown case for " + args.suite)

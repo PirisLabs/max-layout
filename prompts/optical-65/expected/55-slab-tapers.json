@@ -1,0 +1,25 @@
+{
+  "spec_version": 1,
+  "components": [
+    {
+      "kind": "Linear Slab Etch",
+      "id": "device",
+      "params": {
+        "slab_tip_taper_length": 120,
+        "rib_taper_length": 75
+      }
+    }
+  ],
+  "stack": "Linear Slab Etch TFLN",
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "simulation": {
+    "domain": "optical",
+    "target": "device",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  }
+}

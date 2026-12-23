@@ -1,4 +1,4 @@
-"""Optical-50 reference fixtures, stop conditions and offline inspection."""
+"""Optical benchmark reference fixtures, stop conditions and offline inspection."""
 import json
 from pathlib import Path
 import re
@@ -9,7 +9,18 @@ import sys
 import numpy as np
 
 DIRECTORY = Path(__file__).resolve().parents[1] / "prompts" / "optical-50"
-FILES = {path.name[:2]: path for path in sorted(DIRECTORY.glob("*.txt"))}
+FILES = {}
+for directory, numbers in [(DIRECTORY, range(1, 51)), (DIRECTORY.with_name("optical-65"), range(51, 66))]:
+    paths = sorted(directory.glob("*.txt"))
+    if [path.name[:2] for path in paths] != [f"{i:02}" for i in numbers]:
+        raise ValueError(f"Missing or duplicate prompt in {directory}")
+    FILES.update({path.name[:2]: path for path in paths})
+
+SUITES = {
+    "optical-50": list(FILES)[:50],
+    "optical-65": list(FILES),
+    "new-15": list(FILES)[50:],
+}
 
 # Each pattern must be addressed. The example response drives scripted
 # sessions only. The endpoint sees just the engineering prompt.
@@ -37,7 +48,7 @@ def load_case(key):
     prompt = FILES[key].read_text().strip()
     if key in STOPS:
         return prompt, None, {}
-    spec = json.loads((DIRECTORY / "expected" / FILES[key].with_suffix(".json").name).read_text())
+    spec = json.loads((FILES[key].parent / "expected" / FILES[key].with_suffix(".json").name).read_text())
     quotes = {}
     for field, pattern in {
         "simulation.tfln_crystal_cut": r"[XZ]-cut",

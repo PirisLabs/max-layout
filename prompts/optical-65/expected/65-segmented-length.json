@@ -1,0 +1,25 @@
+{
+  "spec_version": 1,
+  "components": [
+    {
+      "kind": "MZI + segmented-electrode modulator",
+      "id": "device",
+      "params": {
+        "mzi_length": 13000,
+        "segment_count": 240
+      }
+    }
+  ],
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.52,
+    "wavelength_stop_um": 1.58,
+    "frequency_points": 121
+  },
+  "simulation": {
+    "domain": "optical",
+    "target": "device",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  }
+}

@@ -29,8 +29,8 @@ def package(destination):
             manifest[key] = (["FDTD"] +
                              ["FDTD::ports::" + p["name"] for p in payload["PORTS"]] +
                              [m["name"] for m in payload["MONITORS"]])
-        if set(manifest) != {f"{i:02}" for i in range(1, 43)}:
-            raise ValueError("Expected 42 build cases")
+        if set(manifest) != {f"{i:02}" for i in (*range(1, 43), *range(51, 66))}:
+            raise ValueError("Expected 57 build cases")
         archive.writestr("manifest.json", json.dumps(manifest, indent=2))
         archive.write(ROOT / "scripts/check_optical_fsp.py", "check_optical_fsp.py")
         archive.write(ROOT / "docs/optical-validation-kit.md", "README.md")

@@ -1,8 +1,11 @@
 # Optical inspection kit
 
-The archive contains 42 reference designs, their English prompts and standalone
+The archive contains 57 reference designs, their English prompts and standalone
 Python drivers. These are compiler fixtures. They do not come from a live
-endpoint run. The eight clarification and rejection cases have no projects.
+endpoint run. Build cases are 01–42 and 51–65. The eight clarification and rejection
+cases have no projects. Cases 60–65 retain electrode geometry in the layout
+but inspect the optical waveguides only. Their full 3D solves exceed the
+compiler cost limit. Do not use this kit to infer RF or electro-optic performance.
 
 Extract the ZIP into a writable directory on a licensed Lumerical FDTD host.
 Use Python with NumPy and the installation's lumapi module available to the

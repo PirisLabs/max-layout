@@ -1,0 +1,26 @@
+{
+  "spec_version": 1,
+  "components": [
+    {
+      "kind": "Cascaded MMI",
+      "id": "device",
+      "params": {
+        "N_levels": 3,
+        "add_output_grating_coupler": false,
+        "s_bend_length": 350
+      }
+    }
+  ],
+  "stack": "TFLN on SiO2",
+  "wavelength": {
+    "wavelength_start_um": 1.5,
+    "wavelength_stop_um": 1.6,
+    "frequency_points": 201
+  },
+  "simulation": {
+    "domain": "optical",
+    "target": "device",
+    "tfln_crystal_cut": "X",
+    "propagation_direction": "+Y"
+  }
+}

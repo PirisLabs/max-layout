@@ -1,8 +1,8 @@
 # Max Layout optical coverage
 
-Optical-50 covers 10 of 15 device types with offline optical compiler support. The registry has 78 types, including 66 visible types.
+Optical-65 covers 15 of 15 device types with offline optical compiler support. The registry has 78 types, including 66 visible types.
 
-Prompt IDs link English inputs to reference JSON by filename in [optical-50](../prompts/optical-50/). Only primary design components count. Automatic simulation objects and the eight stop cases do not add device coverage. Python indicates registry support for standalone optical export. FSP requires licensed verification. Inclusion here does not establish physical accuracy or a live pass rate.
+Prompt IDs link English inputs to reference JSON by filename in [01–50](../prompts/optical-50/) and [51–65](../prompts/optical-65/). Only primary design components count. Automatic simulation objects and the eight stop cases do not add device coverage. Python indicates registry support for standalone optical export. FSP requires licensed verification. Inclusion here does not establish physical accuracy or a live pass rate.
 
 Regenerate with `python scripts/optical_coverage.py > docs/optical-coverage.md` using the project test environment.
 
@@ -17,7 +17,7 @@ Regenerate with `python scripts/optical_coverage.py > docs/optical-coverage.md` 
 | Component | Visible | Prompt / JSON IDs | Optical Python | Licensed FSP |
 |---|---|---|---|---|
 | 1x2 MMI | Yes | 25, 26, 27, 28, 29 | Offline verified | Pending |
-| Cascaded MMI | Yes | — | Offline verified | Pending |
+| Cascaded MMI | Yes | 51, 52, 53 | Offline verified | Pending |
 | Double-ring test block | No | — | Unsupported | — |
 | Elliptical ring | Yes | — | Unsupported | — |
 | Euler bend | Yes | 05, 06, 07, 39 | Offline verified | Pending |
@@ -30,18 +30,18 @@ Regenerate with `python scripts/optical_coverage.py > docs/optical-coverage.md` 
 | Grating angle-taper test block | No | — | Unsupported | — |
 | Grating coupler | Yes | 15, 16, 17, 18, 19, 20, 21, 22, 23 | Offline verified | Pending |
 | Grating test block | No | — | Unsupported | — |
-| Linear Slab Etch | Yes | — | Offline verified | Pending |
+| Linear Slab Etch | Yes | 54, 55, 56 | Offline verified | Pending |
 | Linear edge coupler | Yes | 35, 36 | Offline verified | Pending |
 | Linear edge coupler pair + feed | Yes | — | Unsupported | — |
 | Long MZI test block | No | — | Unsupported | — |
 | Loopback mirror | Yes | — | Unsupported | — |
-| MMI + Reference | Yes | — | Offline verified | Pending |
+| MMI + Reference | Yes | 57, 58, 59 | Offline verified | Pending |
 | MMI + Reference test block | No | — | Unsupported | — |
 | MMI split-combine cascade | Yes | — | Unsupported | — |
 | MMI split-combine test block | No | — | Unsupported | — |
 | MZI | Yes | — | Unsupported | — |
-| MZI + CPW modulator | Yes | — | Offline verified | Pending |
-| MZI + segmented-electrode modulator | Yes | — | Offline verified | Pending |
+| MZI + CPW modulator | Yes | 60, 61, 62 | Offline verified | Pending |
+| MZI + segmented-electrode modulator | Yes | 63, 64, 65 | Offline verified | Pending |
 | MZI vertical GC | Yes | — | Unsupported | — |
 | Photonic crystal | Yes | — | Unsupported | — |
 | Photonic test block | Yes | — | Unsupported | — |

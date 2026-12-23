@@ -87,7 +87,7 @@ def test_engineering_references_and_evidence():
 
     suite = bench.optical_cases
     validator = SpecValidator()
-    assert list(suite.FILES) == [f"{n:02}" for n in range(1, 51)]
+    assert list(suite.FILES) == [f"{n:02}" for n in range(1, 66)]
     for key in suite.FILES:
         prompt, spec, quotes = suite.load_case(key)
         if key in suite.STOPS:
@@ -231,3 +231,37 @@ def test_ring_source_direction_checked_in_recorded_scene():
         bench.attempt("33", bench.Replay(bench.validate(spec, quotes), *bench.finish(1)), row)
         assert row["stage"] == "offline_driver", row
         assert row["status"] == expected, row
+
+
+def test_new_suite_closes_registry_gaps_and_keeps_original_ids():
+    from max_layout.spec_validation import SpecValidator
+
+    suite = bench.optical_cases
+    assert suite.SUITES["optical-50"] == [f"{i:02}" for i in range(1, 51)]
+    assert suite.SUITES["new-15"] == [str(i) for i in range(51, 66)]
+    supported = {kind for kind, entry in SpecValidator().entries.items()
+                 if entry["compiler"]["optical"] == "offline_verified"}
+    kinds = {c["kind"] for key in suite.SUITES["optical-65"] if key not in suite.STOPS
+             for c in suite.load_case(key)[1]["components"]}
+    assert kinds == supported
+    counts = bench.Counter()
+    for key in suite.SUITES["new-15"]:
+        _, spec, _ = suite.load_case(key)
+        component, = spec["components"]
+        kind = component["kind"]
+        counts[kind] += 1
+        payload = bench.compile_payload(spec)
+        ports = payload["PORTS"]
+        assert sum(p["order"] == 1 for p in ports) == 1
+        if kind == "Cascaded MMI":
+            assert len(ports) == 1 + 2 ** component["params"]["N_levels"]
+        elif kind == "MMI + Reference":
+            assert len(ports) == 5
+            assert sum("reference" in p["name"] for p in ports) == 2
+        else:
+            assert len(ports) == 2
+        if kind.startswith("MZI +"):
+            assert any("excludes the metal electrodes" in w for w in payload["EXPORT_WARNINGS"])
+            assert any("Exceeds" in w for w in payload["EXPORT_WARNINGS"])
+        assert not spec.get("report")
+    assert len(counts) == 5 and set(counts.values()) == {3}

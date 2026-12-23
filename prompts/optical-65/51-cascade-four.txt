@@ -1,0 +1,1 @@
+Build a two-level cascaded MMI splitter with four outputs and no input or output gratings. Set up optical FDTD on X-cut TFLN on SiO2 with +Y propagation. Sample 1260–1360 nm at 101 points. Use remaining application defaults. Generate a build-only Python driver for inspection without running a solve.

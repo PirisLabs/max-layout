@@ -1,0 +1,1 @@
+For a Linear Slab Etch, use a 28 µm slab waveguide width and a 1.3 µm rib waveguide width. Set up optical FDTD on X-cut Linear Slab Etch TFLN with +Y propagation. Sample 1520–1580 nm at 121 points. Use remaining application defaults. Generate a build-only Python driver for inspection without running a solve.

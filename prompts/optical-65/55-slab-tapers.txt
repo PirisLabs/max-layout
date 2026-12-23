@@ -1,0 +1,1 @@
+Build a Linear Slab Etch transition. Make the slab tip taper 120 µm long and the rib taper 75 µm long. Set up optical FDTD on X-cut Linear Slab Etch TFLN with +Y propagation. Sample 1500–1600 nm at 201 points. Use remaining application defaults. Generate a build-only Python driver for inspection without running a solve.

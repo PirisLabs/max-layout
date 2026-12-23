@@ -1,0 +1,1 @@
+Prepare a Linear Slab Etch device with a 250 nm slab tip and a 350 nm rib tip. Set up optical FDTD on X-cut Linear Slab Etch TFLN with +Y propagation. Sample 1260–1360 nm at 101 points. Use remaining application defaults. Generate a build-only Python driver for inspection without running a solve.

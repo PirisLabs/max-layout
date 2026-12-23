@@ -1,0 +1,1 @@
+Use an MMI + Reference without gratings. Select the lower reference branch and set the MMI body length to 30 µm. Set up optical FDTD on X-cut TFLN on SiO2 with +Y propagation. Sample 1500–1600 nm at 201 points. Use remaining application defaults. Generate a build-only Python driver for inspection without running a solve.

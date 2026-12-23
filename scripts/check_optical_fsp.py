@@ -30,7 +30,7 @@ def check(root, case, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", help="Two-digit case number 01 to 42")
+    parser.add_argument("case", help="Two-digit case number 01 to 42 or 51 to 65")
     parser.add_argument("output", type=Path, help="New output directory")
     args = parser.parse_args()
     check(Path(__file__).resolve().parent, args.case, args.output)
