@@ -17,3 +17,25 @@ def test_report_uses_tool_values_and_rejects_invented_citations():
     report = s.evidence.report(s.analysis)
     assert "2,062.755135 µm" in report and "2,000 µm" in report
     assert "measure_path_length" in report and s.evidence.revisions["A"] in report
+
+
+def test_requested_measurements_survive_omission_and_wrong_count():
+    import json
+    from max_layout.agent.orchestrator import Limits
+
+    class Wrong:
+        def complete(self, messages, tools, max_tokens):
+            if len(messages) > 2:
+                assert "Revise final_answer" in messages[-1]["content"]
+            return dict(role="assistant", tool_calls=[dict(id=str(len(messages)), type="function",
+                        function=dict(name="final_answer", arguments=json.dumps(dict(
+                            status="complete", title="Comparison", answer_markdown="There are 8 labels."))))])
+
+    devices = {"A": {"spec_version": 1, "components": [
+        {"kind": "Euler racetrack", "params": {"racetrack_length": 5000, "R_eff": 100}}]}}
+    s = Session(Wrong(), limits=Limits(model_calls=2))
+    s.run("Show racetrack lengths and labels.", reference_mode=True, devices=devices)
+    assert "5,000 µm" in s.analysis["table"]
+    assert "8 labels" not in s.analysis["answer_markdown"]
+    assert s.analysis["status"] == "partial"
+    assert s.calls == 2

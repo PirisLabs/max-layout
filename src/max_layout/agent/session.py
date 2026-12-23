@@ -8,6 +8,7 @@ from ..simulation_settings import resolve_stack
 from .analysis.comparison import Comparison
 from .analysis.geometry import Geometry
 from .analysis.reporting import Evidence
+from .analysis.verification import AnswerCheck
 from .analysis.inspection import Inspection
 from .evidence import inspect, simulation_scope
 from .orchestrator import Limits, Orchestrator, StopAgent
@@ -70,6 +71,7 @@ class Session(Orchestrator):
         self.answers = []
         self.artifacts = {}
         self.analysis = None
+        self.answer_check = None
         self.evidence = Evidence(self.registry, {})
         self.reference_notes = ""
         add = self.registry.register
@@ -163,11 +165,15 @@ connections to them. Ask about any required placements or settings that cannot b
             comparison = Comparison(devices, self.design.validator)
             self.evidence = Evidence(self.registry, devices)
             comparison.register(self.evidence)
-            Geometry(comparison).register(self.evidence)
+            geometry = Geometry(comparison)
+            geometry.register(self.evidence)
+            self.answer_check = AnswerCheck(self.prompt, self.evidence, comparison, geometry)
             Inspection(comparison).register(self.evidence)
             goal += """
 Local analysis tools return evidence_id. Use these IDs in final_answer. Python renders
-measurement tables directly. Explain findings in words and avoid repeating table numbers.
+measurement tables directly. Omitted supported length comparisons are added locally.
+Explain findings qualitatively. Keep numerical measurements and counts out of prose and
+titles when a checked table covers them. Never use zero for a missing path.
 Use inspect_reference_metadata for chip titles, group_components for per-record counts,
 inspect_ebeam_coverage and compare_nested_fields for field comparisons. Never conflate title
 or global marker coverage with device write fields. Count records separately for each project.
@@ -210,6 +216,10 @@ inherited parameters. Ask for explicit critical values when sources conflict."""
     def final_answer(self, status, title, answer_markdown, limitations=None, evidence_ids=None):
         """Only the separate human review path can publish a design."""
         selected = self.evidence.select(evidence_ids)
+        if self.answer_check:
+            selected, title, answer_markdown, status, limitations = self.answer_check.verify(
+                selected, title, answer_markdown, status, limitations or [],
+                retry=self.calls < self.limits.model_calls and len(self.trace) < self.limits.tool_calls)
         self.analysis = dict(status=status, title=title, answer_markdown=answer_markdown,
                              limitations=limitations or [], evidence_ids=selected,
                              table=self.evidence.table(selected))
@@ -221,6 +231,8 @@ inherited parameters. Ask for explicit critical values when sources conflict."""
         return {"status": "included in local review"}
 
     def report_unsupported(self, reason):
+        if self.answer_check and self.answer_check.topics and not self.design.spec and not self.append_to:
+            return self.final_answer("partial", "Reference findings", "Available measurements are shown above.", [reason])
         if self.reference_notes and not self.design.spec:
             return self.final_answer("partial", "Available findings", self.reference_notes, [reason])
         raise StopAgent("Model reported an unsupported request: " + reason)

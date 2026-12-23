@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from functools import wraps
 import hashlib
 import json
-import re
 
 
 @dataclass(frozen=True)
@@ -21,6 +20,8 @@ def cell(value):
 
 
 def number(v):
+    if type(v) is int:
+        return f"{v:,}"
     return f"{v:,.6f}".rstrip("0").rstrip(".") if isinstance(v, float) and abs(v) >= .000001 else str(v)
 
 
