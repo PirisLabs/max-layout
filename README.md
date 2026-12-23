@@ -982,8 +982,11 @@ reports private when source designs are sensitive.
 
 The answer check recognizes English requests for supported path lengths,
 labels, mask titles, E-beam fields and design differences. It fills missing
-tables from the references, requests one revision for numerical prose when
-budget allows, and can withhold remaining unverified numerical lines. This
+tables from the references. For supported inventory phrases it checks title
+indices, E-beam object counts and grouped Boolean record counts, layers,
+datatypes and UID ranges against the inspected references. Other numerical
+claims can trigger one revision when budget allows. The checker can withhold
+remaining unverified numerical lines. This
 is a conservative heuristic. It can also withhold correct numbers. Check
 qualitative statements, unsupported terminology and model recommendations
 independently. Only an analytical response produces a report.

@@ -140,6 +140,74 @@ def field_diff(base, label, devices, rows):
                    "declared fields per object", {name + "_" + k.replace(" ", "_"): v for k, v in stats.items()})
 
 
+COUNT_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+               "fifteen sixteen seventeen eighteen nineteen twenty").split()
+QUANTITATIVE = re.compile(
+    r"(?<!\w)[-+]?\d|\buid\d+\b|\b(?:" + "|".join(COUNT_WORDS) + r")\s+(?:distinct\s+)?"
+    r"(?:devices?|labels?|racetracks?|fields?|multipass|components?|objects?|polygons?|records?)\b", re.I)
+
+
+def inventory_checks(records, devices):
+    """Build checks once for the cited inspections, before scanning prose."""
+    scopes = {r["arguments"].get("id") for r in records}
+    if not scopes or not scopes.issubset(devices):
+        return
+    metadata = {r["arguments"]["id"] for r in records if r["tool"] == "inspect_reference_metadata"}
+    if metadata == scopes:
+        # Index means one-based source position, which may differ from UID.
+        indices = [[i for i, c in enumerate(devices[k]["components"], 1)
+                    if c["kind"] == "Text / Number"] for k in scopes]
+        if all(len(row) == 1 and row == indices[0] for row in indices):
+            yield re.compile(rf"\bText\s*/\s*Number component at index {indices[0][0]}\b", re.I), ""
+
+    # Do not attribute counts across references when their scope is ambiguous.
+    if len(scopes) != 1:
+        return
+    items = devices[next(iter(scopes))]["components"]
+    if any(r["tool"] == "inspect_ebeam_coverage" for r in records):
+        total = len(coverage(items))
+        yield re.compile(rf"(?<![\w.+-]){total} E-beam (?:coverage|multipass) objects?\b", re.I), ""
+
+    if not any(r["tool"] == "group_components" and r["arguments"].get("kind") == "Boolean geometry"
+               and r["arguments"].get("by") == "operation" for r in records):
+        return
+    rows = [c for c in items if c["kind"] == "Boolean geometry"]
+    if not rows:
+        return
+    # Layer/datatype are declared record fields, not inferred GDS occupancy.
+    total = rf"(?<![\w.+-]){len(rows)} Boolean geometry records?\b"
+    pairs = {(c["params"].get("layer"), c["params"].get("datatype")) for c in rows}
+    if len(pairs) == 1:
+        layer, datatype = pairs.pop()
+        if type(layer) is int and type(datatype) is int:
+            total += rf"(?:(?: in total)?,? (?:all )?on layer {layer} \(datatype {datatype}\))?"
+    yield re.compile(total, re.I), ""
+
+    groups = defaultdict(list)
+    for item in rows:
+        groups[item["params"].get("operation")].append(item.get("uid"))
+    labels = {op for op in groups if isinstance(op, str) and re.search(r"\blabel\b", op, re.I)}
+    count = str(len(labels))
+    if len(labels) < len(COUNT_WORDS):
+        count += "|" + COUNT_WORDS[len(labels)]
+    yield re.compile(rf"(?<![\w.+-])(?:{count}) (?:distinct )?label (?:types?|operations?)\b", re.I), ""
+
+    def check_group(match):
+        ids = groups.get(match["operation"], [])
+        if not ids or str(len(ids)) != match["count"]:
+            return match[0]
+        if match["start"]:
+            if not all(type(uid) is int for uid in ids):
+                return match[0]
+            if (str(min(ids)) != match["start"] or str(max(ids)) != match["end"]
+                    or max(ids) - min(ids) + 1 != len(set(ids))):
+                return match[0]
+        return ""
+
+    yield re.compile(r'"(?P<operation>[^"\n]{1,120})"(?: operation)?(?: appears on|:| has) (?P<count>\d+) records?\b'
+                     r'(?: \(uid(?P<start>\d+)[–-]uid(?P<end>\d+)\))?'), check_group
+
+
 class AnswerCheck:
     def __init__(self, prompt, evidence, comparison, geometry):
         self.topics = requested(prompt)
@@ -186,13 +254,18 @@ class AnswerCheck:
             ids = [checked] + [i for i in ids if i != checked]
             # A number can appear in several unrelated fields. Never certify model
             # prose by looking for the same number somewhere in the report.
-            quantitative = re.compile(
-                r"(?<![\w])[-+]?\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|"
-                r"eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\s+"
-                r"(?:devices?|labels?|racetracks?|fields?|multipass|components?|objects?|polygons?)\b", re.I)
+            cited = [self.evidence.records[i] for i in ids if i != checked]
+            checks = list(inventory_checks(cited, self.comparison.devices))
+            scopes = {r["arguments"].get("id") for r in cited}
+
             def has_numbers(text):
                 plain = re.sub(r"(?m)^\s*\d+[.)]\s+|\bE\d+\b", "", text)
-                return bool(quantitative.search(plain))
+                mentioned = set(re.findall(r"\b(?:[Rr]eference|[Mm]ask|[Dd]esign) ([A-Z])\b", text))
+                mentioned.update(k for k in self.comparison.devices if re.search(rf"\b{re.escape(k)}\b(?!-)", text))
+                if mentioned <= scopes:
+                    for pattern, replace in checks:
+                        plain = pattern.sub(replace, plain)
+                return bool(QUANTITATIVE.search(plain))
 
             if any(has_numbers(t) for t in [title, body, *limitations]):
                 self.attempts += 1

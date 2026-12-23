@@ -190,3 +190,53 @@ def test_resolved_simulation_ports():
     edited["objects"][0]["port"], edited["objects"][1]["port"] = (
         edited["objects"][1]["port"], edited["objects"][0]["port"])
     assert runner["resolved"](edited) != runner["resolved"](ring)
+
+
+def inventory_model(tool, args, answer):
+    model = mock_model([])
+    model.actions = iter(enumerate([
+        (tool, args),
+        ("final_answer", dict(status="complete", title="Inventory", answer_markdown=answer,
+                              evidence_ids=["E1"])),
+    ]))
+    return model
+
+
+GROUP = dict(id="B", kind="Boolean geometry", by="operation")
+LABELS = ('Reference B contains 16 Boolean geometry records, all on layer 3 (datatype 0). '
+          'There are two label types. "label RT_40" has 8 records (uid37–uid44).')
+
+
+@pytest.mark.parametrize("index,tool,args,answer", [
+    (0, "inspect_reference_metadata", dict(id="A"), "The Text / Number component at index 18 is the title."),
+    (1, "group_components", GROUP, LABELS),
+    (2, "inspect_ebeam_coverage", dict(id="A"), "Reference A contains 18 E-beam coverage objects."),
+])
+def test_checked_inventory_prose_needs_no_retry(index, tool, args, answer):
+    row = runner["score"](CASES[index], inventory_model(tool, args, answer))
+    assert row["lookup_tools"] == [tool]
+    assert row["complete"] and row["invalid"] == 0
+    # Correct prose cannot substitute for the benchmark's structured answer.
+    assert not row["model_correct"]
+
+
+@pytest.mark.parametrize("old,new", [
+    ("Reference B", "Reference A"), ("16 Boolean", "8 Boolean"),
+    ("layer 3", "layer 4"), ("datatype 0", "datatype 3"),
+    ("two label", "three label"), ("8 records", "16 records"),
+    ("uid37–uid44", "uid45–uid52"), ("RT_40", "RT_50"),
+    ("types.", "types. The length is 16 um."),
+])
+def test_wrong_inventory_scope_or_value_requires_retry(old, new):
+    row = runner["score"](CASES[1], inventory_model("group_components", GROUP, LABELS.replace(old, new)))
+    assert row["invalid"] == 1 and not row["complete"]
+
+
+@pytest.mark.parametrize("timing", ["before", "after", "invalid"])
+def test_group_lookup_must_succeed_before_submission(timing):
+    notes = ("record_reference_notes", dict(notes=json.dumps(CASES[1]["answer"])))
+    lookup = ("group_components", dict(GROUP, id="Z") if timing == "invalid" else GROUP)
+    model = mock_model([notes, lookup] if timing == "after" else [lookup, notes])
+    row = runner["score"](CASES[1], model)
+    assert row["model_correct"]
+    assert row["evidence_lookup"] is (timing == "before")

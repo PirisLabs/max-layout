@@ -212,6 +212,10 @@ def score(case, provider=None, trajectory=None, repeat=1):
     tools = session.registry.definitions()
     events = list(tool_events(session.messages, len(session.trace)))
     analysis = session.analysis or {}
+    # Include all evidence-producing tools, even if the answer did not cite them.
+    evidence_tools = {r["tool"] for r in session.evidence.records.values()}
+    reference_reads = {"list_references", "get_reference_design", "get_reference_component",
+                       "find_reference_components", "get_reference_stack", "get_reference_simulation"}
     lookups = []
     submitted = next((e["turn"] for e in events if e["name"] in {"record_reference_notes", "final_answer"}),
                      len(session.messages))
@@ -220,8 +224,7 @@ def score(case, provider=None, trajectory=None, repeat=1):
         if event["turn"] >= submitted:
             break
         if (not event["invalid"] and event["result"] is not None and
-                (name.startswith(("inspect_", "measure_", "compare_", "summarize_", "diff_"))
-                 or "reference" in name or name in {"find", "measure", "compare", "get_bounding_box"})):
+                name in evidence_tools | reference_reads):
             lookups.append(name)
     local_correct = None
     if target:
