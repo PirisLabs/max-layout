@@ -383,3 +383,42 @@ def test_native_reference_append_large_project(tmp_path, monkeypatch, capsys):
     assert mask["next_uid"] == base["next_uid"] + 2
     assert mask["packing"] == base["packing"]
     assert json.loads(path.read_text()) == base
+
+
+def test_resumed_reference_tool_budget_and_override(tmp_path, monkeypatch, capsys):
+    source = Path(__file__).resolve().parents[1] / "examples/connected_layout.json"
+
+    class Model:
+        model, host = "fake", "test.invalid"
+
+        def complete(self, messages, tools, max_tokens):
+            if len(messages) == 2:
+                return dict(role="assistant", tool_calls=[
+                    dict(id=str(i), type="function", function=dict(name="list_references", arguments="{}"))
+                    for i in range(26)])
+            raise cli.StopAgent("Cancelled")
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(cli, "Piris", Model)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    args = ["-o", str(tmp_path / "out"), "--trace"]
+    assert cli.main(args + ["--reference", str(source), "--prompt", "Inspect A",
+                            "--max-tool-calls", "25"]) == 2
+    assert "26 requested together, limit 25" in capsys.readouterr().err
+    checkpoint, = tmp_path.glob("unapproved-*.json")
+    assert cli.main(args + ["--resume", str(checkpoint)]) == 2
+    assert "tools 26/100" in capsys.readouterr().err
+
+
+def test_reference_inventory_counts_explicit_dimensions():
+    from max_layout.agent.references import References
+
+    refs = References({"A": {"components": [{"kind": "Straight", "params": {"length": 50}},
+                                           {"kind": "Straight", "params": {"length": 50}},
+                                           {"kind": "Straight", "params": {}}]}})
+    inventory = json.loads(refs.overview(1024).splitlines()[-1])
+    assert inventory["A"]["kinds"] == {"Straight": 3}
+    assert inventory["A"]["explicit_value_counts"]["Straight.length"] == {"50": 2}
+    assert not refs.overview(1)

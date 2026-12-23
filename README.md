@@ -1005,7 +1005,11 @@ supported export including an editor-ready `joined/project.json`.
 
 Use `--json-only` to save just the reviewed spec, including for simulation
 workflows outside standalone compiler coverage.
-The default session permits 18 model calls, 25 tool calls, three validation
+The CLI permits 18 model calls and 25 tool calls by default. Reference sessions
+(including resumed ones) allow 100 tool calls. Each tool in a batch counts
+separately. Use `--max-tool-calls` and `--max-model-calls` to override these
+limits. Resume restores inputs, answers and any proposed draft, then starts
+a fresh model conversation. Each session permits three validation
 repairs and three clarification or edit rounds. A draft missing only confirmations
 does not spend a repair. Input is capped at 128,000 serialized UTF-8 bytes per
 call, each tool response at 20,000 bytes and model output at 12,000 tokens per

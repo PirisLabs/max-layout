@@ -60,7 +60,9 @@ class Orchestrator:
                                       "No artifact produced. Use a tool or report the unsupported requirement."})
                 continue
             if len(self.trace) + len(calls) > self.limits.tool_calls:
-                raise StopAgent("Tool call budget exceeded")
+                raise StopAgent(f"Tool call budget exceeded ({len(self.trace)} used, "
+                                f"{len(calls)} requested together, limit {self.limits.tool_calls}). "
+                                "Increase --max-tool-calls when resuming.")
             for call in calls:
                 call_id = call.get("id")
                 if (not isinstance(call_id, str) or not call_id or call_id in seen

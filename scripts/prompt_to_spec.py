@@ -149,7 +149,9 @@ def progress(trace, event, data, session):
         if data == 1:
             status("\nPreparing your design. I’ll ask for input when needed.")
         if trace:
-            status(f"\n[Call {data}] Agent → LLM   {outgoing(session)}")
+            status(f"\n[Call {data}] Agent → LLM   {outgoing(session)}"
+                   f"  ·  tools {len(session.trace)}/{session.limits.tool_calls}"
+                   f"  ·  model calls {data}/{session.limits.model_calls}")
     elif event == "tool":
         if trace:
             purpose = TOOL_PURPOSE.get(data, "Unknown tool")
@@ -323,10 +325,9 @@ def main(argv=None):
     parser.add_argument("--verify", action="store_true",
                         help="Recompile and check that Max Layout can open, save and reopen before publishing")
     parser.add_argument("--trace", action="store_true", help="Show live model requests, tool calls and validation feedback")
-    for key, value in vars(Limits()).items():
-        parser.add_argument("--max-" + key.replace("_", "-"), type=positive, default=value)
+    for key in vars(Limits()):
+        parser.add_argument("--max-" + key.replace("_", "-"), type=positive)
     args = parser.parse_args(argv)
-    limits = Limits(**{key: getattr(args, "max_" + key) for key in vars(Limits())})
     session = None
     try:
         if args.output_dir.exists() or args.output_dir.is_symlink() or not args.output_dir.parent.is_dir():
@@ -343,6 +344,9 @@ def main(argv=None):
             baseline = read_spec(args.edit) if args.edit else None
         devices = recovery.get("devices") if recovery else None
         reference_mode = recovery.get("reference_mode", False) if recovery else bool(args.reference)
+        defaults = Limits(tool_calls=100) if reference_mode else Limits()
+        limits = Limits(**{key: getattr(args, "max_" + key) or value
+                           for key, value in vars(defaults).items()})
         if args.combine or args.reference:
             devices = {}
             for i, path in enumerate(args.reference or args.combine):

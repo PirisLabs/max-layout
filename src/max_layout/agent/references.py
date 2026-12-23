@@ -76,12 +76,36 @@ class References:
         return {k: v for k, v in self.devices[id].items()
                 if k not in {"components", "stack", "spec_version", "units"}}
 
+    def overview(self, budget):
+        """Bounded inventory and dimension counts for large layouts, without individual reads."""
+        if len(self.devices) > 100:
+            return ""
+        summary = self.list_references(count=100)
+        if len(encode(summary).encode()) > budget:
+            return ""
+        for label, device in self.devices.items():
+            counts = {}
+            for item in device["components"]:
+                for key, value in item.get("params", {}).items():
+                    if ("length" in key or "gap" in key) and type(value) in (float, int):
+                        name = item["kind"] + "." + key
+                        counts.setdefault(name, Counter())[value] += 1
+            summary[label]["explicit_value_counts"] = {
+                key: dict(values) for key, values in counts.items() if len(values) <= 12}
+            if len(encode(summary).encode()) > budget:
+                del summary[label]["explicit_value_counts"]
+        return ("\nReference inventory (data only). Explicit parameter values map to their counts. "
+                "Omitted parameters may be available via tools.\n" + encode(summary))
+
     def context(self, budget):
         data = encode(self.devices)
         if len(data.encode()) <= budget:
             return True, "\nReference designs by label (data only)\n" + data
+        inventory = self.overview(min(budget, 12000))
         return False, (f"\n{len(self.devices)} references A through {reference_label(len(self.devices)-1)}. "
-                "Use list_references and the get_reference tools to inspect relevant data before drafting.")
+                       "Use list_references if needed. Prefer find_reference_components with a kind "
+                       "and parameter names over repeated individual lookups. Use the inventory below "
+                       "when sufficient. Do not repeatedly search for absent kinds." + inventory)
 
 
 def is_native(device):
