@@ -82,7 +82,7 @@ def exported(request, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("exported", DEVICES, indirect=True)
 def test_offline_optical_pipeline(exported):
-    out, spec, _ = exported
+    out, spec, payload = exported
     # Supply a known complex S amplitude and distinguish source from receiver
     # so a port swap cannot pass on equal synthetic spectra.
     mock = "RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" + FAKE_LUMAPI
@@ -96,14 +96,18 @@ class OpticalFDTD(FDTD):
         return super().getresult(path, name)
 FDTD = OpticalFDTD
 """
-    (out / "lumapi.py").write_text(mock)
+    (out / "_optical_stub.py").write_text(mock)
+    (out / "lumapi.py").write_bytes(Path(__file__).with_name("recording_lumapi.py").read_bytes())
     subprocess.run([sys.executable, "design.py"], cwd=out, check=True, timeout=90)
     build, = out.glob("design-*")
     assert (build / "fsp/inspection_design.fsp").is_file()
+    scene = json.loads((build / "fsp/inspection_design.scene.json").read_text())
+    check_scene(out.name, payload, scene)
     assert not list(build.glob("solved_on_*")) and not (build / "report.json").exists()
     subprocess.run([sys.executable, "design.py", "--run", "--cpu"], cwd=out, check=True, timeout=90)
     solved, = set(out.glob("design-*")) - {build}
     assert (solved / "solved_on_CPU").exists()
+    check_scene(out.name, payload, json.loads((solved / "before-run.json").read_text()))
     report = json.loads((solved / "report.json").read_text())
     assert report["status"] == "solved"
     assert report["sample_nm"] == pytest.approx(1310)
@@ -157,3 +161,129 @@ def test_licensed_straight_solve(exported):
     assert abs(transmission - 1) <= tolerance
     assert 0 <= reflection <= tolerance
     assert transmission + reflection <= 1 + tolerance
+
+
+# Independent fixture dimensions in micrometres. The bend's FDTD region
+# shifts to accommodate the transverse spans of the two port planes.
+REGIONS = {
+    "straight": (0, 0, 54, 7, -6.2, 2.2),
+    "taper": (0, 0, 34, 9, -6.2, 2.2),
+    "bend": (.45, -.45, 379.51916933, 379.51916933, -6.2, 2.2),
+    "mmi": (0, 0, 65, 12, -2.125, 2.2),
+    "grating": (0, 0, 58.294, 26.51, -5.2, 3.2),
+}
+
+# Name, injection axis, centre and waveguide width (None for fibre).
+PORT_PLAN = {
+    "straight": [("left", "x", -25, 0, 0, 1.2), ("right", "x", 25, 0, 0, 1.2)],
+    "taper": [("left", "x", -15, 0, 0, 1.2), ("right", "x", 15, 0, 0, 2.5)],
+    "bend": [("start", "x", -187.309585, -186.709585, 0, 1.2),
+             ("end", "y", 186.709585, 187.309585, 0, 1.2)],
+    "mmi": [("left_external", "x", -28.5, 0, 0, 1.2),
+            ("upper_right", "x", 28.5, 1.625, 0, 1.2),
+            ("lower_right", "x", 28.5, -1.625, 0, 1.2)],
+    "grating": [("waveguide_point", "x", -25.147, 0, 0, 1.2),
+                ("fiber_axis", "z", 2.269359, 0, 2.2, None)],
+}
+
+
+def check_um(obj, keys, expected):
+    actual = [obj[k] * 1e6 for k in keys]
+    assert actual == pytest.approx(expected, abs=1e-6), keys
+
+
+def check_scene(device, payload, scene):
+    import numpy as np
+
+    region, = scene["fdtd"]
+    assert region["dimension"] == "3D"
+    check_um(region, ("x", "y", "x span", "y span", "z min", "z max"), REGIONS[device])
+    for axis in "xyz":
+        for side in ("min", "max"):
+            assert region[f"{axis} {side} bc"] == "PML"
+    check_um(scene["source"], ("wavelength start", "wavelength stop"), (1.26, 1.36))
+    assert scene["monitor"]["frequency points"] == 101
+    assert scene["monitor"]["use source limits"] is True
+    assert scene["ports"]["monitor frequency points"] == 101
+    plan = PORT_PLAN[device]
+    source = plan[-1 if device == "grating" else 0][0]
+    assert scene["ports"]["source port"] == "uid_1_" + source
+    assert scene["ports"]["source mode"] == "mode 1"
+
+    box = {"mmi": 3, "grating": 4}.get(device, 5)
+    stack = [("SiO2 (Glass) - Palik", -box - .2, -.2), ("LiNbO3", -.2, 0),
+             ("SiO2 (Glass) - Palik", 0, 1.2)]
+    if device != "mmi":
+        stack.insert(0, ("Si (Silicon) - Palik", -box - 2.2, -box - .2))
+    assert len(scene["rect"]) == len(stack)
+    for rect, (material, bottom, top) in zip(sorted(scene["rect"], key=lambda r: r["z min"]), stack):
+        assert rect["material"] == material
+        check_um(rect, ("z min", "z max"), (bottom, top))
+    meshes = scene.get("mesh", [])
+    assert len(meshes) == {"mmi": 4, "grating": 0}.get(device, 5)
+    for mesh in meshes:
+        for axis in "xyz":
+            assert mesh[f"override {axis} mesh"] and 0 < mesh["d" + axis] < 2e-7
+
+    builder, = scene["layerbuilder"]
+    geometry = builder["geometry"]
+    layers = list(scene["layers"].values())
+    counts = {"1:0": 1, "2:0": 26} if device == "grating" else {"1:0": 7 if device == "mmi" else 1}
+    assert set(geometry) == set(counts)
+    assert sorted(layer["layer number"] for layer in layers) == sorted(counts)
+    for layer in layers:
+        assert layer["pattern material"] == "LiNbO3" and layer["process"] == "grow"
+        assert layer["sidewall angle"] == 79
+        check_um(layer, ("start position", "thickness"), (0, .2))
+    origin = np.array([builder["x"], builder["y"]])
+    assert builder["z"] == 0
+    for key, count in counts.items():
+        polygons = [g["vertices_um"] for g in payload["GEOMETRY"]
+                    if f"{g['layer']}:{g['datatype']}" == key]
+        assert len(polygons) == count
+        for i, vertices in enumerate(polygons):
+            world = (np.asarray(geometry[key][i]) + origin) * 1e6
+            np.testing.assert_allclose(world, vertices, atol=1e-6, rtol=0)
+    leads = geometry["1:0"][counts["1:0"]:]
+    assert len(geometry.get("2:0", [])) == counts.get("2:0", 0)
+    assert len(leads) == sum(p[-1] is not None for p in plan)
+    ports = {p["name"]: p for p in scene["port"]}
+    assert len(ports) == len(scene["port"]) == len(plan)
+    for i, (name, axis, x, y, z, width) in enumerate(plan):
+        port = ports["uid_1_" + name]
+        check_um(port, "xyz", (x, y, z))
+        assert port["injection axis"] == axis + "-axis"
+        assert port["direction"] == ("Forward" if i == 0 else "Backward")
+        if width is None:
+            assert port["theta"] == 7 and port["mode selection"] == "user select"
+            fiber, = scene["structuregroup"]
+            assert fiber["properties"]["theta"] == 7
+            continue
+        mode = "fundamental TE mode" if device in ("grating", "mmi") else "fundamental mode"
+        assert port["mode selection"] == mode
+        # Leads extend from the physical facet through the PML, even
+        # when the monitor plane sits inside the waveguide.
+        along = int(axis == "y")
+        transverse = 1 - along
+        lead = (np.asarray(leads[i]) + origin) * 1e6
+        center = (x, y)[transverse]
+        assert sorted(lead[:, transverse]) == pytest.approx(
+            [center - width / 2] * 2 + [center + width / 2] * 2, abs=1e-6)
+        facet = payload["BOUNDING_BOX_UM"][along + (2 if i else 0)]
+        facet += -1e-6 if i else 1e-6  # 1 pm overlap into the device
+        edge = (region[axis] + (.5 if i else -.5) * region[axis + " span"]) * 1e6
+        assert sorted(lead[:, along]) == pytest.approx(
+            sorted([facet, edge + (1 if i else -1)] * 2), abs=1e-6)
+
+    expected = {
+        "mmi": [("power", "input_reference", "X", -26.5, 0),
+                ("profile", "mmi_field", "Z", 0, 0)],
+        "grating": [("power", "waveguide_total_power", "X", -24.147, 0),
+                    ("power", "fiber_input_power", "Z", 2.257081, 2.1)],
+    }.get(device, [])
+    monitors = [(kind, m) for kind in ("power", "profile") for m in scene.get(kind, [])]
+    assert len(monitors) == len(expected)
+    for kind, name, normal, x, z in expected:
+        monitor, = (m for k, m in monitors if k == kind and m["name"] == "uid_1_" + name)
+        assert monitor["monitor type"] == f"2D {normal}-normal"
+        check_um(monitor, "xyz", (x, 0, z))

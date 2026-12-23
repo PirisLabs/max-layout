@@ -23,6 +23,17 @@ The synthetic spectra distinguish transmission from reflection, check
 MMI output sums and verify fiber reflection as squared amplitude.
 No physical performance or live model accuracy follows from these checks.
 
+The recording stub captures the requested scene at inspection save and
+immediately before the synthetic CPU run. Both snapshots must match the
+fixture domain, PML boundaries, stack depths and materials, mesh checks,
+port locations and directions, launch mode, wavelength band, sampling and
+monitor planes. The test converts layer-builder vertices back to layout
+coordinates and checks them against the compiled polygons. It checks the
+extra waveguide leads separately, including the 1 pm facet overlap.
+The stub cannot verify whether Lumerical accepts these calls, resolves
+the material database or builds the intended fields. Its placeholder
+project files cannot be opened as genuine FSP projects.
+
 ## Live translation and review
 
 An authorized Piris request uses the normal interactive human review flow.
