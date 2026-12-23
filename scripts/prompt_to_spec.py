@@ -120,6 +120,8 @@ def outgoing(session):
     parts = ["Instructions", "your request"]
     if session.baseline is not None:
         parts.append("existing design")
+    if session.devices is not None:
+        parts.append("input designs A and B")
     if session.design.spec is not None or session.answers:
         parts.append("saved session context")
     parts.append(f"{len(session.registry.definitions())} available tools")
@@ -170,7 +172,9 @@ def ask(questions):
 
 def review(info):
     print(f"\nFinal review  ·  Draft {info['revision']}")
-    priority = {"missing_simulation", "width_mismatch", "optical_export"}
+    for line in info.get("inputs", []):
+        print(display(line))
+    priority = {"source_change", "missing_simulation", "width_mismatch", "optical_export"}
     other_warnings = []
     for warning in info["warnings"]:
         if warning["code"] in priority:
@@ -255,6 +259,8 @@ def checkpoint(session, parent):
     """Keep only design inputs, never credentials, assistant history or approval."""
     data = dict(version=1, request=session.prompt, draft=session.design.spec,
                 answers=session.answers, baseline=session.baseline, json_only=session.json_only)
+    if session.devices is not None:
+        data["devices"] = session.devices
     with NamedTemporaryFile(mode="w", encoding="utf-8", prefix="unapproved-", suffix=".json",
                             dir=parent, delete=False) as stream:
         stream.write(pretty(data) + "\n")
@@ -281,7 +287,10 @@ def main(argv=None):
     source.add_argument("--prompt")
     source.add_argument("--prompt-file", type=Path)
     source.add_argument("--resume", type=Path, help="Resume a trusted local checkpoint with fresh checks")
-    parser.add_argument("--edit", type=Path, help="Engineering design.json to revise")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--combine", type=Path, nargs=2, metavar=("A", "B"),
+                        help="Use two engineering design.json files as inputs A and B")
+    inputs.add_argument("--edit", type=Path, help="Engineering design.json to revise")
     parser.add_argument("-o", "--output-dir", type=Path, required=True, help="New directory for reviewed files")
     parser.add_argument("--json-only", action="store_true", help="Allow schema-valid designs outside compiler scope")
     parser.add_argument("--verify", action="store_true",
@@ -299,12 +308,15 @@ def main(argv=None):
             raise StopAgent("Use an interactive terminal for review. No request sent.")
         recovery = load_checkpoint(args.resume) if args.resume else None
         if recovery:
-            if args.edit or (args.json_only and not recovery["json_only"]):
+            if args.edit or args.combine or (args.json_only and not recovery["json_only"]):
                 raise ValueError("Resume uses the saved design and output mode")
             prompt, baseline, args.json_only = recovery["request"], recovery["baseline"], recovery["json_only"]
         else:
             prompt = args.prompt if args.prompt is not None else args.prompt_file.read_text(encoding="utf-8")
             baseline = read_spec(args.edit) if args.edit else None
+        devices = recovery.get("devices") if recovery else None
+        if args.combine:
+            devices = {label: read_spec(path) for label, path in zip("AB", args.combine)}
         if isinstance(baseline, dict) and baseline.get("format") == "photonic-layout-native":
             raise ValueError("Use --edit with engineering design.json. Open project.json in Max Layout.")
         verify = None
@@ -314,14 +326,15 @@ def main(argv=None):
             import PySide6.QtWidgets  # Check the optional dependency before a billable request.
             from verify_export import verify
         with closing(Piris()) as model:
-            print(f"Model {model.model} at {model.host} receives your request, optional input design, "
+            context = "both input designs A and B" if devices else "optional input design"
+            print(f"Model {model.model} at {model.host} receives your request, {context}, "
                   "tool results and replies. Use authorized data only. No solver is run.", file=sys.stderr)
             session = Session(model, ask=ask, review=review, json_only=args.json_only, limits=limits)
             session.progress = lambda event, data: progress(args.trace, event, data, session)
             print("You’ll review the design before saving. At any prompt, pause saves a draft "
                   "and cancel exits without saving.", file=sys.stderr)
             try:
-                artifacts = session.run(prompt, baseline=baseline, recovery=recovery)
+                artifacts = session.run(prompt, baseline=baseline, recovery=recovery, devices=devices)
             except (StopAgent, KeyboardInterrupt, EOFError, OSError, ValueError) as exc:
                 if hasattr(session, "prompt") and str(exc) != "Cancelled":
                     try:

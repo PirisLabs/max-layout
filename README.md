@@ -930,6 +930,26 @@ python3 scripts/prompt_to_spec.py --prompt-file prompts/11-waveguide-bend.txt \
     -o straight-layout
 ```
 
+To create one design from two engineering JSON files, call the first input A
+and the second B in your prompt. Both files are validated locally and sent to
+the configured model. Use authorized designs only. Native Max Layout
+`project.json` files are for the editor. Supply the corresponding `design.json`
+files here.
+
+```bash
+python3 scripts/prompt_to_spec.py \
+    --combine examples/straight_fdtd.json examples/connected_layout.json \
+    --prompt "Layout only. Remove simulation settings. Connect the left end of B's straight to the right end of A. Keep B's Euler bend." \
+    --json-only -o joined
+```
+
+Review the proposal before approving `joined/design.json`. Components are
+labeled A1, A2, B1, B2 and so on in source order, even when both files use
+the same IDs. Check placement, connections and any warnings about removed or
+renamed components. The originals stay unchanged. A paused session saves
+both inputs in its checkpoint. Replace `--json-only` with `--verify` for a
+supported export including an editor-ready `joined/project.json`.
+
 Use `--json-only` to save just the reviewed spec, including for simulation
 workflows outside standalone compiler coverage.
 The default session permits 18 model calls, 25 tool calls, three validation

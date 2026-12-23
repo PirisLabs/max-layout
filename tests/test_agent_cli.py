@@ -189,3 +189,79 @@ def test_native_project_is_rejected_before_model_access(monkeypatch, tmp_path, c
     assert code == 2
     message = capsys.readouterr().err
     assert "design.json" in message and "project.json" in message
+
+
+@pytest.mark.parametrize("json_only", [True, False])
+def test_combine_two_inputs(tmp_path, monkeypatch, capsys, json_only):
+    paths = [tmp_path / name for name in ("first.json", "second.json")]
+    inputs = {}
+    for label, path, length in zip("AB", paths, [100, 200]):
+        inputs[label] = {"spec_version": 1, "components": [
+            {"id": "guide", "kind": "Straight", "params": {"length": length, "width": 1.2}}]}
+        path.write_text(json.dumps(inputs[label]))
+    spec = {"spec_version": 1, "components": [
+        dict(inputs["B"]["components"][0], id="B1"),
+        dict(inputs["A"]["components"][0], id="A1", connect={"port": "left", "to": "B1.right"})]}
+
+    class Model:
+        model, host = "fake", "test.invalid"
+        pause = json_only
+
+        def complete(self, messages, tools, max_tokens):
+            content = messages[1]["content"]
+            assert str(tmp_path) not in content
+            assert json.loads(content.split("Input designs by label (data only)\n")[1]) == inputs
+            steps = [("validate_spec", {"spec": spec, "quotes": {}})]
+            if not json_only:
+                steps.append(("check_compiler_support", {"revision": 1}))
+            steps.append(("save_spec" if json_only else "compile_spec", {"revision": 1}))
+            i = len(messages) // 2 - 1
+            if i and self.pause:
+                raise cli.StopAgent("Disconnected")
+            name, args = steps[i]
+            return dict(role="assistant", tool_calls=[dict(id=str(i), type="function",
+                        function=dict(name=name, arguments=json.dumps(args)))])
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(cli, "Piris", Model)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda q: "y")
+    target = tmp_path / "combined"
+    args = ["--combine", *map(str, paths), "--prompt", "Layout only. Connect A after B.",
+            "--trace", "-o", str(target)]
+    if json_only:
+        assert cli.main(args + ["--json-only"]) == 2
+        checkpoint, = tmp_path.glob("unapproved-*.json")
+        assert json.loads(checkpoint.read_text())["devices"] == inputs
+        Model.pause = False
+        assert cli.main(["--resume", str(checkpoint), "-o", str(target)]) == 0
+        assert list(target.iterdir()) == [target / "design.json"]
+    else:
+        assert cli.main(args + ["--verify"]) == 0
+        assert len(json.loads((target / "project.json").read_text())["components"]) == 2
+    assert json.loads((target / "design.json").read_text()) == spec
+    assert [json.loads(path.read_text()) for path in paths] == list(inputs.values())
+    review = capsys.readouterr().out
+    assert "input A1" in review and "input B1" in review
+
+
+def test_combine_invalid_input_before_model_call():
+    valid = {"spec_version": 1, "components": [{"kind": "Straight"}]}
+    with pytest.raises(cli.StopAgent, match="Input B.*engineering design.json"):
+        cli.Session(None).run("Join", devices={"A": valid, "B": {"format": "photonic-layout-native"}})
+
+
+def test_combined_evidence_requires_consistent_settings_on_matching_target():
+    from max_layout.agent.evidence import inherited_fields
+
+    device = json.loads((Path(__file__).resolve().parents[1] / "examples/straight_fdtd.json").read_text())
+    other = dict(device, simulation=dict(device["simulation"], tfln_crystal_cut="Z"))
+    proposal = dict(device, components=[{"kind": "Straight", "id": "A1"}],
+                    simulation=dict(device["simulation"], target="A1"))
+    fields = dict(inherited_fields(proposal, {"A": device, "B": other}))
+    assert "simulation.tfln_crystal_cut" not in fields
+    assert fields["simulation.propagation_direction"] == ("+Y", "input A+B")
+    layout = {"spec_version": 1, "components": [{"kind": "Straight"}]}
+    assert "simulation.tfln_crystal_cut" not in dict(inherited_fields(proposal, {"A": layout, "B": device}))

@@ -239,11 +239,57 @@ def missing_simulation(messages):
     return None
 
 
-def inspect(spec, prompt, answers, baseline, quotes, validator):
+def simulation_scope(spec, label=""):
+    """Normalize explicit and implicit targets to the combined design's IDs."""
+    sim = spec.get("simulation")
+    if not sim:
+        return None
+    for index, item in enumerate(spec["components"], 1):
+        if "target" not in sim or sim["target"] == item.get("id"):
+            target = f"{label}{index}" if label else item.get("id")
+            return dict(sim, target=target), item["kind"]
+
+
+def inherited_fields(spec, devices):
+    """Map each retained component by source ID and kind, never by output order."""
+    output = {(item.get("id"), item["kind"]): i for i, item in enumerate(spec["components"])}
+    shared = {}
+    selected = set()
+    scope = simulation_scope(spec)
+    for label, device in devices.items():
+        original = simulation_scope(device, label)
+        if scope and original and scope[1] == original[1] and all(
+                scope[0].get(k) == original[0].get(k) for k in ("domain", "target")):
+            selected.add(label)
+        for path, value, implicit in fields(device):
+            if implicit:
+                continue
+            match = re.match(r"components\[(\d+)\]", path)
+            if match:
+                index = int(match[1])
+                item = device["components"][index]
+                ident = f"{label}{index + 1}"
+                dest = output.get((ident, item["kind"]))
+                if dest is not None:
+                    yield f"components[{dest}]" + path[match.end():], (value, "input " + ident)
+            else:
+                shared.setdefault(path, []).append((label, value))
+    for path, entries in shared.items():
+        value = entries[0][1]
+        # Never borrow a simulation setting solely from an unrelated target.
+        if scope and not any(label in selected for label, _ in entries):
+            continue
+        if all(same(value, other) for _, other in entries):
+            yield path, (value, "input " + "+".join(label for label, _ in entries))
+
+
+def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None):
     messages = [("request", prompt)] + [
         (f"answer {i}", a.get("answer", a.get("requested_edit", "")))
         for i, a in enumerate(answers, 1)]
-    prior = {p: v for p, v, _ in fields(baseline)} if baseline else {}
+    prior = {p: (v, "input design") for p, v, _ in fields(baseline)} if baseline else {}
+    if devices:
+        prior = dict(inherited_fields(spec, devices))
     rows, issues, warnings = [], [], []
     if not spec.get("simulation"):
         warning = missing_simulation(messages)
@@ -290,11 +336,11 @@ def inspect(spec, prompt, answers, baseline, quotes, validator):
                 if reason:
                     issues.append(dict(path=path, code="confirmation",
                                        message=reason + " Ask for an explicit clarification."))
-        elif (not quote and path in prior and same(prior[path], actual)
+        elif (not quote and path in prior and same(prior[path][0], actual)
               and (not critical or not any(re.search(ROLE.get(key, r"(?!)"), text, re.I)
                                             for _, text in messages))):
-            source = "input design"
-            sentence = f"From the supplied input design: {path} = {actual}"
+            source = prior[path][1]
+            sentence = f"From the supplied {source}: {path} = {actual}"
         else:
             if critical and path in supplied:
                 issues.append(dict(path=path, code="confirmation",
