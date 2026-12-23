@@ -81,15 +81,26 @@ def _run_worker(work, components):
                 proc.kill()
 
 
+def checked_worker(work, payload):
+    result = _run_worker(work, payload)
+    if result.returncode:
+        reason = result.stderr.decode(errors="replace").strip().splitlines()
+        detail = reason[-1][:500] if reason else f"worker exit {result.returncode}"
+        raise ValueError(f"Layout construction failed: {detail}")
+
+
+def inspect_layout(components):
+    check_geometry_inputs(components)
+    with TemporaryDirectory(prefix="max-layout-inspect-") as work:
+        checked_worker(work, {"inspect": components})
+        return json.loads((Path(work) / "geometry.json").read_text())
+
+
 def compile_layout(design):
     check_geometry_inputs(design.components)
     with TemporaryDirectory(prefix="max-layout-gds-") as work:
         folder = Path(work)
-        result = _run_worker(work, design.components)
-        if result.returncode:
-            reason = result.stderr.decode(errors="replace").strip().splitlines()
-            detail = reason[-1][:500] if reason else f"worker exit {result.returncode}"
-            raise ValueError(f"Layout construction failed: {detail}")
+        checked_worker(work, design.components)
         gds = folder / "layout.gds"
         if gds.stat().st_size > MAX_BYTES:
             raise ValueError("Layout exceeds the 64 MiB GDS export limit")

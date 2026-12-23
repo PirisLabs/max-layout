@@ -1,7 +1,10 @@
 # Max Layout engineering agent roadmap
 
-**Status** — Proposed work on top of `prompt-fsp/33-two-device-input`. Branches
-34–40 below are planned review units. Start with milestones A through C.
+**Status** — Milestones A through C are implemented on branches 34–36
+above `prompt-fsp/33-two-device-input`. Offline tests cover tool behavior
+and scripted sessions. Live model selection and answer quality remain
+unverified. Milestones D through G are planned. See the
+[comparison CLI](../README.md#compare-projects-and-inspect-geometry).
 
 This plan extends the existing [compiler roadmap](generic-compiler-roadmap.md)
 and [specification requirements](simulation-spec-requirements.md). Keep the
@@ -13,8 +16,8 @@ Let engineers ask questions, compare layouts, request recommendations and
 create or modify designs in the same conversation. A question can end with
 a useful answer even when there is no new design to export.
 
-The current agent records comparison notes for design review. A comparison
-that finds no CPW can end in `report_unsupported`, hiding the successful
+Before milestone A the agent recorded comparison notes for design review. A comparison
+that found no CPW could end in `report_unsupported`, hiding the successful
 racetrack analysis. The first milestone gives analysis its own completion path.
 
 | Request | Expected result |

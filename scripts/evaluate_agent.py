@@ -112,7 +112,9 @@ def score(case, model):
         elif str(exc).startswith("Chat request failed"):
             raise
     else:
-        raise RuntimeError("Evaluation must stop before approval")
+        if session.analysis is None or session.artifacts:
+            raise RuntimeError("Evaluation must stop before approval")
+        outcome = "analysis"
     wrong = {}
     for key, expected in case.get("expected", {}).items():
         actual = observed.get(key)

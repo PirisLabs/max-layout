@@ -942,6 +942,37 @@ output folder, terminal approval or solver. Supplying `-o` or `--verify`
 does not force a design export. Design writes still require a new directory
 and interactive approval.
 
+### Compare projects and inspect geometry
+
+```bash
+python3 scripts/prompt_to_spec.py \
+    --reference ~/Downloads/OBand_Comb_3.json \
+    --reference ~/Downloads/OBand_Comb_2.json \
+    --prompt "Compare racetrack and CPW lengths. Check generated layers 4, 5 and 9. List labels removed from B to A." \
+    --trace
+```
+
+The agent can compare two or more references using the first as the baseline.
+Specify the direction when asking what changed. The tools compare exact
+values, distinguish defaults from declared settings and report unresolved
+matches. Shared placements can support UID matching between related native
+projects. Inspect the match method before relying on inferred identity.
+Position and mirror comparisons are separate from component parameters.
+
+Geometry inspections run in a bounded local worker, write temporary GDS
+and read it back. Layer reports distinguish explicit primary layer assignments
+from exported polygon counts. The builder can remap layers, including Boolean
+geometry. Polygon counts may change through GDS fracturing. Areas sum polygon
+areas including overlaps. Matching extents and counts do not prove shapes
+are identical. A failed build leaves occupancy unknown.
+
+Path queries support straight waveguides, tapers, racetracks, straight and
+tapered CPWs, symmetric CPW tapers and circular CPW bends. These tools report
+geometric lengths in micrometers. Electrical length, optical delay and
+arbitrary polygon centerlines require additional information. Analytical
+answers are model interpretations and do not yet receive numerical citation
+checks. See the [engineering agent roadmap](docs/engineering-agent-roadmap.md).
+
 ### Create a design from references
 
 Repeat `--reference` for each engineering `design.json` or native editor project (up to 16 MB per reference). Refer to the files

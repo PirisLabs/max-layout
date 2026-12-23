@@ -6,6 +6,7 @@ import json
 from ..constants import DEFAULT_COMPONENT_VALUES
 from ..simulation_settings import resolve_stack
 from .analysis.comparison import Comparison
+from .analysis.geometry import Geometry
 from .evidence import inspect, simulation_scope
 from .orchestrator import Limits, Orchestrator, StopAgent
 from .references import References, reference_label, is_native, native_view, append_layout
@@ -156,8 +157,16 @@ connections to them. Ask about any required placements or settings that cannot b
                     goal += "\nFor whole-mask additions request a rerun with --append-to and the native reference letter."
 
             refs.register(self.registry)
-            Comparison(devices, self.design.validator).register(self.registry)
+            comparison = Comparison(devices, self.design.validator)
+            comparison.register(self.registry)
+            Geometry(comparison).register(self.registry)
             goal += """
+Use inspect_layers or compare_geometry to check generated geometry before concluding that a
+layer is empty. A failed build is unknown. Layer names alone do not establish occupancy.
+GDS generation can reassign layers. Report conflicts between declared records and generated
+geometry. Inspect Boolean groups for original assignments. Never equate a polygon count with
+a count of devices or conclude that empty exported layers prove no source geometry exists.
+Use measure_path_length only for geometric lengths. Never infer electrical length from extent.
 Use compare_components and diff_references for deterministic comparisons. References are
 compared to the first in command order unless the user specifies another baseline. Report
 ambiguous matches, distinguish parameter changes from metadata and placement changes.

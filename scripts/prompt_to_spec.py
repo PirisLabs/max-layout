@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Use Piris tool calling to prepare a Max Layout JSON design and optional Python driver."""
+"""Ask questions about Max Layout references or prepare a reviewed design and optional driver."""
 import argparse
 import json
 from contextlib import closing
@@ -69,6 +69,13 @@ def read_reply(prompt):
 
 
 TOOL_PURPOSE = {
+    "inspect_layers": "Inspect generated layer occupancy",
+    "get_bounding_box": "Measure layout bounds",
+    "measure_geometry": "Measure polygon groups by layer",
+    "compare_geometry": "Compare generated layouts",
+    "measure_path_length": "Calculate geometric path lengths",
+    "inspect_connections": "Inspect explicit connections",
+    "inspect_polygon_groups": "Inspect Boolean polygon groups",
     "compare_components": "Compare component parameters",
     "diff_references": "Identify added, removed and changed components",
     "compare_placements": "Compare positions and orientations",
@@ -110,6 +117,13 @@ def result_summary(name, result):
     if name in ("list_components", "list_material_stacks"):
         return f"{len(result)} matches"
     return {
+        "compare_components": "matched component counts and parameter distributions",
+        "diff_references": "component changes",
+        "compare_placements": "placement differences",
+        "compare_geometry": "generated layer comparisons",
+        "inspect_layers": "source and exported layer counts",
+        "measure_geometry": "GDS polygon measurements",
+        "measure_path_length": "path measurements and limitations",
         "get_spec_format": "JSON format and limits",
         "get_component_capabilities": "available export workflows",
         "get_component_schema": "component parameters",
@@ -154,7 +168,7 @@ def progress(trace, event, data, session):
 
     if event == "model":
         if data == 1:
-            status("\nPreparing your design. I’ll ask for input when needed.")
+            status("\nProcessing your request.")
         if trace:
             status(f"\n[Call {data}] Agent → LLM   {outgoing(session)}"
                    f"  ·  tools {len(session.trace)}/{session.limits.tool_calls}"

@@ -11,7 +11,28 @@ from ..gds.export import generate_python_export
 from .layout import MAX_BYTES, MEMORY_BYTES
 
 
-def build(components, folder):
+def layer_metrics(polygons):
+    """Aggregate read-back polygons without sending coordinates to the model."""
+    groups = {}
+    for polygon in polygons:
+        key = (polygon.layer, polygon.datatype)
+        if len(groups) >= 4096 and key not in groups:
+            raise ValueError("Too many distinct layer/datatype pairs for inspection")
+        box = polygon.bounding_box()
+        if box is None:
+            raise ValueError("Polygon has no finite bounds")
+        row = groups.setdefault(key, dict(layer=key[0], datatype=key[1], polygon_count=0,
+                                         summed_area_um2=0.0, bounding_box_um=[list(p) for p in box]))
+        row["polygon_count"] += 1
+        row["summed_area_um2"] += polygon.area()
+        bounds = row["bounding_box_um"]
+        for axis in (0, 1):
+            bounds[0][axis] = min(bounds[0][axis], box[0][axis])
+            bounds[1][axis] = max(bounds[1][axis], box[1][axis])
+    return [groups[k] for k in sorted(groups)]
+
+
+def build(components, folder, inspect=False):
     library = resolve_and_build(components)
     bounds, _ = library_bbox_and_center(library)
     grid = library.precision / library.unit
@@ -29,11 +50,14 @@ def build(components, folder):
     layers = sorted({(p.layer, p.datatype) for p in polygons})
     if not polygons or layers != sorted({(p.layer, p.datatype) for p in library.cells[0].polygons}):
         raise ValueError("Missing geometry or layer mismatch after GDS readback")
-    source = generate_python_export(components, library=library, bootstrap=False)
-    compile(source, "layout.py", "exec")
-    (folder / "layout.py").write_text(source, encoding="utf-8")
+    if not inspect:
+        source = generate_python_export(components, library=library, bootstrap=False)
+        compile(source, "layout.py", "exec")
+        (folder / "layout.py").write_text(source, encoding="utf-8")
     summary = dict(bounding_box_um=actual, polygon_count=len(polygons), layer_datatypes=layers,
                    unit_m=loaded.unit, precision_m=loaded.precision)
+    if inspect:
+        summary["groups"] = layer_metrics(polygons)
     (folder / "geometry.json").write_text(json.dumps(summary, allow_nan=False))
 
 
@@ -61,4 +85,8 @@ if __name__ == "__main__":
         limit = MEMORY_BYTES
         if soft == resource.RLIM_INFINITY or soft > limit:
             resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
-    build(json.load(sys.stdin), Path(sys.argv[1]))
+    payload = json.load(sys.stdin)
+    if isinstance(payload, dict):
+        build(payload["inspect"], Path(sys.argv[1]), inspect=True)
+    else:
+        build(payload, Path(sys.argv[1]))
