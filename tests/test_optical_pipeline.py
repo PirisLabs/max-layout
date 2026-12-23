@@ -82,7 +82,10 @@ def exported(request, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("exported", DEVICES, indirect=True)
 def test_offline_optical_pipeline(exported):
-    out, spec, payload = exported
+    verify_offline_driver(*exported)
+
+
+def verify_offline_driver(out, spec, payload):
     # Supply a known complex S amplitude and distinguish source from receiver
     # so a port swap cannot pass on equal synthetic spectra.
     mock = "RESOURCE_ROWS = [{'device type':'CPU','active':True}]\n" + FAKE_LUMAPI
@@ -98,13 +101,13 @@ FDTD = OpticalFDTD
 """
     (out / "_optical_stub.py").write_text(mock)
     (out / "lumapi.py").write_bytes(Path(__file__).with_name("recording_lumapi.py").read_bytes())
-    subprocess.run([sys.executable, "design.py"], cwd=out, check=True, timeout=90)
+    subprocess.run([sys.executable, "design.py"], cwd=out, check=True, timeout=90, stdout=subprocess.DEVNULL)
     build, = out.glob("design-*")
     assert (build / "fsp/inspection_design.fsp").is_file()
     scene = json.loads((build / "fsp/inspection_design.scene.json").read_text())
     check_scene(out.name, payload, scene)
     assert not list(build.glob("solved_on_*")) and not (build / "report.json").exists()
-    subprocess.run([sys.executable, "design.py", "--run", "--cpu"], cwd=out, check=True, timeout=90)
+    subprocess.run([sys.executable, "design.py", "--run", "--cpu"], cwd=out, check=True, timeout=90, stdout=subprocess.DEVNULL)
     solved, = set(out.glob("design-*")) - {build}
     assert (solved / "solved_on_CPU").exists()
     check_scene(out.name, payload, json.loads((solved / "before-run.json").read_text()))

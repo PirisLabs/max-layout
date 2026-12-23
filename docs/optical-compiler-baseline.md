@@ -69,3 +69,25 @@ trusted editor export under identical material and launch settings before
 making accuracy claims. Record solver version, mesh, resource settings,
 spectra and tolerances. Keep the other four physical comparisons pending
 until engineer reference results are available.
+
+## Endpoint benchmark
+
+From this worktree, run the five public prompts three times each.
+
+```sh
+uv run --no-project --with openai --with jsonschema --with numpy \
+  --with gdstk --with PySide6 --with matplotlib --with pytest \
+  python scripts/benchmark_optical.py --scripted --repeat 3 --output /tmp/optical-replay.jsonl
+```
+
+Replace `--scripted` with `--live` and choose a fresh output path for
+billable calls using PIRIS_API_KEY, PIRIS_API_URL and PIRIS_MODEL. Use
+`--case straight --repeat 1` for a smoke test. Each attempt starts a new
+session and stops at review. The benchmark compares the resolved compiler
+payload and reports, verifies a temporary export in the editor and runs
+the generated driver against the recording stub. No proposal is approved.
+The JSONL log retains draft specifications, tool names, call counts,
+stages and outcomes. Each completed attempt is flushed independently.
+Clarifications and infrastructure errors count as unsuccessful attempts
+and are reported separately. Any unsuccessful attempt yields exit code 1.
+Only live runs measure endpoint performance.
