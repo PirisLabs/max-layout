@@ -102,3 +102,21 @@ def test_electrode_omission_visible_before_approval():
     session = Session(Script(*steps), review=lambda info: reviews.append(info) or "approve")
     session.run("Simulate an MZI + CPW modulator, X-cut, propagation +Y")
     assert any("electrodes" in warning["message"] for warning in reviews[0]["warnings"])
+
+
+def test_large_reference_lookup_and_compilation():
+    source = {"spec_version": 1, "components": [
+        {"id": "private" + "x" * 45000, "kind": "Straight"},
+        {"id": "guide", "kind": "Straight", "params": {"length": 75}}]}
+    result = {"spec_version": 1, "components": [dict(source["components"][1], id="A2")]}
+    model = Script(("list_references", {}),
+                   ("get_reference_component", {"id": "A", "index": 2}),
+                   ("validate_spec", {"spec": result}),
+                   ("check_compiler_support", {"revision": 1}),
+                   ("compile_spec", {"revision": 1}))
+    session = Session(model, review=lambda info: "approve")
+    files = session.run("Copy only the second straight for layout.", devices={"A": source}, reference_mode=True)
+    assert "private" not in json.dumps(session.messages)
+    assert json.loads(session.messages[5]["content"]) == source["components"][1]
+    assert json.loads(files["design.json"]) == result
+    assert "project.json" in files

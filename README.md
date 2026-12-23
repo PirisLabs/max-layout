@@ -930,7 +930,35 @@ python3 scripts/prompt_to_spec.py --prompt-file prompts/11-waveguide-bend.txt \
     -o straight-layout
 ```
 
-To create one design from two engineering JSON files, call the first input A
+### Create a design from references
+
+Repeat `--reference` for each engineering `design.json`. Refer to the files
+as A, B, C and so on in command order. Use one or more examples to create a
+new design, borrowing just the parts you need.
+
+```bash
+python3 scripts/prompt_to_spec.py \
+    --reference examples/tfln_grating_coupler.json \
+    --reference examples/connected_layout.json \
+    --reference examples/mmi_fdtd.json \
+    --prompt "Layout only. Place A's grating at the origin. Use B's straight to connect its waveguide port to C's MMI input. Omit the bend and keep the MMI output gratings disabled." \
+    --json-only --trace -o new-design
+```
+
+All references must pass local validation. The model receives small sets
+directly. Above one third of the input budget, it can list references and
+retrieve individual designs, components, stacks and simulation settings.
+Only supply files authorized for the configured endpoint. The usual tool,
+context and output limits still apply. Checkpoints contain all source designs.
+
+Review the proposed `new-design/design.json` before saving. A label such as
+`matches B1` means the value equals an explicit parameter on B's first
+component. The match alone cannot establish intent or confirm a critical
+value. Unused reference components are expected. Replace `--json-only` with
+`--verify` to compile a supported design and check its editor project.
+
+For a two-design combination with warnings about omitted components, keep
+using `--combine`. Call the first input A
 and the second B in your prompt. Both files are validated locally and sent to
 the configured model. Use authorized designs only. Native Max Layout
 `project.json` files are for the editor. Supply the corresponding `design.json`

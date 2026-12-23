@@ -265,3 +265,71 @@ def test_combined_evidence_requires_consistent_settings_on_matching_target():
     assert fields["simulation.propagation_direction"] == ("+Y", "input A+B")
     layout = {"spec_version": 1, "components": [{"kind": "Straight"}]}
     assert "simulation.tfln_crystal_cut" not in dict(inherited_fields(proposal, {"A": layout, "B": device}))
+
+
+def test_reference_synthesis_and_resume(tmp_path, monkeypatch, capsys):
+    args = []
+    inputs = {}
+    for i, label in enumerate("ABC"):
+        path = tmp_path / f"private-{label}.json"
+        inputs[label] = {"spec_version": 1, "components": [
+            {"kind": "Straight", "id": "guide", "params": {"length": 100 + i, "width": 1 + i, "layer": 5 + i}}]}
+        path.write_text(json.dumps(inputs[label]))
+        args.extend(["--reference", str(path)])
+    result = {"spec_version": 1, "components": [
+        {"kind": "Straight", "id": "new", "params": {"length": 100, "width": 2, "layer": 7}}]}
+
+    class Model:
+        model, host = "fake", "test.invalid"
+        pause = True
+
+        def complete(self, messages, tools, max_tokens):
+            content = messages[1]["content"]
+            assert "private-" not in content
+            assert json.loads(content.split("Reference designs by label (data only)\n")[1]) == inputs
+            i = len(messages) // 2
+            if i == 2 and self.pause:
+                raise cli.StopAgent("Disconnected")
+            name, params = [("validate_spec", {"spec": result}), ("save_spec", {"revision": 1})][i-1]
+            return dict(role="assistant", tool_calls=[dict(id=str(i), type="function",
+                        function=dict(name=name, arguments=json.dumps(params)))])
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(cli, "Piris", Model)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda q: "y")
+    target = tmp_path / "new"
+    prompt = "Create one straight using A's length, B's width and C's layer."
+    assert cli.main([*args, "--prompt", prompt, "--json-only", "-o", str(target)]) == 2
+    checkpoint, = tmp_path.glob("unapproved-*.json")
+    Model.pause = False
+    assert cli.main(["--resume", str(checkpoint), "-o", str(target)]) == 0
+    assert json.loads((target / "design.json").read_text()) == result
+    review = capsys.readouterr().out
+    assert "omitted, replaced" not in review
+    assert all("matches " + label in review for label in ("A1", "B1", "C1"))
+
+
+def test_reference_tools_and_labels():
+    from max_layout.agent.references import References, reference_label
+    from max_layout.agent.registry import Registry
+
+    assert [reference_label(i) for i in (0, 25, 26, 27, 52)] == ["A", "Z", "AA", "AB", "BA"]
+    device = json.loads((Path(__file__).resolve().parents[1] / "examples/straight_fdtd.json").read_text())
+    refs = References({reference_label(i): device for i in range(27)})
+    registry = Registry()
+    refs.register(registry)
+    inline, context = refs.context(100)
+    assert not inline and "list_references" in context and "TFLN" not in context
+    assert list(registry.execute("list_references", '{"start":26}')) == ["Z", "AA"]
+    assert registry.execute("get_reference_design", '{"id":"A"}') == device
+    assert registry.execute("get_reference_design", '{"id":"A","start":1}')[0]["index"] == 1
+    assert registry.execute("get_reference_component", '{"id":"AA","index":1}') == device["components"][0]
+    assert registry.execute("get_reference_stack", '{"id":"B"}')["stack"] == device["stack"]
+    assert registry.execute("get_reference_simulation", '{"id":"C"}')["simulation"] == device["simulation"]
+    with pytest.raises(ValueError):
+        registry.execute("get_reference_design", '{"id":"../file"}')
+    with pytest.raises(ValueError):
+        registry.execute("get_reference_component", '{"id":"A","index":0}')

@@ -283,13 +283,33 @@ def inherited_fields(spec, devices):
             yield path, (value, "input " + "+".join(label for label, _ in entries))
 
 
-def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None):
+def reference_values(devices):
+    """Index explicit values for review. A matching value cannot confirm critical inputs."""
+    matches = {}
+    for label, device in devices.items():
+        for path, value, implicit in fields(device):
+            if implicit:
+                continue
+            match = re.match(r"components\[(\d+)\]\.params\.(.+)", path)
+            if match:
+                i = int(match[1])
+                key = (device["components"][i]["kind"], match[2], value)
+                source = f"{label}{i + 1}"
+            else:
+                key = (None, path, value)
+                source = label
+            matches.setdefault(key, []).append(source)
+    return matches
+
+
+def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None, reference_mode=False):
     messages = [("request", prompt)] + [
         (f"answer {i}", a.get("answer", a.get("requested_edit", "")))
         for i, a in enumerate(answers, 1)]
     prior = {p: (v, "input design") for p, v, _ in fields(baseline)} if baseline else {}
     if devices:
         prior = dict(inherited_fields(spec, devices))
+    matches = reference_values(devices) if reference_mode else {}
     rows, issues, warnings = [], [], []
     if not spec.get("simulation"):
         warning = missing_simulation(messages)
@@ -318,6 +338,7 @@ def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None)
             item = spec["components"][int(component[1])]
             schema = validator.defs["components__" + validator.entries[item["kind"]]["id"]]
             unit = schema["properties"]["params"]["properties"][key].get("x-unit", "")
+        match_key = (item["kind"], key, actual) if component else (None, path, actual)
         critical = path in required
         if critical:
             unit = required[path].get("x-unit", unit)
@@ -341,6 +362,8 @@ def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None)
                                             for _, text in messages))):
             source = prior[path][1]
             sentence = f"From the supplied {source}: {path} = {actual}"
+        elif not implicit and not critical and not quote and match_key in matches:
+            source = "matches " + ", ".join(matches[match_key])
         else:
             if critical and path in supplied:
                 issues.append(dict(path=path, code="confirmation",
