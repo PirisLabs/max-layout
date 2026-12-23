@@ -1,0 +1,1 @@
+Prepare a 90° Euler bend with zero radius and 1.2 µm width on X-cut TFLN on SiO₂. Use +Y propagation and optical FDTD over 1260–1360 nm.

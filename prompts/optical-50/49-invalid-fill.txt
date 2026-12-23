@@ -1,0 +1,1 @@
+Set up a grating coupler with a 115% fill factor, 25 periods and 800 nm pitch. Use X-cut TFLN on SiO₂, +Y propagation, fiber tilt 7°, offset +5 µm and optical FDTD from 1260 to 1360 nm.

@@ -1,0 +1,1 @@
+Build an X-cut TFLN grating coupler on SiO₂, +Y propagation, 25 teeth and 800 nm pitch. Use fiber excitation over 1500–1600 nm. I have not specified the fiber angle or offset. Do not assume either.

@@ -1,0 +1,1 @@
+Couple one ring to a feedline without gratings. Launch at the left bus port and receive at the right. Use an 80 µm ring radius, a 600 nm gap and 1.2 µm widths for both guides. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation. Sample 1308–1312 nm at 4001 points. Use application defaults for remaining settings. Prepare the Python driver without running it.

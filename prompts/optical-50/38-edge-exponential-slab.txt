@@ -1,0 +1,1 @@
+Use an exponential edge coupler whose slab widens from 0.6 to 4.5 µm. Set the top tip to 220 nm. Launch at the tip and receive at the waveguide end. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation. Sample 1500–1600 nm at 201 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

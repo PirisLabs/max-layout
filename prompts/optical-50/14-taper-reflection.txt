@@ -1,0 +1,1 @@
+Check back reflection for a linear taper from 1 µm to 1.8 µm over 12 µm. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation. Sample 1500–1600 nm at 201 points. Report reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

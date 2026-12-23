@@ -1,0 +1,1 @@
+Build a 1×2 MMI without grating couplers. Use the default splitter geometry. Set up optical FDTD on X-cut TFLN MMI (3 µm SiO₂) with +Y propagation. Sample 1260–1360 nm at 101 points. Report both output powers and total relative to input. Use application defaults for remaining settings. Prepare the Python driver without running it.

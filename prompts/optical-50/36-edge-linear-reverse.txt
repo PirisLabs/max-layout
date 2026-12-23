@@ -1,0 +1,1 @@
+Use a linear edge coupler with a 250 nm top tip and 15 µm top taper. Launch at the waveguide end and receive at the tip. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation. Sample 1500–1600 nm at 201 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

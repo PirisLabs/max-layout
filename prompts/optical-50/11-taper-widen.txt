@@ -1,0 +1,1 @@
+Widen the guide linearly from 1.2 µm to 2.5 µm over 30 µm. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation. Sample 1260–1360 nm at 101 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

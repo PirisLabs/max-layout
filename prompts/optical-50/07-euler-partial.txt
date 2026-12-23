@@ -1,0 +1,1 @@
+Build a 90° bend with Euler fraction 0.5, radius 120 µm and width 1.3 µm. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation, a 600 nm film, 300 nm etch and 4 µm BOX. Sample 1500–1600 nm at 201 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

@@ -1,0 +1,1 @@
+I need parallel input and output guides. Make an S-bend with length 35 µm, offset 4 µm and width 900 nm. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation. Sample 1500–1600 nm at 201 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

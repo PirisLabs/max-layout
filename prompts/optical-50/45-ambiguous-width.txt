@@ -1,0 +1,1 @@
+Prepare an X-cut TFLN on SiO₂ straight with +Y propagation for optical FDTD at 1260–1360 nm. Length is 50 µm. My notes say 1.2 µm wide in one place and 900 nm in another. Neither has priority.

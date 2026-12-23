@@ -1,0 +1,1 @@
+Make a 40 µm long, 1.4 µm wide straight for a thicker film. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation, a 600 nm film, 300 nm etch and 4 µm BOX. Sample 1500–1600 nm at 201 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

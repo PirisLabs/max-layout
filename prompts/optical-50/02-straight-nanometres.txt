@@ -1,0 +1,1 @@
+I need a straight section 25,000 nm long and 950 nm wide. Put it on layer 1. Set up optical FDTD on X-cut TFLN on SiO₂ with +Y propagation. Sample 1500–1600 nm at 201 points. Report transmission and reflection. Use application defaults for remaining settings. Prepare the Python driver without running it.

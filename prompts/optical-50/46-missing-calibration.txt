@@ -1,0 +1,1 @@
+Estimate loaded Q and FSR near 1310 nm for an 80 µm radius X-cut TFLN ring on SiO₂ coupled to a +Y bus with a 400 nm gap. I have no calibrated resonance, group index or loss yet.

@@ -1,0 +1,1 @@
+Prepare optical FDTD for a 40 µm long straight waveguide of width −1.2 µm on X-cut TFLN on SiO₂, +Y propagation, over 1260–1360 nm. Preserve the signed width.

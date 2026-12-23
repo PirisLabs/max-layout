@@ -1,0 +1,1 @@
+Build an optical FDTD grating coupler on X-cut TFLN on SiO₂ with +Y propagation. Etch 550 nm into a 400 nm LN film. Use 25 teeth, 800 nm pitch, fiber tilt 7°, offset +5 µm and 1260–1360 nm.

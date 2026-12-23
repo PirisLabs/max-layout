@@ -1,0 +1,1 @@
+Prepare optical FDTD for a 30 µm long, 1.2 µm wide TFLN straight on SiO₂ from 1260 to 1360 nm. Confirm crystal cut and propagation direction with me before choosing them.
