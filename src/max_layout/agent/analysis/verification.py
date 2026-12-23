@@ -6,7 +6,7 @@ from ...constants import LAYER_NAME_MAP
 from .comparison import match
 from .findings import fact_values, mismatches, parse_findings
 from .geometry import path_length
-from .inspection import explicit, role
+from .inspection import coverage, coverage_stats
 from .reporting import Fact, number
 
 
@@ -109,36 +109,19 @@ def labels(label, items):
         yield Fact(label, op, str(n), "component records", {op.replace(" ", "_"): n})
 
 
-def coverage(items):
-    kinds = {c.get("uid"): c["kind"] for c in items}
-    return {i: role(c, kinds) for i, c in enumerate(items, 1) if c["kind"] == "E-beam multipass"}
-
-
 def field_diff(base, label, devices, rows):
     left, right = (devices[k]["components"] for k in (base, label))
-    a, b = coverage(left), coverage(right)
-    pairs, _, _, _ = match(rows[base], rows[label], [])
-    totals = defaultdict(Counter)
-    for x, y, _ in pairs:
-        i, j = x["index"], y["index"]
-        if i not in a or j not in b:
-            continue
-        name = a[i] if a[i] == b[j] else f"{a[i]} → {b[j]}"
-        c, d = left[i-1], right[j-1]
-        stats = totals[name]
-        stats["matched"] += 1
-        if explicit(c) and explicit(d):
-            def bounds(item):
-                return sorted(tuple(e["bounds"]) for e in explicit(item) if isinstance(e, dict) and "bounds" in e)
-            before, after = bounds(c), bounds(d)
-            if len(before) == len(explicit(c)) and len(after) == len(explicit(d)):
-                stats["bounds checked"] += 1
-                stats["bounds changed"] += before != after
-        for key in ("manual_field_order", "manual_field_offsets"):
-            stats[key + " changed"] += c["params"].get(key) != d["params"].get(key)
-    for name, stats in totals.items():
-        yield Fact(base + " → " + label, "E-beam " + name, ", ".join(f"{k} {v}" for k, v in stats.items()),
-                   "declared fields per object", {name + "_" + k.replace(" ", "_"): v for k, v in stats.items()})
+    def fields(ref):
+        return {i: row for i, row in rows[ref].items() if row["kind"] == "E-beam multipass"}
+
+    pairs, _, _, _ = match(fields(base), fields(label), [])
+    for name, stats in coverage_stats(left, right, pairs).items():
+        readable = {"bounds_checked": "bounds checked", "bounds_changed": "bounds changed",
+                    "manual_field_order_changed": "manual_field_order changed",
+                    "manual_field_offsets_changed": "manual_field_offsets changed"}
+        yield Fact(base + " → " + label, "E-beam " + name,
+                   ", ".join(f"{readable.get(k, k)} {v}" for k, v in stats.items()),
+                   "declared fields per object", {name + "_" + k: v for k, v in stats.items()})
 
 
 COUNT_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "

@@ -37,6 +37,9 @@ fields use clear human values directly. Ask only about missing, ambiguous or con
 Omit quotes for unchanged inherited inputs on the same target. Never invent quotes for them.
 Use authorized defaults for unspecified noncritical fields. Do not add unrequested solves or reports.
 If optional outputs exceed the cost limit, remove those extras and recheck the requested build.
+For RF, pass the exact component kind when requesting capabilities. Use the documented CPW
+defaults for a preliminary uniform-line proposal when permitted. Disclose assumptions at review.
+If clarification is needed, supply a list of question strings without numbering entries.
 Do not ask again for clear values. Repair inaccurate citations yourself. Disclose safe defaults.
 Every validate_spec call takes spec and quotes. Put evidence outside the spec in quotes.
 Copy each quantity verbatim including signs and units, e.g. the original short angle phrase.
@@ -178,7 +181,10 @@ measurement tables directly. Omitted supported length comparisons are added loca
 For structured questions submit flat JSON through record_reference_notes before final_answer.
 Use the requested keys, or reference-prefixed metrics such as A_label_count, A_ebeam_count,
 A_layer_4_polygons, A_cpw_present, A_title and A_racetrack_column_1_um (sorted length array).
-Use compare_nested_fields for field order and bounds, not component footprint calculations.
+For E-beam comparisons call compare_nested_fields once with kind "E-beam multipass",
+fields ["explicit_fields", "manual_field_order"]. Read comparisons.B.by_role.device for
+all matched device counts, bounds_checked, bounds_changed and manual_field_order_changed.
+Only changes are paginated. Avoid per-object calls. Unchecked bounds are unknown.
 Explain findings qualitatively. Keep numerical measurements and counts out of prose and
 titles when a checked table covers them. Never use zero for a missing path.
 Use inspect_reference_metadata for chip titles, group_components for per-record counts,

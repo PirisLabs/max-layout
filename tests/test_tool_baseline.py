@@ -359,3 +359,91 @@ def test_frequency_conflict_is_not_inherited():
     _, spec = runner["inputs"](CASES[18])
     _, issues, _ = inspect(spec, "Change the sweep to 2 to 40 GHz.", [], spec, {}, SpecValidator())
     assert {issue["path"] for issue in issues} == {"simulation.frequency_start_ghz", "simulation.frequency_stop_ghz"}
+
+
+def test_bulk_ebeam_summary_survives_wrong_page_and_separates_roles():
+    from max_layout.agent.analysis.comparison import Comparison
+    from max_layout.agent.analysis.inspection import Inspection
+    devices, _ = runner["inputs"](CASES[6])
+    tools = Inspection(Comparison(devices, None))
+
+    def compare(start):
+        return tools.compare_nested_fields(["A", "B"], "E-beam multipass",
+                                           ["manual_field_order"], start, 16)["comparisons"]["B"]
+
+    first, last, past = compare(1), compare(17), compare(19)
+    assert first["page"]["next_start"] == 17 and last["page"]["next_start"] is None
+    assert past["changes"] == [] and "start=1" in past["page"]["hint"]
+    assert first["by_role"] == last["by_role"] == past["by_role"]
+    roles = past["by_role"]
+    assert roles["device"] == dict(matched=16, bounds_checked=16, bounds_changed=0,
+                                    manual_field_order_changed=16, manual_field_offsets_changed=0)
+    assert roles["global markers"]["matched"] == roles["mask title"]["matched"] == 1
+    devices["B"]["components"][18]["params"]["explicit_fields"] = []
+    devices["B"]["components"][19]["params"]["explicit_fields"][0]["bounds"][0] += 1
+    changed = compare(1)["by_role"]["device"]
+    assert changed["bounds_checked"] == 15 and changed["bounds_changed"] == 1
+
+
+def test_default_port_names_preserve_binding_and_custom_names():
+    _, ring = runner["inputs"](CASES[19])
+    explicit = deepcopy(ring)
+    for port in explicit["objects"]:
+        port["params"]["name"] = f"opt_{port['params']['order']}"
+    assert runner["design_matches"](explicit, ring, allow_extra_reports=True)
+    explicit["objects"].reverse()
+    assert runner["design_matches"](explicit, ring)
+    explicit["objects"][0]["params"]["name"] = "custom"
+    assert not runner["design_matches"](explicit, ring)
+
+
+@pytest.mark.parametrize("question,accepted", [
+    ("Which conductor metal and conductivity?", True),
+    ("The 1 mm length is noted. Are terminations needed?", True),
+    ("What is the frequency range and material stack?", False),
+    ("Which mask title?", False),
+])
+def test_cpw_clarification_scope(question, accepted):
+    questions = ["Which signal width and gap?", question]
+    row = runner["score"](CASES[18], mock_model([("request_clarification", dict(questions=questions))]))
+    assert row["appropriate_clarification"] is accepted
+    assert row["accepted_outcome"] is accepted
+    assert not row["passed"] and not row["complete"]
+
+
+def test_select_only_failed_cases(tmp_path, monkeypatch):
+    import sys
+    output = tmp_path / "three.json"
+    ids = ["comparison-2", "generation-4", "generation-5"]
+    monkeypatch.setattr(sys, "argv", ["runner", "--scripted", "--output", str(output)] +
+                        [arg for name in ids for arg in ("--case", name)])
+    runner["main"]()
+    report = json.loads(output.read_text())
+    assert report["config"]["case_ids"] == ids
+    assert [r["id"] for r in report["results"]] == ids
+
+
+def test_one_bulk_call_supplies_all_requested_device_evidence():
+    case = CASES[6]
+
+    class Bulk:
+        costs, usage = [], []
+
+        def complete(self, messages, tools, max_tokens):
+            if len(messages) == 2:
+                name = "compare_nested_fields"
+                args = dict(references=["A", "B"], kind="E-beam multipass",
+                            fields=["manual_field_order"], start=19, count=16)
+            elif len(messages) == 4:
+                summary = json.loads(messages[-1]["content"])["comparisons"]["B"]["by_role"]["device"]
+                name = "record_reference_notes"
+                args = dict(notes=json.dumps({key: summary[key.removeprefix("AB_device_")] for key in case["answer"]}))
+            else:
+                name = "final_answer"
+                args = dict(title="Coverage", answer_markdown="Bounds agree. Order differs.", status="complete")
+            return dict(role="assistant", tool_calls=[dict(id=str(len(messages)), type="function",
+                        function=dict(name=name, arguments=json.dumps(args)))])
+
+    row = runner["score"](case, Bulk())
+    assert row["passed"] and row["first_pass"] and row["model_calls"] == 3
+    assert row["lookup_tools"] == ["compare_nested_fields"]

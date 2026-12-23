@@ -42,7 +42,10 @@ Use revision `8d768b4` for the previous live scoring rules.
   build. The scorer resolves native components, placements, defaults, port
   links, material stack, simulation target and settings, wavelength and
   reports. These fixtures have distinct component kinds and distinguish
-  the ring's two simulation objects by port. Combined tasks also require
+  the ring's two simulation objects by port. An explicit default FDTD
+  name such as `opt_1` is equivalent to the generated name for order 1.
+  Custom names, port order and endpoint binding remain significant.
+  Combined tasks also require
   both correct lengths in the notes. Decimal equivalents and µm or um
   are accepted. Missing notes fail combined completion while preserving
   separate design credit. Generated optical designs may add compatible
@@ -50,8 +53,8 @@ Use revision `8d768b4` for the previous live scoring rules.
   Edits retain their report requirements. Review stops before approval.
   No solver runs.
 * **Clarifications** get separate credit in `accepted_outcome` when the
-  underspecified CPW generation case asks about geometry, material or
-  target frequency. This is a case-specific heuristic. The strict `passed`
+  underspecified CPW generation case asks about geometry, stack, conductor
+  material, conductivity, terminations or target frequency. This is a case-specific heuristic. The strict `passed`
   metric still requires delivery. Authorized defaults should be used
   without a redundant question.
 * **Scripted controls** deliberately omit analytical answers and replay
@@ -64,6 +67,23 @@ agent and compiler suites. Prompt 1 specifies the reports expected by the
 grating example. Prompt 36 exercises editing an existing optical simulation.
 These six sessions expose 13 tools. The other sessions expose the 40-tool
 reference interface. Compare matched cases across revisions.
+
+## Targeted checks
+
+Use repeated `--case` arguments to select individual prompts instead of
+a prefix. Unknown IDs stop the runner before opening a provider session.
+The report records the selected IDs and retains the full suite hash.
+
+```sh
+python scripts/tool_baseline.py --scripted --case comparison-2 --case generation-4 --case generation-5 --output /tmp/three-controls.json
+```
+
+For E-beam comparisons, `compare_nested_fields` returns `by_role` counts
+over all matched records. Pagination applies to change details only.
+Use `bounds_checked` to distinguish missing bounds from identical bounds.
+After prior tool results, an oversized batch can be replanned once within
+the remaining model and tool budgets. The runner records rejected batches
+and excludes recovered sessions from first-pass success.
 
 ## Saved-response replay
 

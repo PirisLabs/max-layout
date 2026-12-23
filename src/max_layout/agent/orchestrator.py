@@ -36,6 +36,7 @@ class Orchestrator:
         self.trace = []
         self.calls = 0
         self.invalid = 0
+        self.rejected_batches = []
         self.finished = False
         self.progress = None
 
@@ -60,9 +61,19 @@ class Orchestrator:
                                       "No artifact produced. Use a tool or report the unsupported requirement."})
                 continue
             if len(self.trace) + len(calls) > self.limits.tool_calls:
-                raise StopAgent(f"Tool call budget exceeded ({len(self.trace)} used, "
-                                f"{len(calls)} requested together, limit {self.limits.tool_calls}). "
-                                "Increase --max-tool-calls when resuming.")
+                remaining = self.limits.tool_calls - len(self.trace)
+                self.rejected_batches.append(dict(turn=self.calls, requested=len(calls), remaining=remaining))
+                reason = (f"Tool call budget exceeded ({len(self.trace)} used, "
+                          f"{len(calls)} requested together, limit {self.limits.tool_calls}).")
+                if (not self.trace or remaining <= 0 or self.calls >= self.limits.model_calls
+                        or len(self.rejected_batches) > 1):
+                    raise StopAgent(reason + " Increase --max-tool-calls when resuming.")
+                # Reject the entire batch before dispatch. One bounded replan
+                # can use earlier results without replaying any side effects.
+                self.messages.append({"role": "user", "content": reason +
+                                      f" No calls in that batch ran. {remaining} calls remain. "
+                                      "Use existing summaries or a bulk query and reserve calls to finish."})
+                continue
             for call in calls:
                 call_id = call.get("id")
                 if (not isinstance(call_id, str) or not call_id or call_id in seen

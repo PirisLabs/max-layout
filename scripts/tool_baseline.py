@@ -71,8 +71,12 @@ def resolved(spec):
         if "port" in item:
             parent = nodes[obj["simulation_parent_uid"]]
             obj["port"] = normalize_port_name(parent, item["port"])
-        if obj["kind"] == "FDTD port" and "name" not in item.get("params", {}):
-            obj["params"].pop("name", None)  # Generated from insertion order.
+        if obj["kind"] == "FDTD port":
+            # An omitted name is assigned by insertion order. Score port identity
+            # by endpoint and order, retaining explicit non-default names.
+            params = obj["params"]
+            if "name" not in item.get("params", {}) or params["name"] == f"opt_{params['order']}":
+                params.pop("name", None)
     items = []
     for c in components:
         uid = c.pop("uid")
@@ -128,8 +132,10 @@ def appropriate_clarification(case, events):
     if events[-1]["result"] is not None:
         return False
     questions = json.loads(events[-1]["arguments"])["questions"]
-    missing = r"signal|ground|width|gap|stack|material|target frequency|evaluation frequency"
-    supplied = r"\b(?:line length|frequency range|start frequency|stop frequency)\b"
+    missing = (r"\b(?:signal|ground|widths?|gaps?|stack|materials?|metals?|conductors?|conductivity|"
+               r"terminations?|open[- /]short|target frequency|evaluation frequency)\b")
+    supplied = (r"\b(?:line length|frequency range|start frequency|stop frequency|frequency band|"
+                r"how long|what length|which length|confirm (?:the )?length)\b")
     return all(re.search(missing, q, re.I) and not re.search(supplied, q, re.I)
                for q in questions)
 
@@ -320,12 +326,12 @@ def score(case, provider=None, trajectory=None, repeat=1):
     if infrastructure_error or not provider:
         first_pass = None
     else:
-        first_pass = bool(scores["first_correct"] and passed and not any(
+        first_pass = bool(scores["first_correct"] and passed and not session.rejected_batches and not any(
             e["invalid"] or (isinstance(e["result"], dict) and e["result"].get("supported") is False)
             for e in events))
     result = dict(id=case["id"], repeat=repeat, category=case["category"], reference_hashes=refs,
                   tools_hash=digest(tools), tool_count=len(tools), model_calls=session.calls,
-                  calls=session.trace, invalid=sum(e["invalid"] for e in events),
+                  calls=session.trace, rejected_batches=session.rejected_batches, invalid=sum(e["invalid"] for e in events),
                   repeated=sum(e["repeated"] for e in events), stopped_calls=sum(e["result"] is None for e in events),
                   stop_reason=stop or analysis.get("status"), infrastructure_error=infrastructure_error,
                   evidence_lookup=bool(lookups), lookup_tools=lookups, complete=complete,
@@ -396,7 +402,9 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--trajectory", type=Path)
     parser.add_argument("--repeat", type=int, default=1)
-    parser.add_argument("--limit", type=int, default=30)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--limit", type=int, default=30)
+    selection.add_argument("--case", action="append", help="Run only this case ID. Repeat for multiple cases.")
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("Repeat must be positive")
@@ -405,6 +413,12 @@ def main():
     if args.trajectory and ROOT in args.trajectory.resolve().parents:
         parser.error("Store trajectories outside the repository")
     cases = [json.loads(line) for line in (DATA / "cases-v2.jsonl").read_text().splitlines()]
+    selected = cases[:args.limit]
+    if args.case:
+        unknown = set(args.case) - {c["id"] for c in cases}
+        if unknown:
+            parser.error("Unknown cases: " + ", ".join(sorted(unknown)))
+        selected = [c for c in cases if c["id"] in args.case]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 
     def private_file(path, flags):
@@ -414,12 +428,12 @@ def main():
             open(args.trajectory, "x", opener=private_file) if args.trajectory else nullcontext()) as trace:
         config = dict(version=3, repeat=args.repeat, revision=revision, cases_hash=digest(cases), limits=asdict(LIMITS),
                       model=provider.model if provider else "scripted", effort=provider.effort if provider else None,
-                      runner_hash=digest(Path(__file__).read_text()))
+                      runner_hash=digest(Path(__file__).read_text()), case_ids=[c["id"] for c in selected])
         if trace:
             trace.write(json.dumps(config) + "\n")
         rows = []
         for repeat in range(1, args.repeat + 1):
-            for case in cases[:args.limit]:
+            for case in selected:
                 row = score(case, provider, trace, repeat)
                 rows.append(row)
                 if trace:

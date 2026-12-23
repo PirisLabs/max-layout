@@ -152,6 +152,9 @@ def outgoing(session):
         latest.append(result_summary(name, json.loads(message["content"])))
     if latest:
         return "History and tools plus " + ", ".join(reversed(latest))
+    if getattr(session, "rejected_batches", None) and session.rejected_batches[-1]["turn"] == session.calls - 1:
+        batch = session.rejected_batches[-1]
+        return f"Rejected {batch['requested']} calls before execution. {batch['remaining']} calls remain."
     if session.calls > 1:
         return "History and tools plus a reminder to choose a tool after a text-only reply"
     parts = ["Instructions", "your request"]

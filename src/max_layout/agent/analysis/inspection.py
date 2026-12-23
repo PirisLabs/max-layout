@@ -37,6 +37,46 @@ def field(item, name):
     return item.get("params", {}).get(name)
 
 
+def coverage(items):
+    kinds = {c.get("uid"): c["kind"] for c in items}
+    return {i: role(c, kinds) for i, c in enumerate(items, 1) if c["kind"] == "E-beam multipass"}
+
+
+def field_bounds(item):
+    fields = explicit(item)
+    if not isinstance(fields, list) or not fields:
+        return None
+    bounds = []
+    for entry in fields:
+        box = entry.get("bounds") if isinstance(entry, dict) else None
+        if not isinstance(box, list) or len(box) != 4 or not all(type(v) in (int, float) for v in box):
+            return None
+        bounds.append(tuple(box))
+    return sorted(bounds)
+
+
+def coverage_stats(left, right, pairs):
+    """Count matched coverage objects independently of the changes page."""
+    a, b = coverage(left), coverage(right)
+    totals = {}
+    for x, y, _ in pairs:
+        i, j = x["index"], y["index"]
+        if i not in a or j not in b:
+            continue
+        name = a[i] if a[i] == b[j] else f"{a[i]} → {b[j]}"
+        c, d = left[i-1], right[j-1]
+        stats = totals.setdefault(name, dict(matched=0, bounds_checked=0, bounds_changed=0,
+                                            manual_field_order_changed=0, manual_field_offsets_changed=0))
+        stats["matched"] += 1
+        before, after = field_bounds(c), field_bounds(d)
+        if before is not None and after is not None:
+            stats["bounds_checked"] += 1
+            stats["bounds_changed"] += before != after
+        for key in ("manual_field_order", "manual_field_offsets"):
+            stats[key + "_changed"] += field(c, key) != field(d, key)
+    return totals
+
+
 def brief(value):
     if type(value) in (float, int, bool) or value is None:
         return value
@@ -79,7 +119,8 @@ class Inspection:
         add(self.inspect_component_fields, "Page through selected nested editor fields by one-based component index.",
             {**ref, "index": {"type": "integer", "minimum": 1}, "fields": SELECT, **PAGE},
             ["id", "index", "fields"])
-        add(self.compare_nested_fields, "Compare nested data for matched records including explicit bounds and order.",
+        add(self.compare_nested_fields, "Compare matched records. For E-beam multipass, by_role gives all device, marker and title "
+            "bounds and order totals in one call. start is a one-based change offset, not a component index.",
             {**MULTI, "fields": SELECT, "kind": KIND, **PAGE}, ["references", "kind", "fields"])
         add(self.group_components, "Count component records by metadata, primary layer, operation or scalar parameter.",
             {**ref, "kind": KIND, "by": {"enum": list(GROUPS) + ["parameter"]},
@@ -119,8 +160,16 @@ class Inspection:
                 delta = [k for k in fields if field(before, k) != field(after, k)]
                 if delta:
                     changes.append(dict(before=identity(x), after=identity(y), method=method, fields=delta))
-            results[label] = dict(matched=len(pairs), unmatched=[len(a), len(b)], changed=len(changes),
-                                  changes=changes[start-1:start-1+count])
+            page_items = changes[start-1:start-1+count]
+            result = dict(matched=len(pairs), unmatched=[len(a), len(b)], changed=len(changes),
+                          changes=page_items, page=dict(start=start, returned=len(page_items),
+                          next_start=start+count if start+count <= len(changes) else None))
+            if start > len(changes) and changes:
+                result["page"]["hint"] = "Past last change. Use start=1 for details, not the component index."
+            if kind == "E-beam multipass":
+                result["by_role"] = coverage_stats(self.devices[base]["components"],
+                                                   self.devices[label]["components"], pairs)
+            results[label] = result
         return dict(baseline=base, comparisons=results)
 
     def group_components(self, id, by, kind=None, parameter=None, start=1, count=20):
