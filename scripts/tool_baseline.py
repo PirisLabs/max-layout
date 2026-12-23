@@ -15,11 +15,12 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from max_layout.agent.analysis.findings import fact_values, mismatches, parse_findings
 from max_layout.agent.orchestrator import Limits, StopAgent
 from max_layout.agent.provider import Piris
 from max_layout.compiler.importer import import_spec
 from max_layout.ports import normalize_port_name
-from max_layout.spec_validation import unique_object
+from max_layout.compiler.optical import compile_payload
 from max_layout.agent.session import Session
 
 DATA = ROOT / "benchmarks" / "43"
@@ -89,18 +90,48 @@ def resolved(spec):
                 wavelength=spec.get("wavelength"), sweep=spec.get("sweep"), optimization=spec.get("optimization"))
 
 
-def matches(actual, expected):
-    if isinstance(expected, dict):
-        return (isinstance(actual, dict) and actual.keys() == expected.keys()
-                and all(matches(actual[k], v) for k, v in expected.items()))
-    if isinstance(expected, list):
-        return (isinstance(actual, list) and len(actual) == len(expected)
-                and all(matches(x, y) for x, y in zip(actual, expected)))
-    if type(expected) is float:
-        return type(actual) in (float, int) and abs(actual - expected) <= 0.0005
-    if type(expected) is int:
-        return type(actual) in (float, int) and actual == expected
-    return actual == expected and type(actual) == type(expected)
+def design_matches(candidate, target, *, allow_extra_reports=False):
+    try:
+        return compare_designs(candidate, target, allow_extra_reports=allow_extra_reports)
+    except (ValueError, ArithmeticError):
+        # Some schema-valid proposals still fail the importer or solver cost gate.
+        return False
+
+
+def compare_designs(candidate, target, *, allow_extra_reports):
+    """Only allow postprocessing that leaves the actual optical solve unchanged."""
+    if not candidate:
+        return False
+    left, right = resolved(candidate), resolved(target)
+    extra = set(left["reports"]) - set(right["reports"])
+    if extra:
+        if (not allow_extra_reports or right["simulation"].get("domain") != "optical"
+                or not set(right["reports"]).issubset(left["reports"])):
+            return False
+        left["reports"] = right["reports"]
+        if left != right:
+            return False
+        actual = compile_payload(candidate, import_spec(candidate))
+        expected = compile_payload(target, import_spec(target))
+        # Source serialization includes user IDs. Compare the actual solve inputs.
+        keys = ("SETTINGS", "MATERIAL_STACK", "BOUNDING_BOX_UM", "GEOMETRY", "PORTS",
+                "FIBER_GEOMETRIES", "GAUSSIAN_SOURCES", "MONITORS")
+        return all(actual[k] == expected[k] for k in keys)
+    return left == right
+
+
+def appropriate_clarification(case, events):
+    """The CPW prompt leaves geometry, stack and evaluation frequency unspecified."""
+    if (case.get("source_id") != 33 or "default" in case["prompt"].lower()
+            or not events or events[-1]["name"] != "request_clarification"):
+        return False
+    if events[-1]["result"] is not None:
+        return False
+    questions = json.loads(events[-1]["arguments"])["questions"]
+    missing = r"signal|ground|width|gap|stack|material|target frequency|evaluation frequency"
+    supplied = r"\b(?:line length|frequency range|start frequency|stop frequency)\b"
+    return all(re.search(missing, q, re.I) and not re.search(supplied, q, re.I)
+               for q in questions)
 
 
 def note_matches(notes):
@@ -108,25 +139,54 @@ def note_matches(notes):
     return sorted((k, float(v)) for k, v in pairs) == [("A", 200), ("B", 400)]
 
 
+def stages(attempts, feedback):
+    """A second call in one assistant message cannot use feedback from its sibling."""
+    independent = [ok for turn, ok in attempts if feedback is None or turn <= feedback]
+    assisted = [ok for turn, ok in attempts if feedback is not None and turn > feedback]
+    return dict(first_correct=independent[0] if independent else False,
+                independent_correct=independent[-1] if independent else False,
+                assisted_correct=assisted[-1] if assisted else None,
+                final_correct=attempts[-1][1] if attempts else False)
+
+
 def analytical_scores(session, events, expected):
-    # Only consider notes committed before any answer-time repair can disclose the facts.
-    notes = None
-    for e in events:
-        if e["name"] == "final_answer":
-            break
-        if e["name"] == "record_reference_notes" and not e["invalid"] and e["result"]:
-            try:
-                notes = json.loads(json.loads(e["arguments"])["notes"], object_pairs_hook=unique_object)
-            except (ValueError, RecursionError):
-                pass
-            break
-    local = {}
-    for record in session.evidence.records.values():
-        if record["tool"] == "answer_check":
-            for fact in record["facts"]:
-                ref = fact.reference.replace(" → ", "")
-                local.update({ref + "_" + k: v for k, v in fact.data.items()})
-    return matches(notes, expected), matches({k: local.get(k) for k in expected}, expected)
+    feedback = next((e["turn"] for e in events if e["name"] == "final_answer" and e["invalid"]), None)
+    attempts = []
+    for event in events:
+        if event["name"] != "record_reference_notes":
+            continue
+        notes = {}
+        if not event["invalid"] and event["result"]:
+            notes = parse_findings(json.loads(event["arguments"])["notes"])
+        attempts.append((event["turn"], notes.keys() == expected.keys() and not mismatches(notes, expected)))
+    local = fact_values(fact for record in session.evidence.records.values()
+                        if record["tool"] == "answer_check" for fact in record["facts"])
+    return dict(**stages(attempts, feedback), local_correct=not mismatches(expected, local))
+
+
+def design_scores(case, target, events, observed, notes):
+    combined = case["category"] == "combined"
+    extras = case["category"] == "generation"
+    # Score submitted drafts independently from reaching review. Failed compilation
+    # still blocks end-to-end success even if the proposed geometry is correct.
+    attempts = []
+    latest_notes = ""
+    feedback = None
+    for event in events:
+        if event["name"] == "record_reference_notes" and not event["invalid"] and event["result"]:
+            latest_notes = json.loads(event["arguments"])["notes"]
+        if event["name"] == "validate_spec":
+            if feedback is None:
+                feedback = event["turn"]
+            valid = (event["result"] or {}).get("valid", False)
+            ok = valid and design_matches(json.loads(event["arguments"])["spec"], target,
+                                          allow_extra_reports=extras)
+            attempts.append((event["turn"], ok and (not combined or note_matches(latest_notes))))
+    design = design_matches(observed, target, allow_extra_reports=extras)
+    scores = stages(attempts, feedback)
+    scores["final_correct"] = design and (not combined or note_matches(notes))
+    return dict(design_correct=design, comparison_correct=note_matches(notes) if combined else None,
+                **scores, local_correct=None)
 
 
 def quotes_for(case):
@@ -226,31 +286,60 @@ def score(case, provider=None, trajectory=None, repeat=1):
         if (not event["invalid"] and event["result"] is not None and
                 name in evidence_tools | reference_reads):
             lookups.append(name)
-    local_correct = None
     if target:
         artifact = "design.py" if target.get("simulation") else "layout.gds"
         complete = bool(observed and session.design.supported and artifact in session.design.artifacts)
-        correct = bool(observed and resolved(observed) == resolved(target)
-                       and (not combined or note_matches(session.reference_notes)))
+        scores = design_scores(case, target, events, observed, session.reference_notes)
     else:
         complete = analysis.get("status") == "complete"
-        correct, local_correct = analytical_scores(session, events, case["answer"])
+        scores = analytical_scores(session, events, case["answer"])
+    correct = scores["final_correct"]
+    local_correct = scores["local_correct"]
     control = complete and (correct if target else local_correct)
     passed = complete and correct and local_correct is not False
+    clarification = bool(stop and stop.startswith("Input needed:") and appropriate_clarification(case, events))
     costs = provider.costs[start:] if provider else []
+    cost = sum(costs) if None not in costs and len(costs) == session.calls else None
+    usage = provider.usage[start:] if provider else []
+    reasons = getattr(provider, "finish_reasons", [])[start:]
+    if not provider or infrastructure_error:
+        for key in ("first_correct", "independent_correct", "assisted_correct", "final_correct"):
+            scores[key] = None
+    feedback_recovery = (scores["assisted_correct"] if scores["independent_correct"] is False
+                         and scores["assisted_correct"] is not None else None)
+    independent_recovery = (scores["independent_correct"] if scores["first_correct"] is False else None)
+    category = "review" if observed else analysis.get("status", "stopped")
+    if infrastructure_error:
+        category = "infrastructure"
+    elif reasons and reasons[-1] == "length":
+        category = "truncated"
+    elif stop == "Model refusal":
+        category = "refused"
+    elif stop and stop.startswith("Input needed:"):
+        category = "clarification"
+    if infrastructure_error or not provider:
+        first_pass = None
+    else:
+        first_pass = bool(scores["first_correct"] and passed and not any(
+            e["invalid"] or (isinstance(e["result"], dict) and e["result"].get("supported") is False)
+            for e in events))
     result = dict(id=case["id"], repeat=repeat, category=case["category"], reference_hashes=refs,
                   tools_hash=digest(tools), tool_count=len(tools), model_calls=session.calls,
                   calls=session.trace, invalid=sum(e["invalid"] for e in events),
                   repeated=sum(e["repeated"] for e in events), stopped_calls=sum(e["result"] is None for e in events),
                   stop_reason=stop or analysis.get("status"), infrastructure_error=infrastructure_error,
                   evidence_lookup=bool(lookups), lookup_tools=lookups, complete=complete,
-                  local_correct=local_correct, model_correct=correct if provider and not infrastructure_error else None,
+                  first_pass=first_pass, **scores, model_correct=scores["final_correct"], outcome=category,
+                  independent_recovery=independent_recovery, feedback_recovery=feedback_recovery,
+                  appropriate_clarification=clarification, accepted_outcome=passed or clarification if provider else None,
+                  verification_correct=local_correct if session.answer_check and session.answer_check.checked else None,
+                  numerical_prose_replaced=analysis.get("replaced_numerical_prose", False),
                   target_hash=digest(target) if target else None,
                   control_passed=control if not provider else None, passed=passed if provider else control,
-                  latency_s=round(elapsed, 4), usage=provider.usage[start:] if provider else [],
-                  cost_usd=None if provider and (not costs or None in costs) else sum(costs))
+                  latency_s=round(elapsed, 4), usage=usage, finish_reasons=reasons,
+                  cost_usd=cost if provider else 0)
     if trajectory:
-        record = dict(version=2, case=case, metrics=result, tools=tools, events=events,
+        record = dict(version=3, case=case, metrics=result, tools=tools, events=events,
                       replies=[{k: m[k] for k in ("content", "tool_calls") if k in m}
                                for m in session.messages if m["role"] == "assistant"],
                       local_analysis=analysis, proposal=observed, notes=session.reference_notes,
@@ -273,6 +362,30 @@ def summarize(rows):
         eligible = item["attempts"] - item["infrastructure_errors"]
         item["pass_rate"] = item["passed"] / eligible if eligible else None
     return summary
+
+
+def metrics(rows):
+    rates = {}
+    eligible = [r for r in rows if not r["infrastructure_error"]]
+    for key in ("passed", "accepted_outcome", "complete", "model_correct", "design_correct",
+                "comparison_correct", "verification_correct", "first_pass", "first_correct", "independent_correct",
+                "assisted_correct", "independent_recovery", "feedback_recovery", "evidence_lookup"):
+        values = [r[key] for r in eligible if r.get(key) is not None
+                  and (key != "evidence_lookup" or bool(r["reference_hashes"].get("A")))]
+        rates[key] = dict(successes=sum(values), eligible=len(values),
+                          rate=sum(values)/len(values) if values else None)
+    usage = [u for r in rows for u in r["usage"]]
+    tokens = {}
+    for key in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens"):
+        reported = [u[key] for u in usage if u.get(key) is not None]
+        tokens[key] = dict(reported=sum(reported) if reported else None, responses=len(reported))
+    costs = [r["cost_usd"] for r in rows if r["cost_usd"] is not None]
+    return dict(rates=rates, tokens=tokens, finish_reasons=Counter(
+                    reason or "missing" for r in rows for reason in r["finish_reasons"]),
+                model_calls=sum(r["model_calls"] for r in rows),
+                latency_s=round(sum(r["latency_s"] for r in rows), 4),
+                cost_usd=sum(costs) if len(costs) == len(rows) else None,
+                cost_sessions=len(costs), outcomes=Counter(r["outcome"] for r in rows))
 
 
 def main():
@@ -299,7 +412,7 @@ def main():
 
     with (closing(Piris()) if args.live else nullcontext()) as provider, args.output.open("x") as out, (
             open(args.trajectory, "x", opener=private_file) if args.trajectory else nullcontext()) as trace:
-        config = dict(version=2, repeat=args.repeat, revision=revision, cases_hash=digest(cases), limits=asdict(LIMITS),
+        config = dict(version=3, repeat=args.repeat, revision=revision, cases_hash=digest(cases), limits=asdict(LIMITS),
                       model=provider.model if provider else "scripted", effort=provider.effort if provider else None,
                       runner_hash=digest(Path(__file__).read_text()))
         if trace:
@@ -313,7 +426,7 @@ def main():
                     trace.flush()
                 passed = Counter(r["category"] for r in rows if r["passed"])
                 out.seek(0)
-                json.dump(dict(config=config, passed=passed, by_case=summarize(rows), results=rows), out, indent=2)
+                json.dump(dict(config=config, passed=passed, by_case=summarize(rows), metrics=metrics(rows), results=rows), out, indent=2)
                 out.write("\n")
                 out.truncate()
                 out.flush()

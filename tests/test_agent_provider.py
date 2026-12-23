@@ -84,3 +84,33 @@ def test_sdk_transient_retries_and_effort(monkeypatch):
         assert len(attempts) == 3 and all(a["reasoning_effort"] == "medium" for a in attempts)
     finally:
         model.close()
+
+
+@pytest.mark.parametrize("reason,refusal,error", [
+    ("length", None, "Truncated"),
+    ("stop", "Declined", "refusal"),
+    ("content_filter", None, "refusal"),
+    (None, None, "Missing"),
+])
+def test_finish_telemetry_survives_failed_reply(monkeypatch, reason, refusal, error):
+    monkeypatch.setenv("PIRIS_API_KEY", "test-only")
+    monkeypatch.setenv("PIRIS_API_URL", "https://test.invalid/v1")
+
+    def send(client, request, **kwargs):
+        choices = [dict(index=0, finish_reason=reason,
+                        message=dict(role="assistant", content=None, refusal=refusal))] if reason else []
+        return httpx.Response(200, request=request, json=dict(
+            id="mock", object="chat.completion", model="mock", created=1, choices=choices, cost="0.025",
+            usage=dict(prompt_tokens=18, completion_tokens=12000, total_tokens=12018,
+                       completion_tokens_details=dict(reasoning_tokens=11900))))
+
+    monkeypatch.setattr(httpx.Client, "send", send)
+    client = Piris()
+    try:
+        with pytest.raises(StopAgent, match=error):
+            client.complete([], [], 12000)
+        assert client.finish_reasons == [reason]
+        assert client.usage[0]["reasoning_tokens"] == 11900
+        assert client.costs == [.025]
+    finally:
+        client.close()

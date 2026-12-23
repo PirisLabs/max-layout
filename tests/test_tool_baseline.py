@@ -240,3 +240,122 @@ def test_group_lookup_must_succeed_before_submission(timing):
     row = runner["score"](CASES[1], model)
     assert row["model_correct"]
     assert row["evidence_lookup"] is (timing == "before")
+
+
+def test_scoped_findings_and_numeric_tolerance():
+    from max_layout.agent.analysis.findings import mismatches, parse_findings
+    expected = {"A_layer_4_polygons": 0, "B_racetrack_column_3_um": [6782.63479638]}
+    assert not mismatches({"B_racetrack_column_3_um": [6782.635]}, expected)
+    for bad in [{"A_layer_4_polygons": False}, {"A_layer_5_polygons": 0},
+                {"A_racetrack_column_3_um": [6782.635]}, {"B_racetrack_column_3_um": [6782.63]},
+                {"B_racetrack_column_3_um": [6782.635, 6782.635]}]:
+        assert mismatches(bad, expected)
+    assert parse_findings('{"A_label_count": 0, "A_label_count": 1}') == {}
+
+
+@pytest.mark.parametrize("feedback", [False, True])
+def test_scoring_separates_self_correction_and_feedback(feedback):
+    case = CASES[4]
+    actions = [("record_reference_notes", dict(notes='{"A_cwp_present":false}'))]
+    if feedback:
+        actions.append(("final_answer", dict(status="complete", title="Inspection", answer_markdown="Checked.")))
+    actions.append(("record_reference_notes", dict(notes=json.dumps(case["answer"]))))
+    row = runner["score"](case, mock_model(actions))
+    assert row["passed"] and not row["first_correct"] and not row["first_pass"]
+    assert row["independent_correct"] is not feedback
+    assert row["independent_recovery"] is not feedback
+    assert row["feedback_recovery"] is (True if feedback else None)
+    assert row["assisted_correct"] is (True if feedback else None)
+
+
+def test_verified_findings_render_local_values_without_numeric_prose():
+    case = CASES[13]
+    trace = StringIO()
+    model = mock_model([])
+    model.actions = iter(enumerate([
+        ("record_reference_notes", dict(notes='{"B_racetrack_column_3_um":[6782.635,6782.635,6782.635,6782.635]}')),
+        ("final_answer", dict(status="complete", title="Column 3", answer_markdown="Length 123 um.\nLengths agree.")),
+    ]))
+    row = runner["score"](case, model, trace)
+    analysis = json.loads(trace.getvalue())["local_analysis"]
+    assert row["passed"] and row["numerical_prose_replaced"] and row["invalid"] == 0
+    assert "123" not in analysis["answer_markdown"] and "Lengths agree" in analysis["answer_markdown"]
+    assert analysis["verified_findings"]["B_racetrack_column_3_um"][0] == pytest.approx(6782.63479638)
+    assert "6,782.634796" in analysis["table"]
+
+
+def test_extra_reports_respect_solver_gate():
+    _, straight = runner["inputs"](CASES[16])
+    _, ring = runner["inputs"](CASES[19])
+    reports = ["transmission", "reflection"]
+    compare = runner["design_matches"]
+    assert compare(dict(straight, report=reports), straight, allow_extra_reports=True)
+    assert not compare(dict(straight, report=reports), straight)
+    assert not compare(straight, dict(straight, report=reports), allow_extra_reports=True)
+    assert not compare(dict(ring, report=reports), ring, allow_extra_reports=True)
+
+
+def test_clarifications_and_combined_design_credit():
+    model = mock_model([("request_clarification", dict(questions=["Which material stack and signal width?"]))])
+    row = runner["score"](CASES[18], model)
+    assert row["appropriate_clarification"] and row["accepted_outcome"] and not row["passed"]
+    case = CASES[-1]
+    _, target = runner["inputs"](case)
+    model = runner["Replay"](target, False)
+    model.costs, model.usage = [], []
+    row = runner["score"](case, model)
+    assert row["design_correct"] and not row["comparison_correct"] and not row["passed"]
+
+
+@pytest.mark.parametrize("change", ["redundant", "matching", "conflict", "retarget", "changed"])
+def test_validated_baseline_critical_fields(change):
+    from max_layout.agent.evidence import inspect
+    from max_layout.spec_validation import SpecValidator
+    refs, spec = runner["inputs"](CASES[20])
+    prompt = "Change only the straight length to 75 um."
+    if change == "matching":
+        prompt += " Keep X-cut, propagation +Y."
+    if change == "conflict":
+        prompt += " Use Z-cut instead."
+    if change == "retarget":
+        spec["components"][0]["id"] = spec["simulation"]["target"] = "other"
+    if change == "changed":
+        spec["simulation"]["propagation_direction"] = "-Y"
+    quotes = {"simulation.tfln_crystal_cut": "X", "simulation.propagation_direction": "+Y"}
+    _, issues, _ = inspect(spec, prompt, [], refs["baseline"], quotes, SpecValidator())
+    assert bool(issues) == (change in {"conflict", "retarget", "changed"})
+
+
+def test_telemetry_aggregation():
+    row = runner["score"](CASES[3], mock_model([]))
+    row.update(usage=[dict(prompt_tokens=10, completion_tokens=5, reasoning_tokens=3, total_tokens=15)])
+    summary = runner["metrics"]([row])
+    assert summary["tokens"]["total_tokens"]["reported"] == 15
+    assert summary["tokens"]["reasoning_tokens"]["reported"] == 3
+    assert summary["cost_usd"] is None
+    assert summary["rates"]["model_correct"]["rate"] == 0
+    assert summary["rates"]["verification_correct"]["rate"] == 1
+
+
+def test_replay_stops_at_changed_observation(monkeypatch):
+    from max_layout.agent.orchestrator import StopAgent
+    monkeypatch.syspath_prepend(str(DATA.parents[1] / "scripts"))
+    from replay_tool_baseline import Recorded
+    model = Recorded(dict(events=[dict(result={"valid": False})], replies=[dict(content="obsolete")]))
+    with pytest.raises(StopAgent, match="fresh model decision"):
+        model.complete([dict(role="tool", content='{"valid":true}')], [], 500)
+    assert model.diverged and model.index == 0
+
+
+def test_same_batch_cannot_see_feedback():
+    result = runner["stages"]([(1, False), (1, True)], 1)
+    assert result["independent_correct"] and not result["first_correct"]
+    assert result["assisted_correct"] is None
+
+
+def test_frequency_conflict_is_not_inherited():
+    from max_layout.agent.evidence import inspect
+    from max_layout.spec_validation import SpecValidator
+    _, spec = runner["inputs"](CASES[18])
+    _, issues, _ = inspect(spec, "Change the sweep to 2 to 40 GHz.", [], spec, {}, SpecValidator())
+    assert {issue["path"] for issue in issues} == {"simulation.frequency_start_ghz", "simulation.frequency_stop_ghz"}

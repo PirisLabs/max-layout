@@ -302,11 +302,40 @@ def reference_values(devices):
     return matches
 
 
+def baseline_fields(spec, baseline):
+    """Only inherit explicit fields on the same validated object and target."""
+    def identity(item):
+        return item.get("id"), item["kind"]
+
+    def scope(design):
+        target = simulation_scope(design)
+        if target:
+            sim, kind = target
+            return sim["domain"], sim["target"], kind
+
+    same_scope = scope(spec) == scope(baseline)
+    destinations = {identity(item): i for i, item in enumerate(spec["components"])
+                    if item.get("id") or len(spec["components"]) == len(baseline["components"]) == 1}
+    for path, value, implicit in fields(baseline):
+        if implicit:
+            continue
+        component = re.match(r"components\[(\d+)\]", path)
+        if component:
+            old = baseline["components"][int(component[1])]
+            index = destinations.get(identity(old))
+            if index is None:
+                continue
+            path = f"components[{index}]" + path[component.end():]
+        elif not same_scope:
+            continue
+        yield path, (value, "input design")
+
+
 def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None, reference_mode=False):
     messages = [("request", prompt)] + [
         (f"answer {i}", a.get("answer", a.get("requested_edit", "")))
         for i, a in enumerate(answers, 1)]
-    prior = {p: (v, "input design") for p, v, _ in fields(baseline)} if baseline else {}
+    prior = dict(baseline_fields(spec, baseline)) if baseline else {}
     if devices:
         prior = dict(inherited_fields(spec, devices))
     matches = reference_values(devices) if reference_mode else {}
@@ -349,7 +378,26 @@ def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None,
         sentence = ""
         if implicit and key == "target_wavelength_um":
             source = "band midpoint"
-        if cited and contains(key, actual, unit, quote):
+        inherited = path in prior and same(prior[path][0], actual)
+        conflict = False
+        if inherited and critical:
+            pattern = ROLE.get(key)
+            if key in ("frequency_start_ghz", "frequency_stop_ghz"):
+                pattern = FREQUENCY_RANGE.pattern + r"|" + NUMBER + r"\s*GHz\b"
+            for origin, text in messages:
+                if not pattern or not re.search(pattern, text, re.I):
+                    continue
+                if not baseline:
+                    conflict = True
+                elif key.startswith("frequency_"):
+                    conflict |= any(not contains(key, actual, "GHz", m.group()) or UNCERTAIN.search(text) is not None
+                                    for m in re.finditer(pattern, text, re.I))
+                else:
+                    conflict |= bool(uncertainty(key, actual, unit, messages, origin, text))
+        if inherited and (not quote or (baseline and critical)) and not conflict:
+            source = prior[path][1]
+            sentence = f"From the supplied {source}: {path} = {actual}"
+        elif cited and contains(key, actual, unit, quote):
             label, sentence = cited
             source = f"{label}: {quote}"
             if critical:
@@ -357,11 +405,6 @@ def inspect(spec, prompt, answers, baseline, quotes, validator, *, devices=None,
                 if reason:
                     issues.append(dict(path=path, code="confirmation",
                                        message=reason + " Ask for an explicit clarification."))
-        elif (not quote and path in prior and same(prior[path][0], actual)
-              and (not critical or not any(re.search(ROLE.get(key, r"(?!)"), text, re.I)
-                                            for _, text in messages))):
-            source = prior[path][1]
-            sentence = f"From the supplied {source}: {path} = {actual}"
         elif not implicit and not critical and not quote and match_key in matches:
             source = "matches " + ", ".join(matches[match_key])
         else:

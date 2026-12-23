@@ -4,6 +4,7 @@ import re
 
 from ...constants import LAYER_NAME_MAP
 from .comparison import match
+from .findings import fact_values, mismatches, parse_findings
 from .geometry import path_length
 from .inspection import explicit, role
 from .reporting import Fact, number
@@ -216,6 +217,8 @@ class AnswerCheck:
         self.geometry = geometry
         self.checked = None
         self.attempts = 0
+        self.verified = {}
+        self.replaced_prose = False
 
     def collect(self):
         if self.checked is not None or not self.topics:
@@ -248,37 +251,66 @@ class AnswerCheck:
         self.checked = self.evidence.record("answer_check", dict(references=list(devices), topics=self.topics), {}, facts)
         return self.checked
 
-    def verify(self, ids, title, body, status, limitations, retry=True):
+    def verify(self, ids, title, body, status, limitations, retry=True, notes=""):
         checked = self.collect()
         if checked:
             ids = [checked] + [i for i in ids if i != checked]
-            # A number can appear in several unrelated fields. Never certify model
-            # prose by looking for the same number somewhere in the report.
-            cited = [self.evidence.records[i] for i in ids if i != checked]
-            checks = list(inventory_checks(cited, self.comparison.devices))
-            scopes = {r["arguments"].get("id") for r in cited}
+            facts = self.evidence.records[checked]["facts"]
+            if notes.lstrip().startswith("{"):
+                # Identifiers are part of the metric key. Only a value for that
+                # reference, layer, column or label can support the submission.
+                submitted = parse_findings(notes)
+                local = fact_values(facts)
+                wrong = mismatches(submitted, local)
+                if not submitted or wrong:
+                    self.attempts += 1
+                    if retry and self.attempts == 1:
+                        raise ValueError("Revise record_reference_notes before final_answer. "
+                                         "Invalid JSON or unsupported findings: " + ", ".join(wrong)[:300])
+                    status = "partial"
+                    limitations = [*limitations, "Some submitted findings could not be verified."]
+                self.verified = {k: local[k] for k in submitted if k not in wrong}
+                # Never publish model numbers based on a coincidental match.
+                # Local evidence supplies the quantitative part of the answer.
+                if any(QUANTITATIVE.search(t) for t in [title, body, *limitations]):
+                    self.replaced_prose = True
+                    if QUANTITATIVE.search(title):
+                        title = "Reference findings"
+                    body = "\n".join(line for line in body.splitlines() if not QUANTITATIVE.search(line))
+                    body = body.strip() or "See the verified findings in the measurement table."
+                    if any(QUANTITATIVE.search(t) for t in limitations):
+                        status = "partial"
+                        limitations = [t for t in limitations if not QUANTITATIVE.search(t)]
+                        limitations.append("A numerical limitation could not be verified.")
+            else:
+                # Legacy clients can still submit unstructured answers.
+                # A number can appear in several unrelated fields. Never certify model
+                # prose by looking for the same number somewhere in the report.
+                cited = [self.evidence.records[i] for i in ids if i != checked]
+                checks = list(inventory_checks(cited, self.comparison.devices))
+                scopes = {r["arguments"].get("id") for r in cited}
 
-            def has_numbers(text):
-                plain = re.sub(r"(?m)^\s*\d+[.)]\s+|\bE\d+\b", "", text)
-                mentioned = set(re.findall(r"\b(?:[Rr]eference|[Mm]ask|[Dd]esign) ([A-Z])\b", text))
-                mentioned.update(k for k in self.comparison.devices if re.search(rf"\b{re.escape(k)}\b(?!-)", text))
-                if mentioned <= scopes:
-                    for pattern, replace in checks:
-                        plain = pattern.sub(replace, plain)
-                return bool(QUANTITATIVE.search(plain))
+                def has_numbers(text):
+                    plain = re.sub(r"(?m)^\s*\d+[.)]\s+|\bE\d+\b", "", text)
+                    mentioned = set(re.findall(r"\b(?:[Rr]eference|[Mm]ask|[Dd]esign) ([A-Z])\b", text))
+                    mentioned.update(k for k in self.comparison.devices if re.search(rf"\b{re.escape(k)}\b(?!-)", text))
+                    if mentioned <= scopes:
+                        for pattern, replace in checks:
+                            plain = pattern.sub(replace, plain)
+                    return bool(QUANTITATIVE.search(plain))
 
-            if any(has_numbers(t) for t in [title, body, *limitations]):
-                self.attempts += 1
-                if retry and self.attempts == 1:
-                    raise ValueError("Revise final_answer. Local tables supply the numbers. Give qualitative "
-                                     "interpretation only, without counts or measurements. Findings follow. "
-                                     + self.evidence.table([checked])[:410])
-                title = "Reference findings" if has_numbers(title) else title
-                body = "\n".join(line for line in body.splitlines() if not has_numbers(line))
-                body = body.strip() or "See the checked measurement table."
-                limitations = [t for t in limitations if not has_numbers(t)]
-                limitations.append("Unverified numerical prose was omitted. Use the local measurements above.")
-                status = "partial"
+                if any(has_numbers(t) for t in [title, body, *limitations]):
+                    self.attempts += 1
+                    if retry and self.attempts == 1:
+                        raise ValueError("Revise final_answer. Local tables supply the numbers. Give qualitative "
+                                         "interpretation only, without counts or measurements. Findings follow. "
+                                         + self.evidence.table([checked])[:410])
+                    title = "Reference findings" if has_numbers(title) else title
+                    body = "\n".join(line for line in body.splitlines() if not has_numbers(line))
+                    body = body.strip() or "See the checked measurement table."
+                    limitations = [t for t in limitations if not has_numbers(t)]
+                    limitations.append("Unverified numerical prose was omitted. Use the local measurements above.")
+                    status = "partial"
             unknown = [f"{row.reference} · {row.metric}" for row in self.evidence.records[checked]["facts"]
                        if row.source == "unavailable"]
             if unknown:

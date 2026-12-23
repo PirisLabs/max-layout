@@ -34,6 +34,9 @@ Ask for missing critical values and material assumptions with request_clarificat
 Use x-evidence in the component and simulation schemas and rf_requirements. Apply only matching
 domains, active materials (positive thickness) and the selected simulation target. For applicable
 fields use clear human values directly. Ask only about missing, ambiguous or conflicting inputs.
+Omit quotes for unchanged inherited inputs on the same target. Never invent quotes for them.
+Use authorized defaults for unspecified noncritical fields. Do not add unrequested solves or reports.
+If optional outputs exceed the cost limit, remove those extras and recheck the requested build.
 Do not ask again for clear values. Repair inaccurate citations yourself. Disclose safe defaults.
 Every validate_spec call takes spec and quotes. Put evidence outside the spec in quotes.
 Copy each quantity verbatim including signs and units, e.g. the original short angle phrase.
@@ -172,6 +175,10 @@ connections to them. Ask about any required placements or settings that cannot b
             goal += """
 Local analysis tools return evidence_id. Use these IDs in final_answer. Python renders
 measurement tables directly. Omitted supported length comparisons are added locally.
+For structured questions submit flat JSON through record_reference_notes before final_answer.
+Use the requested keys, or reference-prefixed metrics such as A_label_count, A_ebeam_count,
+A_layer_4_polygons, A_cpw_present, A_title and A_racetrack_column_1_um (sorted length array).
+Use compare_nested_fields for field order and bounds, not component footprint calculations.
 Explain findings qualitatively. Keep numerical measurements and counts out of prose and
 titles when a checked table covers them. Never use zero for a missing path.
 Use inspect_reference_metadata for chip titles, group_components for per-record counts,
@@ -187,7 +194,7 @@ Use compare_components and diff_references for deterministic comparisons. Refere
 compared to the first in command order unless the user specifies another baseline. Report
 ambiguous matches, distinguish parameter changes from metadata and placement changes.
 Do not infer identical layouts from equal distributions. A missing setting is unknown."""
-            self.registry.register(self.record_reference_notes, "Show requested comparisons and recommendations at review.",
+            self.registry.register(self.record_reference_notes, "Submit flat JSON findings for analysis or comparison notes for design review.",
                                    {"notes": {"type": "string", "minLength": 1, "maxLength": 4000}}, ["notes"])
             goal += """
 For comparisons alone use final_answer. For comparisons accompanying exports use record_reference_notes. Distinguish observed data from suggestions.
@@ -219,10 +226,13 @@ inherited parameters. Ask for explicit critical values when sources conflict."""
         if self.answer_check:
             selected, title, answer_markdown, status, limitations = self.answer_check.verify(
                 selected, title, answer_markdown, status, limitations or [],
-                retry=self.calls < self.limits.model_calls and len(self.trace) < self.limits.tool_calls)
+                notes=self.reference_notes, retry=self.calls < self.limits.model_calls and len(self.trace) < self.limits.tool_calls)
         self.analysis = dict(status=status, title=title, answer_markdown=answer_markdown,
                              limitations=limitations or [], evidence_ids=selected,
                              table=self.evidence.table(selected))
+        if self.answer_check:
+            self.analysis["verified_findings"] = self.answer_check.verified
+            self.analysis["replaced_numerical_prose"] = self.answer_check.replaced_prose
         self.finished = True
         return {"status": status, "artifacts": []}
 

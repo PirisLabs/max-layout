@@ -1,4 +1,5 @@
 """Optional Piris OpenAI-compatible chat client. Credentials stay in the adapter."""
+import math
 import os
 from urllib.parse import urlsplit
 
@@ -26,6 +27,7 @@ class Piris:
             raise ValueError("PIRIS_API_URL must be an HTTPS base URL without credentials or query")
         self.costs = []
         self.usage = []
+        self.finish_reasons = []
         self.host = endpoint.hostname
         self.client = OpenAI(api_key=key, base_url=url, max_retries=2, timeout=120,
                              http_client=httpx.Client(follow_redirects=False))
@@ -40,13 +42,36 @@ class Piris:
         except OpenAIError as exc:
             code = getattr(exc, "status_code", None)
             raise StopAgent(f"Chat request failed ({code or type(exc).__name__})") from None
-        cost = getattr(getattr(response, "usage", None), "cost", None)
-        self.usage.append({key: getattr(getattr(response, "usage", None), key, None)
-                           for key in ("prompt_tokens", "completion_tokens", "total_tokens")})
-        self.costs.append(float(cost) if isinstance(cost, (float, int)) else None)
-        if not response.choices or response.choices[0].finish_reason not in ("tool_calls", "stop"):
-            raise StopAgent("Missing, refused or truncated model reply")
-        message = response.choices[0].message
+        usage = getattr(response, "usage", None)
+        tokens = {key: getattr(usage, key, None)
+                  for key in ("prompt_tokens", "completion_tokens", "total_tokens")}
+        details = getattr(usage, "completion_tokens_details", None)
+        reasoning = getattr(details, "reasoning_tokens", getattr(usage, "reasoning_tokens", None))
+        if reasoning is not None:
+            tokens["reasoning_tokens"] = reasoning
+        self.usage.append(tokens)
+        cost = getattr(usage, "cost", None)
+        if cost is None:
+            cost = getattr(response, "cost", None)
+        try:
+            cost = float(cost) if not isinstance(cost, bool) else None
+        except (ValueError, TypeError, OverflowError):
+            cost = None
+        self.costs.append(cost if cost is not None and math.isfinite(cost) and cost >= 0 else None)
+        choice = response.choices[0] if response.choices else None
+        reason = choice.finish_reason if choice else None
+        self.finish_reasons.append(reason)
+        if choice is None:
+            raise StopAgent("Missing model reply")
+        message = choice.message
+        if reason == "length":
+            raise StopAgent("Truncated model reply (length)")
+        if reason == "content_filter" or getattr(message, "refusal", None):
+            raise StopAgent("Model refusal")
+        if reason not in ("tool_calls", "stop"):
+            raise StopAgent(f"Unexpected model finish reason ({reason})")
+        if not message:
+            raise StopAgent("Missing model reply")
         result = {"role": "assistant", "content": message.content}
         if message.tool_calls:
             result["tool_calls"] = [call.model_dump(exclude_none=True) for call in message.tool_calls]
